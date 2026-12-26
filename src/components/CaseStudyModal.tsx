@@ -123,7 +123,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                     aria-hidden="true"
                     className="absolute inset-0 bg-[#09090b]/68 backdrop-blur-[2px]"
                   />
-                  <div className="relative z-10 flex flex-col items-center">
+                  <div className="photo-overlay relative z-10 flex flex-col items-center">
                     <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/12 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
                       <Play className="ml-1 h-6 w-6 text-white" aria-hidden="true" />
                     </div>

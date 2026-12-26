@@ -39,11 +39,11 @@ export function StickyStackCard({
     offset: ["start start", "end start"],
   });
 
-  // Top cards gently recede slightly as later cards cover them
+  // Keep scroll recession gentle so stacked cards stay calm and sharp
   const isLast = index === total - 1;
-  const targetScale = isLast ? 1 : 0.945 + index * 0.012;
+  const targetScale = isLast ? 1 : 0.972 + index * 0.008;
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
-  const topOffset = 92 + index * 22;
+  const topOffset = 94 + index * 18;
 
   return (
     <div

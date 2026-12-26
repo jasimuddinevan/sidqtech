@@ -12,7 +12,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
-import { ChapterFrame, ChapterRail, SpotlightCard } from "@/components/ScrollyEngine";
+import { ChapterFrame, ChapterRail } from "@/components/ScrollyEngine";
+import { InteractiveCard } from "@/components/InteractiveCard";
 import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
@@ -47,10 +48,10 @@ export function HomePage({ region }: HomePageProps) {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -44]);
-  const heroCopyOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.2]);
-  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.08]);
-  const heroStatsY = useTransform(heroProgress, [0, 1], [0, -20]);
+  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -14]);
+  const heroCopyOpacity = useTransform(heroProgress, [0, 0.95], [1, 0.65]);
+  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.03]);
+  const heroStatsY = useTransform(heroProgress, [0, 1], [0, -6]);
 
   const metaHref = localizedPath(region, "/meta-ads");
 
@@ -88,14 +89,14 @@ export function HomePage({ region }: HomePageProps) {
               className="grid gap-7 border-t border-white/10 pt-7 lg:grid-cols-12 lg:items-end"
             >
               <div className="lg:col-span-7">
-                <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.65rem]">
+                <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.7rem]">
                   Paid social and web systems built for{" "}
-                  <span className="text-amber-300">unit economics</span>.
+                  <span className="text-[#f3d587]">unit economics</span>.
                 </h1>
               </div>
 
               <div className="lg:col-span-5">
-                <p className="text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                <p className="text-[15px] leading-[1.68] text-[#dcdad2]">
                   We run Meta Ads acquisition, server-side tracking, and conversion-focused web
                   builds for operators who judge marketing by net margin.
                 </p>
@@ -131,10 +132,11 @@ export function HomePage({ region }: HomePageProps) {
               transition={{ duration: 0.7, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
             >
-              {HOME_STATS.map((stat) => (
-                <div
+              {HOME_STATS.map((stat, idx) => (
+                <InteractiveCard
                   key={stat.label}
-                  className="liquid-glass-card rounded-lg !border-white/10 !bg-[#0a0907]/82 px-4 py-3.5 text-center sm:px-5 sm:py-4"
+                  delay={idx * 0.05}
+                  className="liquid-glass-card rounded-lg border-white/12 bg-[#0d0d10]/88 px-4 py-3.5 text-center sm:px-5 sm:py-4"
                 >
                   <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
                     <AnimatedCounter
@@ -144,8 +146,8 @@ export function HomePage({ region }: HomePageProps) {
                       decimals={stat.decimals}
                     />
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">{stat.label}</p>
-                </div>
+                  <p className="mt-1 text-xs font-medium text-[#b5b2a8]">{stat.label}</p>
+                </InteractiveCard>
               ))}
             </motion.div>
           </div>
@@ -179,10 +181,10 @@ export function HomePage({ region }: HomePageProps) {
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ChapterFrame>
               <ScrollReveal className="max-w-2xl">
-                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-[#0d0e11] sm:text-5xl">
                   Two practices built around commercial outcomes.
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-slate-600">
+                <p className="mt-4 text-base leading-[1.68] text-[#36383f]">
                   We keep our scope narrow on purpose: profitable paid acquisition on Meta today,
                   and a dedicated web engineering division opening next.
                 </p>
@@ -191,17 +193,17 @@ export function HomePage({ region }: HomePageProps) {
               <div className="mt-12 grid gap-6 lg:grid-cols-12">
                 {/* Flagship Practice: Meta Ads */}
                 <ScrollReveal className="lg:col-span-7">
-                  <ScrollParallax offset={16} className="h-full">
-                    <div className="flex h-full flex-col justify-between rounded-xl border border-slate-900/12 bg-[#0a0d17] p-7 text-white shadow-[0_28px_70px_-24px_rgba(15,23,42,0.4)] sm:p-10">
+                  <ScrollParallax offset={6} className="h-full">
+                    <InteractiveCard className="flex h-full flex-col justify-between rounded-xl border border-stone-900/14 bg-[#0e1015] p-7 text-white shadow-[0_24px_60px_-24px_rgba(15,23,42,0.34)] sm:p-10">
                       <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
                           Active Practice
                         </p>
 
                         <h3 className="mt-4 font-display text-3xl font-semibold text-white sm:text-4xl">
                           Meta Ads Management
                         </h3>
-                        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                        <p className="mt-3 max-w-xl text-sm leading-[1.68] text-[#dbd9d1] sm:text-base">
                           Weekly creative testing, clean server-side tracking, landing page alignment,
                           and daily budget governance calibrated to contribution margin.
                         </p>
@@ -213,9 +215,9 @@ export function HomePage({ region }: HomePageProps) {
                             "Offer-matched conversion landing pages",
                             "MER and contribution-margin reporting",
                           ].map((item) => (
-                            <li key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
+                            <li key={item} className="flex items-start gap-2.5 text-sm text-[#f0eee6]">
                               <Check
-                                className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
                                 aria-hidden="true"
                               />
                               <span>{item}</span>
@@ -224,56 +226,56 @@ export function HomePage({ region }: HomePageProps) {
                         </ul>
                       </div>
 
-                      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+                      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6">
                         <div className="flex items-center gap-7">
                           <div>
                             <p className="font-display text-xl font-semibold text-white">4.2x</p>
-                            <p className="text-[11px] text-slate-400">Blended ROAS</p>
+                            <p className="text-[11px] text-[#b5b2a8]">Blended ROAS</p>
                           </div>
-                          <div className="h-8 w-px bg-white/10" aria-hidden="true" />
+                          <div className="h-8 w-px bg-white/12" aria-hidden="true" />
                           <div>
-                            <p className="font-display text-xl font-semibold text-white">-38%</p>
-                            <p className="text-[11px] text-slate-400">Median nCAC</p>
+                            <p className="font-display text-xl font-semibold text-[#f3d587]">-38%</p>
+                            <p className="text-[11px] text-[#b5b2a8]">Median nCAC</p>
                           </div>
                         </div>
 
                         <Link
                           href={metaHref}
-                          className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
+                          className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
                         >
                           <span>View Practice</span>
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </div>
-                    </div>
+                    </InteractiveCard>
                   </ScrollParallax>
                 </ScrollReveal>
 
                 {/* Upcoming Practice: Web Engineering */}
                 <ScrollReveal delay={0.08} className="lg:col-span-5">
-                  <ScrollParallax offset={-16} className="h-full">
-                    <div
-                      id="web-design"
+                  <ScrollParallax offset={-6} className="h-full">
+                    <InteractiveCard
+                      tone="light"
                       className="light-surface-card flex h-full scroll-mt-28 flex-col justify-between rounded-xl p-7 sm:p-10"
                     >
-                      <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                      <div id="web-design" className="scroll-mt-28">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
                           Opening Next
                         </p>
 
-                        <h3 className="mt-4 font-display text-2xl font-semibold text-slate-950 sm:text-3xl">
+                        <h3 className="mt-4 font-display text-2xl font-semibold text-[#0d0e11] sm:text-3xl">
                           Web Design &amp; Engineering
                         </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                        <p className="mt-3 text-sm leading-[1.68] text-[#36383f]">
                           Fast marketing sites and landing systems engineered specifically for paid
                           traffic conversion, clear positioning, and clean technical SEO.
                         </p>
 
-                        <ul className="mt-7 space-y-3 border-t border-slate-900/10 pt-6 text-sm text-slate-800">
-                          <li className="border-b border-slate-900/8 pb-3">
+                        <ul className="mt-7 space-y-3 border-t border-stone-900/10 pt-6 text-sm font-medium text-[#1b1c20]">
+                          <li className="border-b border-stone-900/8 pb-3">
                             Sub-second mobile page load for paid social clicks
                           </li>
-                          <li className="border-b border-slate-900/8 pb-3">
+                          <li className="border-b border-stone-900/8 pb-3">
                             Custom interactive visuals built without bloating LCP
                           </li>
                           <li>
@@ -282,17 +284,17 @@ export function HomePage({ region }: HomePageProps) {
                         </ul>
                       </div>
 
-                      <div className="mt-8 border-t border-slate-900/10 pt-5">
+                      <div className="mt-8 border-t border-stone-900/10 pt-5">
                         <button
                           type="button"
                           onClick={() => setAuditOpen(true)}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0d0e11] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
                         >
                           <span>Join Waitlist</span>
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
-                    </div>
+                    </InteractiveCard>
                   </ScrollParallax>
                 </ScrollReveal>
               </div>
@@ -328,9 +330,9 @@ export function HomePage({ region }: HomePageProps) {
             <StickyStack className="mt-12 pb-6">
               {CASE_STUDIES.map((study, i) => (
                 <StickyStackCard key={study.id} index={i} total={CASE_STUDIES.length}>
-                  <SpotlightCard
-                    spotlightColor="rgba(217, 164, 65, 0.1)"
-                    className="rounded-xl border border-white/10 bg-[#111114] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
+                  <InteractiveCard
+                    delay={i * 0.05}
+                    className="rounded-xl border border-white/12 bg-[#111216] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]"
                   >
                     <article className="grid overflow-hidden lg:grid-cols-12">
                       <button
@@ -349,7 +351,7 @@ export function HomePage({ region }: HomePageProps) {
                           aria-hidden="true"
                           className="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/35 to-[#09090b]/35"
                         />
-                        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
+                        <div className="photo-overlay relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200">
                               {study.industry}
@@ -379,29 +381,29 @@ export function HomePage({ region }: HomePageProps) {
                           <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                             {study.client}
                           </h3>
-                          <p className="mt-3 text-base leading-relaxed text-slate-200">
+                          <p className="mt-3 text-base leading-[1.6] text-[#f2f0e8]">
                             {study.headline}
                           </p>
-                          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                          <p className="mt-3 text-sm leading-[1.68] text-[#bcb9af]">
                             {study.summary}
                           </p>
                         </div>
 
-                        <div className="mt-7 flex flex-wrap items-end justify-between gap-6 border-t border-white/10 pt-6">
+                        <div className="mt-7 flex flex-wrap items-end justify-between gap-6 border-t border-white/12 pt-6">
                           <div className="grid grid-cols-3 gap-6">
                             {study.secondaryMetrics.map((m) => (
                               <div key={m.label}>
                                 <p className="font-display text-lg font-semibold text-white sm:text-xl">
                                   {m.value}
                                 </p>
-                                <p className="text-[11px] text-slate-400">{m.label}</p>
+                                <p className="text-[11px] font-medium text-[#b5b2a8]">{m.label}</p>
                               </div>
                             ))}
                           </div>
                           <button
                             type="button"
                             onClick={() => setSelectedStudy(study)}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-white transition hover:text-amber-300"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
                             <span>{study.videoLabel}</span>
                             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -409,7 +411,7 @@ export function HomePage({ region }: HomePageProps) {
                         </div>
                       </div>
                     </article>
-                  </SpotlightCard>
+                  </InteractiveCard>
                 </StickyStackCard>
               ))}
             </StickyStack>
@@ -423,10 +425,10 @@ export function HomePage({ region }: HomePageProps) {
             <div className="liquid-glass-card rounded-xl p-7 sm:p-10 lg:p-14">
               <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-5">
-                  <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-4xl">
                     Start with an honest account review.
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+                  <p className="mt-4 text-sm leading-[1.68] text-[#dbd9d1] sm:text-base">
                     Send your website and current monthly spend range. You will get a concise
                     diagnostic covering tracking loss, creative bottlenecks, and realistic scale
                     headroom.

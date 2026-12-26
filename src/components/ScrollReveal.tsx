@@ -10,13 +10,13 @@ interface RevealProps {
   y?: number;
 }
 
-export function ScrollReveal({ children, delay = 0, className = "", y = 18 }: RevealProps) {
+export function ScrollReveal({ children, delay = 0, className = "", y = 12 }: RevealProps) {
   return (
     <motion.div
-      initial={{ opacity: 0.08, y }}
+      initial={{ opacity: 0.25, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -51,20 +51,22 @@ interface ScrollParallaxProps {
 }
 
 /**
- * Smooth continuous vertical parallax wrapper driven by the viewport scroll position.
+ * Ultra-subtle parallax wrapper kept light so typography remains calm and legible.
  */
-export function ScrollParallax({ children, offset = 36, className = "" }: ScrollParallaxProps) {
+export function ScrollParallax({ children, offset = 10, className = "" }: ScrollParallaxProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 28, mass: 0.3 });
-  const y = useTransform(smooth, [0, 1], [offset, -offset]);
+  const clamped = Math.max(-8, Math.min(8, offset * 0.35));
+  const y = useTransform(scrollYProgress, [0, 1], [clamped, -clamped]);
 
   return (
     <div ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
+      <motion.div style={{ y }} className="h-full">
+        {children}
+      </motion.div>
     </div>
   );
 }

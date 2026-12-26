@@ -45,13 +45,21 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("vx_theme");var m=t==="light"?"light":"dark";var r=document.documentElement;r.dataset.theme=m;r.classList.toggle("dark",m==="dark");r.classList.toggle("light",m==="light");var meta=document.querySelector('meta[name="color-scheme"]');if(meta)meta.setAttribute("content",m);}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${geist.variable} ${interTight.variable} ${geistMono.variable} dark antialiased`}
     >
-      <body className="min-h-dvh bg-[#050508] text-[#f4f5f8] font-sans overflow-x-clip selection:bg-amber-400/30 selection:text-white">
+      <head>
+        <meta name="color-scheme" content="dark light" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-dvh bg-[#050508] text-[#faf9f6] font-sans overflow-x-clip selection:bg-amber-400/30 selection:text-white">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

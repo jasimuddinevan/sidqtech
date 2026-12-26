@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import createGlobe, { type Arc, type Marker } from "cobe";
 import { Pause, Play } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
 
 interface HubCity {
   id: string;
@@ -81,6 +82,8 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
   const pausedRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const theme = useTheme();
+  const isLight = theme === "light";
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -122,20 +125,23 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
       height: size * dpr,
       phi,
       theta,
-      dark: 1,
-      diffuse: 1.45,
+      shading: isLight ? 0.15 : 1,
+      dark: isLight ? 0 : 1,
+      diffuse: isLight ? 1.0 : 1.45,
       mapSamples: size < 380 ? 14000 : 22000,
-      mapBrightness: 7.2,
-      mapBaseBrightness: 0.08,
-      baseColor: [0.22, 0.19, 0.13],
-      markerColor: [0.98, 0.80, 0.34],
-      glowColor: [0.46, 0.35, 0.17],
-      arcColor: [0.96, 0.78, 0.36],
+      mapBrightness: isLight ? 3.2 : 7.2,
+      mapBaseBrightness: isLight ? 0 : 0.08,
+      baseColor: isLight ? [0.95, 0.94, 0.90] : [0.22, 0.19, 0.13],
+      mapColor: isLight ? [0.34, 0.28, 0.18] : undefined,
+      mapFade: isLight ? 0.18 : 0,
+      markerColor: isLight ? [0.68, 0.45, 0.08] : [0.98, 0.80, 0.34],
+      glowColor: isLight ? [0.92, 0.89, 0.82] : [0.46, 0.35, 0.17],
+      arcColor: isLight ? [0.68, 0.45, 0.08] : [0.96, 0.78, 0.36],
       arcWidth: 0.48,
       arcHeight: 0.28,
       markerElevation: 0.025,
       scale: 1.04,
-      opacity: 0.96,
+      opacity: isLight ? 1 : 0.96,
       markers: BASE_MARKERS,
       arcs: GLOBAL_ROUTES.map((r) => ({ id: r.id, from: r.from, to: r.to, progress: [0, 1] })),
     });
@@ -232,19 +238,22 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
       document.removeEventListener("visibilitychange", onVisibility);
       globe.destroy();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isLight]);
 
   return (
     <div
       ref={stageRef}
-      className={`relative flex h-full w-full items-center justify-center bg-[#080808] select-none ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      } ${className}`}
+      className={`relative flex h-full w-full items-center justify-center select-none ${
+        isLight ? "bg-[#f5f3ee]" : "bg-[#080808]"
+      } ${isDragging ? "cursor-grabbing" : "cursor-grab"} ${className}`}
     >
-      {/* Subtle warm radial glow behind the continents */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(217,164,65,0.09)_0%,rgba(120,84,28,0.04)_38%,transparent_68%)]"
+        className={`pointer-events-none absolute inset-0 ${
+          isLight
+            ? "bg-[radial-gradient(circle_at_50%_50%,rgba(154,107,22,0.06)_0%,transparent_64%)]"
+            : "bg-[radial-gradient(circle_at_50%_50%,rgba(217,164,65,0.09)_0%,rgba(120,84,28,0.04)_38%,transparent_68%)]"
+        }`}
       />
 
       {/* Built-in Vercel COBE v2 WebGL Globe */}

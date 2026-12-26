@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Activity, BarChart3, Check, Layers, ShieldCheck, TrendingUp } from "lucide-react";
 import { META_PILLARS } from "@/lib/site-config";
 
 /**
- * Scrubbed spatial section entrance (Stripe / Apple / Linear Z-depth glide).
- * Gently scales and glides each chapter into focus directly tied to scroll position.
+ * Calm section container (replaces heavy whole-section zoom so focus stays on interactive cards).
  */
 export function ChapterFrame({
   children,
@@ -16,23 +15,7 @@ export function ChapterFrame({
   children: React.ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "start 32%"],
-  });
-  const smooth = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.3 });
-  const scale = useTransform(smooth, [0, 1], [0.968, 1]);
-  const y = useTransform(smooth, [0, 1], [34, 0]);
-  const opacity = useTransform(smooth, [0, 0.45, 1], [0.65, 0.96, 1]);
-
-  return (
-    <div ref={ref} className={className}>
-      <motion.div style={{ scale, y, opacity, transformOrigin: "50% 0%" }}>
-        {children}
-      </motion.div>
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**
@@ -234,33 +217,39 @@ export function ScrollyPillars() {
         {META_PILLARS.map((pillar, idx) => {
           const isActive = idx === activeIndex;
           return (
-            <div
+            <motion.div
               key={pillar.id}
               data-step-index={idx}
               ref={(el) => {
                 stepRefs.current[idx] = el;
               }}
+              initial={{ opacity: 0.2, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.38, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setActiveIndex(idx)}
-              className={`cursor-pointer rounded-xl border p-6 transition-all duration-300 sm:p-7 ${
+              className={`cursor-pointer rounded-xl border p-6 transition-colors duration-300 sm:p-7 ${
                 isActive
-                  ? "border-amber-300/35 bg-white/[0.055]"
-                  : "border-white/8 bg-white/[0.015] opacity-72 hover:border-white/18 hover:opacity-100"
+                  ? "border-amber-300/45 bg-white/[0.065] shadow-[0_18px_40px_-24px_rgba(243,213,135,0.22)]"
+                  : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span
                   className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] ${
-                    isActive ? "text-amber-200" : "text-stone-400"
+                    isActive ? "text-[#f3d587]" : "text-[#a8a69e]"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isActive ? "bg-amber-300" : "bg-stone-600"
+                      isActive ? "bg-[#f3d587]" : "bg-stone-500"
                     }`}
                   />
                   Pillar {pillar.number}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a8a69e]">
                   {pillar.number}
                 </span>
               </div>
@@ -268,29 +257,29 @@ export function ScrollyPillars() {
               <h3 className="mt-3.5 font-display text-xl font-semibold text-white sm:text-2xl">
                 {pillar.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+              <p className="mt-2.5 text-sm leading-[1.68] text-[#d8d6ce]">
                 {pillar.description}
               </p>
 
-              <ul className="mt-5 space-y-2 border-t border-white/8 pt-4">
+              <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
                 {pillar.bullets.map((bullet) => (
-                  <li key={bullet} className="flex items-start gap-2.5 text-xs text-slate-200 sm:text-sm">
+                  <li key={bullet} className="flex items-start gap-2.5 text-xs text-[#ebe9e1] sm:text-sm">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-200/80"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
                       aria-hidden="true"
                     />
                     <span>{bullet}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           );
         })}
       </div>
 
       {/* Right Pinned Interactive Console */}
       <div className="lg:sticky lg:top-28 lg:col-span-6">
-        <div className="liquid-glass-card relative overflow-hidden rounded-xl border-white/10 !bg-[#101114]/92 p-6 sm:p-8">
+        <div className="liquid-glass-card relative overflow-hidden rounded-xl border-white/10 bg-[#101114]/92 p-6 sm:p-8">
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-[90px] transition-colors duration-500 ${visual.glow}`}
@@ -369,12 +358,12 @@ export function ScrollyPillars() {
                 {active.metrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-md border border-white/10 bg-white/[0.04] p-3.5"
+                    className="rounded-md border border-white/12 bg-white/[0.05] p-3.5"
                   >
                     <p className="font-display text-lg font-semibold text-white sm:text-xl">
                       {metric.value}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">{metric.label}</p>
+                    <p className="mt-0.5 text-[11px] text-[#c8c5bc]">{metric.label}</p>
                   </div>
                 ))}
               </div>

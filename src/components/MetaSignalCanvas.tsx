@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pause, Play } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
 
 const VERTEX_SHADER = `
   attribute vec2 a_grid;
@@ -60,6 +61,8 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   precision mediump float;
 
+  uniform float u_isLight;
+
   varying float v_alpha;
   varying float v_mix;
   varying float v_peak;
@@ -72,17 +75,24 @@ const FRAGMENT_SHADER = `
     float core = smoothstep(0.5, 0.08, d);
     float hot = pow(core, 2.4);
 
-    // Calm, eye-friendly luxury palette: warm slate -> muted champagne gold -> soft ivory crest
-    vec3 slate   = vec3(0.36, 0.39, 0.46);
-    vec3 warm    = vec3(0.76, 0.60, 0.34);
-    vec3 gold    = vec3(0.92, 0.78, 0.46);
-    vec3 ivory   = vec3(0.97, 0.94, 0.86);
+    // Dark mode: warm slate -> muted champagne gold
+    vec3 dSlate = vec3(0.36, 0.39, 0.46);
+    vec3 dWarm  = vec3(0.76, 0.60, 0.34);
+    vec3 dGold  = vec3(0.92, 0.78, 0.46);
+    vec3 dIvory = vec3(0.97, 0.94, 0.86);
+    vec3 dCol = mix(dSlate, dWarm, smoothstep(0.18, 0.75, v_mix));
+    dCol = mix(dCol, dGold, smoothstep(0.45, 0.95, v_peak) * 0.8);
+    dCol = mix(dCol, dIvory, hot * v_peak * 0.35);
 
-    vec3 col = mix(slate, warm, smoothstep(0.18, 0.75, v_mix));
-    col = mix(col, gold, smoothstep(0.45, 0.95, v_peak) * 0.8);
-    col = mix(col, ivory, hot * v_peak * 0.35);
+    // Light mode: warm graphite -> burnished bronze-amber
+    vec3 lSlate  = vec3(0.30, 0.28, 0.24);
+    vec3 lBronze = vec3(0.58, 0.39, 0.10);
+    vec3 lCol = mix(lSlate, lBronze, smoothstep(0.2, 0.85, v_peak + v_mix * 0.28));
 
-    gl_FragColor = vec4(col, v_alpha * core * 0.72);
+    vec3 col = mix(dCol, lCol, u_isLight);
+    float alpha = mix(v_alpha * core * 0.72, v_alpha * core * 0.74, u_isLight);
+
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -123,6 +133,8 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
   const pausedRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
   const [webglReady, setWebglReady] = useState(true);
+  const theme = useTheme();
+  const isLight = theme === "light";
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -174,7 +186,11 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
     gl.useProgram(program);
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    if (isLight) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    }
 
     const cols = window.innerWidth < 768 ? 58 : 96;
     const rows = window.innerWidth < 768 ? 42 : 64;
@@ -210,6 +226,7 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
     const mouseLoc = gl.getUniformLocation(program, "u_mouse");
     const aspectLoc = gl.getUniformLocation(program, "u_aspect");
     const dprLoc = gl.getUniformLocation(program, "u_dpr");
+    const isLightLoc = gl.getUniformLocation(program, "u_isLight");
 
     const mouseTarget = { x: 0.5, y: 0.5 };
     const mouseCurrent = { x: 0.5, y: 0.5 };
@@ -226,6 +243,7 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
       gl.uniform2f(mouseLoc, mouseCurrent.x, mouseCurrent.y);
       gl.uniform1f(aspectLoc, width / Math.max(1, height));
       gl.uniform1f(dprLoc, dpr);
+      gl.uniform1f(isLightLoc, isLight ? 1.0 : 0.0);
       gl.drawArrays(gl.POINTS, 0, total);
     };
 
@@ -296,17 +314,20 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isLight]);
 
   return (
     <div
       ref={containerRef}
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      {/* Serene warm obsidian / graphite studio horizon */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(217,164,65,0.09)_0%,rgba(148,163,184,0.05)_36%,transparent_72%),#09090b]"
+        className={`absolute inset-0 ${
+          isLight
+            ? "bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(154,107,22,0.08)_0%,rgba(18,19,22,0.025)_40%,transparent_72%),#f5f3ee]"
+            : "bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(217,164,65,0.09)_0%,rgba(148,163,184,0.05)_36%,transparent_72%),#09090b]"
+        }`}
       />
       <div className="hero-grid-overlay absolute inset-0 opacity-35" aria-hidden="true" />
 
@@ -320,11 +341,19 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,9,11,0.68)_0%,rgba(9,9,11,0.28)_48%,rgba(9,9,11,0.08)_100%)]"
+        className={`absolute inset-0 ${
+          isLight
+            ? "bg-[linear-gradient(90deg,rgba(245,243,238,0.82)_0%,rgba(245,243,238,0.34)_48%,rgba(245,243,238,0.08)_100%)]"
+            : "bg-[linear-gradient(90deg,rgba(9,9,11,0.68)_0%,rgba(9,9,11,0.28)_48%,rgba(9,9,11,0.08)_100%)]"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/70 to-transparent"
+        className={`absolute inset-x-0 bottom-0 h-44 ${
+          isLight
+            ? "bg-gradient-to-t from-[#ece9e1] via-[#ece9e1]/70 to-transparent"
+            : "bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/70 to-transparent"
+        }`}
       />
       <div className="noise-overlay absolute inset-0" aria-hidden="true" />
 

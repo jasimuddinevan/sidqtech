@@ -6,6 +6,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
 import { ScrollProgressBar } from "@/components/ScrollReveal";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
@@ -98,8 +99,9 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </a>
             </nav>
 
-            {/* Right Control: CTA */}
-            <div className="hidden items-center md:flex">
+            {/* Right Controls: Theme Toggle + CTA */}
+            <div className="hidden items-center gap-2.5 md:flex">
+              <ThemeToggle />
               {onBookAudit ? (
                 <button
                   type="button"
@@ -126,17 +128,20 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               )}
             </div>
 
-            {/* Mobile Menu Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-panel"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/5 text-white transition hover:bg-white/10 md:hidden"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            {/* Mobile Controls: Theme Toggle + Menu Toggle */}
+            <div className="flex items-center gap-2 md:hidden">
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav-panel"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 bg-white/5 text-white transition hover:bg-white/10"
+              >
+                {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+              </button>
+            </div>
           </div>
 
           {/* Mobile Drawer */}

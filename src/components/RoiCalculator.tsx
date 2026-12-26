@@ -52,14 +52,14 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
           <div>
             <h3
               className={`font-display text-2xl font-semibold sm:text-3xl ${
-                isLight ? "text-slate-950" : "text-white"
+                isLight ? "text-[#0d0e11]" : "text-white"
               }`}
             >
               Model your spend economics.
             </h3>
             <p
-              className={`mt-2 text-sm leading-relaxed ${
-                isLight ? "text-slate-600" : "text-slate-400"
+              className={`mt-2 text-sm leading-[1.68] ${
+                isLight ? "text-[#36383f]" : "text-[#d8d6ce]"
               }`}
             >
               Adjust monthly media spend, current blended ROAS, and product margin to see how
@@ -115,7 +115,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 </label>
                 <span
                   className={`font-mono text-base font-semibold tabular-nums ${
-                    isLight ? "text-amber-800" : "text-amber-200"
+                    isLight ? "text-[#9a6b16]" : "text-[#f3d587]"
                   }`}
                 >
                   {currentRoas.toFixed(1)}x
@@ -174,7 +174,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
         </div>
 
         {/* High-contrast Warm Obsidian Projection Panel */}
-        <div className="rounded-lg border border-stone-900/10 bg-[#111214] p-6 text-white shadow-[0_24px_60px_-20px_rgba(17,18,20,0.45)] lg:col-span-6 sm:p-7">
+        <div className="dark-panel rounded-lg border border-stone-900/10 bg-[#111214] p-6 text-white shadow-[0_24px_60px_-20px_rgba(17,18,20,0.45)] lg:col-span-6 sm:p-7">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-stone-400">
             Projected 90-Day Scenario
           </p>
@@ -182,7 +182,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 border-b border-white/10 pb-5">
             <div>
               <p className="text-xs text-stone-400">Incremental Monthly Revenue</p>
-              <p className="mt-1 font-display text-4xl font-semibold text-amber-200 tabular-nums sm:text-5xl">
+              <p className="mt-1 font-display text-4xl font-semibold text-[#f3d587] tabular-nums sm:text-5xl">
                 +{formatMoney(metrics.incrementalRevenue)}
               </p>
             </div>

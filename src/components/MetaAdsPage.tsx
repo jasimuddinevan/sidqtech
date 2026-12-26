@@ -22,12 +22,8 @@ import {
   ScrollRoadmapTrack,
 } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
-import {
-  ChapterFrame,
-  ChapterRail,
-  ScrollyPillars,
-  SpotlightCard,
-} from "@/components/ScrollyEngine";
+import { ChapterFrame, ChapterRail, ScrollyPillars } from "@/components/ScrollyEngine";
+import { InteractiveCard } from "@/components/InteractiveCard";
 import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
@@ -58,9 +54,9 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const heroLeftY = useTransform(heroProgress, [0, 1], [0, -38]);
-  const heroRightY = useTransform(heroProgress, [0, 1], [0, 30]);
-  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.08]);
+  const heroLeftY = useTransform(heroProgress, [0, 1], [0, -12]);
+  const heroRightY = useTransform(heroProgress, [0, 1], [0, 8]);
+  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.03]);
 
   return (
     <div className="min-h-dvh bg-[#09090b] text-[#f4f3ef]">
@@ -93,10 +89,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               >
                 <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-6xl lg:text-[4.25rem]">
                   Meta Ads managed to{" "}
-                  <span className="text-[#e8c97a]">contribution margin</span>, not vanity ROAS.
+                  <span className="text-[#f3d587]">contribution margin</span>, not vanity ROAS.
                 </h1>
 
-                <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                <p className="mt-6 max-w-xl text-base leading-[1.68] text-[#dcdad2] sm:text-lg">
                   We pair weekly creative testing, server-side attribution, and focused landing
                   pages so growing brands can raise monthly spend without losing efficiency.
                 </p>
@@ -131,7 +127,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                 transition={{ duration: 0.72, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-5"
               >
-                <div className="liquid-glass-card rounded-xl !border-white/10 !bg-[#0f1013]/88 p-6 backdrop-blur-2xl sm:p-7">
+                <InteractiveCard className="liquid-glass-card rounded-xl border-white/12 bg-[#101115]/90 p-6 backdrop-blur-2xl sm:p-7">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
@@ -203,11 +199,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between text-[11px] text-stone-400">
+                  <div className="mt-4 flex items-center justify-between text-[11px] text-[#b5b2a8]">
                     <span>CAPI Event Match Quality</span>
-                    <span className="font-mono text-[#b8cbb8]">9.4 / 10</span>
+                    <span className="font-mono font-medium text-[#b8d4be]">9.4 / 10</span>
                   </div>
-                </div>
+                </InteractiveCard>
               </motion.div>
             </div>
           </div>
@@ -219,10 +215,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ChapterFrame>
               <ScrollReveal className="max-w-3xl">
-                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-5xl">
                   Why spend efficiency breaks as budgets rise.
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-slate-300">
+                <p className="mt-4 text-base leading-[1.68] text-[#dbd9d1]">
                   Rising CPMs rarely kill an account on their own. Fragmented structure, slow
                   creative turnover, and incomplete conversion data usually do.
                 </p>
@@ -230,12 +226,12 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
               <div className="mt-12 grid gap-6 lg:grid-cols-2">
                 <ScrollReveal>
-                  <ScrollParallax offset={14} className="h-full">
-                    <div className="h-full rounded-xl border border-white/8 bg-[#121316] p-7 sm:p-9">
-                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-[#c79a94]">
+                  <ScrollParallax offset={5} className="h-full">
+                    <InteractiveCard className="h-full rounded-xl border border-white/12 bg-[#131418] p-7 sm:p-9">
+                      <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#dca59e]">
                         Common Account Issues
                       </h3>
-                      <ul className="mt-6 space-y-4 text-sm text-stone-300">
+                      <ul className="mt-6 space-y-4 text-sm leading-[1.6] text-[#dcdad2]">
                         {[
                           "Overlapping ad sets bidding on the same audience and inflating CPM",
                           "Winning creatives left running until frequency climbs and CPA doubles",
@@ -243,26 +239,26 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           "Paid clicks routed to slow home pages instead of offer-specific landers",
                           "Monthly reports built around click metrics instead of net profit",
                         ].map((point) => (
-                          <li key={point} className="flex items-start gap-3 border-b border-white/6 pb-3.5 last:border-b-0 last:pb-0">
+                          <li key={point} className="flex items-start gap-3 border-b border-white/8 pb-3.5 last:border-b-0 last:pb-0">
                             <span
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#c79a94]"
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#dca59e]"
                               aria-hidden="true"
                             />
                             <span>{point}</span>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </InteractiveCard>
                   </ScrollParallax>
                 </ScrollReveal>
 
                 <ScrollReveal delay={0.08}>
-                  <ScrollParallax offset={-14} className="h-full">
-                    <div className="h-full rounded-xl border border-amber-300/20 bg-[#151513] p-7 sm:p-9">
-                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-[#e8c97a]">
+                  <ScrollParallax offset={-5} className="h-full">
+                    <InteractiveCard className="h-full rounded-xl border border-amber-300/25 bg-[#161513] p-7 sm:p-9">
+                      <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#f3d587]">
                         How We Operate
                       </h3>
-                      <ul className="mt-6 space-y-4 text-sm text-stone-200">
+                      <ul className="mt-6 space-y-4 text-sm leading-[1.6] text-[#f2f0e8]">
                         {[
                           "Consolidated CBO and Advantage+ structure designed for clean learning",
                           "Weekly creative sprints governed by hook rate, hold rate, and CVR",
@@ -270,16 +266,16 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           "Fast mobile landing pages matched directly to each ad angle",
                           "Weekly MER and contribution-margin pacing reviewed directly with leadership",
                         ].map((point) => (
-                          <li key={point} className="flex items-start gap-3 border-b border-white/8 pb-3.5 last:border-b-0 last:pb-0">
+                          <li key={point} className="flex items-start gap-3 border-b border-white/10 pb-3.5 last:border-b-0 last:pb-0">
                             <Check
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#e8c97a]"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
                               aria-hidden="true"
                             />
                             <span>{point}</span>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </InteractiveCard>
                   </ScrollParallax>
                 </ScrollReveal>
               </div>
@@ -292,10 +288,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           <SectionBackdrop theme="teal" texture="dot-dark" />
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-                Four operating pillars.
-              </h2>
-              <p className="mt-3 text-base text-slate-300">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-5xl">
+                  Four operating pillars.
+                </h2>
+                <p className="mt-3 text-base text-[#dbd9d1]">
                 Creative testing, tracking integrity, landing conversion, and margin governance.
               </p>
             </ScrollReveal>
@@ -327,10 +323,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           <SectionBackdrop theme="violet" texture="rings" />
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+              <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-5xl">
                 Recent account outcomes.
               </h2>
-              <p className="mt-3 text-base text-slate-300">
+              <p className="mt-3 text-base text-[#dbd9d1]">
                 Select any account to review the full constraint, execution, and tracked result.
               </p>
             </ScrollReveal>
@@ -338,9 +334,9 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <StickyStack className="mt-12 pb-6">
               {CASE_STUDIES.map((study, idx) => (
                 <StickyStackCard key={study.id} index={idx} total={CASE_STUDIES.length}>
-                  <SpotlightCard
-                    spotlightColor="rgba(217, 164, 65, 0.1)"
-                    className="rounded-xl border border-white/10 bg-[#111114] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
+                  <InteractiveCard
+                    delay={idx * 0.05}
+                    className="rounded-xl border border-white/12 bg-[#111216] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]"
                   >
                     <article className="grid overflow-hidden lg:grid-cols-12">
                       <button
@@ -359,7 +355,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           aria-hidden="true"
                           className="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/35 to-[#09090b]/35"
                         />
-                        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
+                        <div className="photo-overlay relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200">
                               {study.industry}
@@ -389,29 +385,29 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                             {study.client}
                           </h3>
-                          <p className="mt-3 text-base leading-relaxed text-slate-200">
+                          <p className="mt-3 text-base leading-[1.6] text-[#f2f0e8]">
                             {study.headline}
                           </p>
-                          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                          <p className="mt-3 text-sm leading-[1.68] text-[#bcb9af]">
                             {study.summary}
                           </p>
                         </div>
 
-                        <div className="mt-7 flex flex-wrap items-end justify-between gap-6 border-t border-white/10 pt-6">
+                        <div className="mt-7 flex flex-wrap items-end justify-between gap-6 border-t border-white/12 pt-6">
                           <div className="grid grid-cols-3 gap-6">
                             {study.secondaryMetrics.map((m) => (
                               <div key={m.label}>
                                 <p className="font-display text-lg font-semibold text-white sm:text-xl">
                                   {m.value}
                                 </p>
-                                <p className="text-[11px] text-slate-400">{m.label}</p>
+                                <p className="text-[11px] font-medium text-[#b5b2a8]">{m.label}</p>
                               </div>
                             ))}
                           </div>
                           <button
                             type="button"
                             onClick={() => setSelectedStudy(study)}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#e8c97a] transition hover:text-white"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
                             <span>{study.videoLabel}</span>
                             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -419,7 +415,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                         </div>
                       </div>
                     </article>
-                  </SpotlightCard>
+                  </InteractiveCard>
                 </StickyStackCard>
               ))}
             </StickyStack>
@@ -438,27 +434,26 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CLIENT_REVIEWS.map((review, idx) => (
-                <ScrollReveal key={review.author} delay={idx * 0.08}>
-                  <SpotlightCard
-                    spotlightColor="rgba(217, 164, 65, 0.08)"
-                    className="liquid-glass-card flex h-full flex-col rounded-xl"
-                  >
-                    <blockquote className="flex h-full flex-col justify-between p-7">
-                      <div>
-                        <p className="font-mono text-xs font-medium text-[#e8c97a]">
-                          {review.result}
-                        </p>
-                        <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
-                          &ldquo;{review.quote}&rdquo;
-                        </p>
-                      </div>
-                      <footer className="mt-7 border-t border-white/10 pt-5">
-                        <p className="text-sm font-semibold text-white">{review.author}</p>
-                        <p className="text-xs text-slate-400">{review.role}</p>
-                      </footer>
-                    </blockquote>
-                  </SpotlightCard>
-                </ScrollReveal>
+                <InteractiveCard
+                  key={review.author}
+                  delay={idx * 0.06}
+                  className="liquid-glass-card flex h-full flex-col rounded-xl border-white/12 bg-[#13151a]"
+                >
+                  <blockquote className="flex h-full flex-col justify-between p-7">
+                    <div>
+                      <p className="font-mono text-xs font-medium text-[#f3d587]">
+                        {review.result}
+                      </p>
+                      <p className="mt-4 text-[15px] leading-[1.68] text-[#ebe9e1]">
+                        &ldquo;{review.quote}&rdquo;
+                      </p>
+                    </div>
+                    <footer className="mt-7 border-t border-white/12 pt-5">
+                      <p className="text-sm font-semibold text-white">{review.author}</p>
+                      <p className="text-xs text-[#b5b2a8]">{review.role}</p>
+                    </footer>
+                  </blockquote>
+                </InteractiveCard>
               ))}
             </div>
           </div>
@@ -472,7 +467,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           <SectionBackdrop theme="platinum" texture="dot-light" />
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+              <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-[#0d0e11] sm:text-5xl">
                 First 90 days.
               </h2>
             </ScrollReveal>
@@ -480,28 +475,31 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <ScrollRoadmapTrack tone="light" className="mt-12">
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                 {ROADMAP_PHASES.map((step, idx) => (
-                  <ScrollReveal key={step.phase} delay={idx * 0.08}>
-                    <div className="light-surface-card flex h-full flex-col justify-between rounded-xl p-6 transition hover:-translate-y-1">
-                      <div>
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-800">
-                          {step.phase}
-                        </p>
-                        <h3 className="mt-3 font-display text-xl font-semibold text-slate-950">
-                          {step.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                          {step.description}
-                        </p>
-                      </div>
-                      <ul className="mt-6 space-y-2 border-t border-slate-900/10 pt-4">
-                        {step.deliverables.map((item) => (
-                          <li key={item} className="text-xs font-medium text-slate-700">
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
+                  <InteractiveCard
+                    key={step.phase}
+                    delay={idx * 0.06}
+                    tone="light"
+                    className="light-surface-card flex h-full flex-col justify-between rounded-xl p-6"
+                  >
+                    <div>
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a6b16]">
+                        {step.phase}
+                      </p>
+                      <h3 className="mt-3 font-display text-xl font-semibold text-[#0d0e11]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-[1.65] text-[#36383f]">
+                        {step.description}
+                      </p>
                     </div>
-                  </ScrollReveal>
+                    <ul className="mt-6 space-y-2 border-t border-stone-900/10 pt-4">
+                      {step.deliverables.map((item) => (
+                        <li key={item} className="text-xs font-semibold text-[#1e2024]">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </InteractiveCard>
                 ))}
               </div>
             </ScrollRoadmapTrack>
@@ -524,8 +522,8 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="faq-accordion mt-10 space-y-3" aria-labelledby="meta-faq-heading">
               {META_FAQS.map((faq, idx) => (
                 <details key={faq.question} open={idx === 0}>
-                  <summary className="text-sm sm:text-base">{faq.question}</summary>
-                  <div className="px-5 pb-5 pl-[3.15rem] text-sm leading-relaxed text-slate-300">
+                  <summary className="text-[15px] font-medium text-white sm:text-base">{faq.question}</summary>
+                  <div className="px-5 pb-5 pl-[3.15rem] text-sm leading-[1.68] text-[#dbd9d1]">
                     {faq.answer}
                   </div>
                 </details>
@@ -544,10 +542,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="liquid-glass-card rounded-xl p-7 sm:p-10 lg:p-14">
               <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-5">
-                  <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-4xl">
                     Request an account review.
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+                  <p className="mt-4 text-sm leading-[1.68] text-[#dbd9d1] sm:text-base">
                     Share your storefront and monthly Meta spend. We will reply with a practical
                     diagnostic covering wasted spend, signal loss, and next-step priorities.
                   </p>
