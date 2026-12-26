@@ -156,34 +156,34 @@ const PILLAR_VISUALS: Record<
   creative: {
     accent: "from-indigo-500 via-violet-500 to-cyan-400",
     glow: "bg-indigo-500/25",
-    tag: "WINNING HOOK MATRIX",
+    tag: "CREATIVE TESTING",
     bars: [42, 68, 54, 88, 76, 94, 62, 100],
     icon: Layers,
-    status: "32 Active Variants · 7d Sprint",
+    status: "32 active variants",
   },
   attribution: {
     accent: "from-cyan-400 via-sky-400 to-emerald-400",
     glow: "bg-cyan-400/24",
-    tag: "SERVER-SIDE SIGNAL STREAM",
+    tag: "SIGNAL TRACKING",
     bars: [58, 66, 74, 82, 87, 91, 95, 99],
     icon: ShieldCheck,
-    status: "EMQ 9.1 / 10 · 99.8% Deduped",
+    status: "EMQ 9.1 / 10",
   },
   funnels: {
     accent: "from-emerald-400 via-cyan-400 to-indigo-400",
     glow: "bg-emerald-400/22",
-    tag: "POST-CLICK CVR TELEMETRY",
+    tag: "CONVERSION RATE",
     bars: [36, 48, 55, 67, 74, 83, 90, 96],
     icon: Activity,
-    status: "LCP 0.9s · +48% CVR Lift",
+    status: "0.9s mobile LCP",
   },
   scaling: {
     accent: "from-violet-500 via-indigo-400 to-cyan-300",
     glow: "bg-violet-500/25",
-    tag: "PROFIT GUARDRAIL RAMP",
+    tag: "BUDGET GOVERNANCE",
     bars: [28, 39, 52, 64, 71, 82, 91, 100],
     icon: TrendingUp,
-    status: "Margin Guardrails Active",
+    status: "Margin guardrails on",
   },
 };
 
@@ -260,7 +260,9 @@ export function ScrollyPillars() {
                   />
                   Pillar {pillar.number}
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">{pillar.label}</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                  {pillar.number}
+                </span>
               </div>
 
               <h3 className="mt-3.5 font-display text-xl font-semibold text-white sm:text-2xl">

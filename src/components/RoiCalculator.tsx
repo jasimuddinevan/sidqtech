@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 interface RoiCalculatorProps {
   onBookAudit: () => void;
@@ -50,30 +50,20 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
         {/* Controls */}
         <div className="space-y-7 lg:col-span-6">
           <div>
-            <div
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${
-                isLight
-                  ? "border-indigo-600/20 bg-indigo-50 text-indigo-700"
-                  : "border-indigo-400/25 bg-indigo-500/10 text-indigo-200"
-              }`}
-            >
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Interactive Revenue Model
-            </div>
             <h3
-              className={`mt-4 font-display text-2xl font-semibold sm:text-3xl ${
+              className={`font-display text-2xl font-semibold sm:text-3xl ${
                 isLight ? "text-slate-950" : "text-white"
               }`}
             >
-              Estimate your scaling upside.
+              Model your spend economics.
             </h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-400"
               }`}
             >
-              Model what happens when we fix signal loss, deploy weekly creative sprints, and align
-              your post-click funnel.
+              Adjust monthly media spend, current blended ROAS, and product margin to see how
+              incremental efficiency compounds over twelve months.
             </p>
           </div>
 
@@ -259,13 +249,13 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
           <button
             type="button"
             onClick={onBookAudit}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
           >
-            <span>Validate These Numbers on a Free Audit</span>
+            <span>Review These Assumptions With Us</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <p className="mt-2.5 text-center text-[11px] text-slate-400">
-            Illustrative model based on median client lift across CAPI, creative &amp; CRO sprints.
+            Directional estimate based on historical attribution and conversion improvements.
           </p>
         </div>
       </div>

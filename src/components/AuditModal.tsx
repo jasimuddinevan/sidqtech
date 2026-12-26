@@ -29,12 +29,12 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h3 className="mt-4 font-display text-xl font-semibold text-white">
-          Audit Request Received
+          Request Received
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-300">
-          Thanks, <span className="font-medium text-white">{name || "partner"}</span>. We&apos;ll
-          review your account brief and send your Loom teardown + booking link to{" "}
-          <span className="font-medium text-cyan-200">{email}</span> within 24 business hours.
+          Thanks, <span className="font-medium text-white">{name || "there"}</span>. We will review
+          your account details and follow up at{" "}
+          <span className="font-medium text-white">{email}</span> within one business day.
         </p>
         <button
           type="button"
@@ -142,16 +142,16 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
           rows={compact ? 2 : 3}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
-          placeholder="Creative fatigue, rising CPA, weak tracking, or landing page conversion rate..."
+          placeholder="Rising CPA, creative fatigue, tracking loss, or post-click conversion drop-off"
           className="w-full resize-none rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
         />
       </div>
 
       <button
         type="submit"
-        className="group flex w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_-12px_rgba(99,102,241,0.75)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        className="group flex w-full items-center justify-center gap-2 rounded-md bg-white px-6 py-3.5 text-sm font-semibold text-[#050508] transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        <span>Claim Free Account Audit</span>
+        <span>Request Account Review</span>
         <ArrowUpRight
           className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           aria-hidden="true"
@@ -159,8 +159,8 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
       </button>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-        <span>No obligation · Custom Loom audit delivered in 24h · Strict NDA privacy</span>
+        <ShieldCheck className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+        <span>Confidential review delivered within one business day.</span>
       </p>
     </form>
   );
@@ -230,12 +230,12 @@ export function AuditModal({ open, onClose }: AuditModalProps) {
       <div className="p-6 sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-cyan-300">
-              Free Growth Diagnostic
-            </p>
-            <h1 id="audit-modal-title" className="mt-1 font-display text-2xl font-semibold text-white">
-              Book Your Meta Ads Audit
+            <h1 id="audit-modal-title" className="font-display text-2xl font-semibold text-white">
+              Request an Account Review
             </h1>
+            <p className="mt-1 text-xs text-slate-400">
+              Share your site and monthly spend range. We respond within one business day.
+            </p>
           </div>
           <button
             type="button"

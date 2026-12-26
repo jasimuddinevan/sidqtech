@@ -78,7 +78,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-cyan-300">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
                 {study.industry}
               </p>
               <h1
@@ -116,18 +116,15 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                     background: `radial-gradient(circle at 30% 25%, ${study.accentFrom}40, transparent 58%), radial-gradient(circle at 75% 75%, ${study.accentTo}35, transparent 55%), #070811`,
                   }}
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-[0_0_50px_rgba(99,102,241,0.45)] backdrop-blur-md">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] backdrop-blur-md">
                     <Play className="ml-1 h-6 w-6 text-white" aria-hidden="true" />
                   </div>
                   <p className="mt-4 font-display text-lg font-medium text-white">
-                    Video Breakdown Slot ({study.duration})
+                    Recorded Account Review ({study.duration})
                   </p>
                   <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-300">
-                    Connect your YouTube, Vimeo, or MP4 walkthrough URL inside{" "}
-                    <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200">
-                      src/lib/site-config.ts
-                    </code>{" "}
-                    to stream this client video live in the modal.
+                    Full walkthrough covering media structure, creative test results, and tracked
+                    margin performance is shared privately during your strategy call.
                   </p>
                 </div>
               )}
@@ -159,20 +156,20 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
             {/* Breakdown */}
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
-                <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-rose-300">
-                  01 · Bottleneck
+                <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Constraint
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">{study.challenge}</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
-                <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-cyan-300">
-                  02 · Architecture
+                <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Execution
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">{study.solution}</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
-                <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-emerald-300">
-                  03 · Outcome
+                <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Result
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">{study.outcome}</p>
               </div>
@@ -181,7 +178,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
             {/* Footer CTA */}
             <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
               <p className="text-sm text-slate-300">
-                Want this same system engineered for your ad account?
+                Interested in a similar diagnostic on your own account?
               </p>
               <button
                 type="button"
@@ -189,9 +186,9 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                   dialogRef.current?.close();
                   onBookAudit();
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
               >
-                <span>Request Free Audit</span>
+                <span>Request Account Review</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

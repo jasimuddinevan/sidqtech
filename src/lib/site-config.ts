@@ -2,12 +2,12 @@ import type { RegionCode } from "@/lib/geo";
 
 export const SITE = {
   name: "VEXORA",
-  tagline: "Performance Growth & AI Web Studio",
+  tagline: "Paid Social & Conversion Engineering",
   domain: "https://vexora.studio",
   email: "hello@vexora.studio",
   copyrightYear: 2026,
   description:
-    "Revenue-engineered Meta Ads systems and AI-powered conversion websites for ambitious brands scaling in the US and globally.",
+    "Performance acquisition team focused on profitable Meta Ads management, server-side attribution, and conversion-built websites.",
   bookingUrl: "#book-audit",
   social: {
     linkedin: "https://linkedin.com",
@@ -29,11 +29,6 @@ export interface RegionProfile {
   contactLabel: string;
 }
 
-/**
- * Region configuration.
- * Currently BD intentionally routes to the same master US design & copy
- * so a dedicated BD experience can be enabled here without refactoring routes.
- */
 export const REGION_PROFILES: Record<RegionCode, RegionProfile> = {
   us: {
     code: "us",
@@ -44,8 +39,8 @@ export const REGION_PROFILES: Record<RegionCode, RegionProfile> = {
     htmlLang: "en-US",
     currencyCode: "USD",
     currencySymbol: "$",
-    note: "North America & Global Flagship",
-    contactLabel: "Book Strategy Call",
+    note: "North America",
+    contactLabel: "Schedule a Call",
   },
   bd: {
     code: "bd",
@@ -56,8 +51,8 @@ export const REGION_PROFILES: Record<RegionCode, RegionProfile> = {
     htmlLang: "en",
     currencyCode: "USD",
     currencySymbol: "$",
-    note: "Global Master Experience (BD Routing Active)",
-    contactLabel: "Book Strategy Call",
+    note: "Global",
+    contactLabel: "Schedule a Call",
   },
 };
 
@@ -71,7 +66,7 @@ export interface CaseStudy {
   metricLabel: string;
   secondaryMetrics: { label: string; value: string }[];
   duration: string;
-  videoUrl: string | null; // Plug in a YouTube embed / Vimeo / MP4 URL here
+  videoUrl: string | null;
   videoLabel: string;
   accentFrom: string;
   accentTo: string;
@@ -84,188 +79,188 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "solis-skincare",
     client: "Solis Botanicals",
-    industry: "DTC Skincare · US",
-    headline: "Scaled from $42k to $218k/mo in Meta spend while lifting blended ROAS from 2.4x to 4.6x.",
+    industry: "DTC Skincare",
+    headline: "Monthly Meta spend moved from $42K to $218K while blended ROAS improved from 2.4x to 4.6x.",
     summary:
-      "Replaced fragmented interest testing with a creative-led Advantage+ & CAPI server-side attribution engine paired with a sub-second offer landing page.",
+      "Consolidated 14 overlapping ad sets, repaired event deduplication via server-side CAPI, and replaced product-page cold traffic with dedicated landing pages.",
     metricValue: "4.6x",
     metricLabel: "Blended ROAS",
     secondaryMetrics: [
       { label: "Monthly Spend", value: "$218K" },
-      { label: "CPA Reduction", value: "-38%" },
-      { label: "New Customers", value: "9,420" },
+      { label: "nCAC Change", value: "-38%" },
+      { label: "New Orders", value: "9,420" },
     ],
     duration: "03:42",
     videoUrl: null,
-    videoLabel: "Watch Strategy Breakdown",
-    accentFrom: "#6366f1",
-    accentTo: "#22d3ee",
+    videoLabel: "Watch Account Review",
+    accentFrom: "#4f46e5",
+    accentTo: "#0891b2",
     challenge:
-      "Creative fatigue hit every 10 days, iOS tracking loss distorted Meta's optimization signals, and cold traffic bounced from a bloated product page.",
+      "New ads fatigued inside 10 days. Missing browser events warped Meta optimization toward returning buyers, and mobile cold traffic dropped off on a slow storefront.",
     solution:
-      "Deployed weekly UGC + motion-graphic hook sprints, server-side Conversions API with event deduplication, and dedicated advertorial-to-checkout funnels.",
+      "Moved to weekly creative production organized around hook/hold retention benchmarks, deployed server-side Conversions API, and routed top spend through offer-specific landing pages.",
     outcome:
-      "5.1x monthly spend expansion inside 90 days with net contribution margin expanding by 14.2 percentage points.",
+      "Spend increased 5.1x inside 90 days while net contribution margin rose 14.2 points.",
   },
   {
     id: "nordic-gear",
     client: "Kairo Performance",
-    industry: "Athleisure & Apparel · US",
-    headline: "Dropped customer acquisition cost by 41% and unlocked $1.34M in Q4 incremental revenue.",
+    industry: "Apparel & Gear",
+    headline: "Cut new-customer acquisition cost by 41% ahead of Q4 and added $1.34M in tracked revenue.",
     summary:
-      "Rebuilt account consolidation, introduced dynamic offer sequencing, and paired high-contrast studio reels with founder-led storytelling.",
+      "Eliminated auction overlap, rebuilt bundle pricing to raise average order value, and shifted creative production toward founder-led demonstrations.",
     metricValue: "-41%",
-    metricLabel: "Acquisition Cost",
+    metricLabel: "New-Customer CPA",
     secondaryMetrics: [
       { label: "Q4 Revenue", value: "$1.34M" },
       { label: "Hook Rate", value: "44.8%" },
-      { label: "AOV Lift", value: "+27%" },
+      { label: "AOV Change", value: "+27%" },
     ],
     duration: "02:58",
     videoUrl: null,
-    videoLabel: "Watch Q4 Breakdown",
-    accentFrom: "#8b5cf6",
-    accentTo: "#ec4899",
+    videoLabel: "Watch Q4 Review",
+    accentFrom: "#6d28d9",
+    accentTo: "#be185d",
     challenge:
-      "Overlapping ad sets competed against each other in the auction, inflating CPMs by 33% heading into peak Q4 demand.",
+      "Broad, lookalike, and interest ad sets were competing against one another in the auction, pushing CPMs up 33% entering peak season.",
     solution:
-      "Consolidated into a clean 2-campaign scaling structure backed by automated creative win-rate scoring and bundle-first landing experiences.",
+      "Rebuilt the account into a lean two-campaign structure paired with bundle offers that gave Meta higher margin headroom per transaction.",
     outcome:
-      "Record Black Friday revenue with 41% lower CPA and predictable daily scaling velocity through January.",
+      "Delivered record Black Friday volume at a 41% lower nCAC and held steady through January.",
   },
   {
     id: "veloce-saas",
-    client: "LedgerFlow AI",
-    industry: "B2B SaaS · High-Ticket",
-    headline: "Generated 312 qualified SQL demos in 75 days at $68 cost per booked call.",
+    client: "LedgerFlow",
+    industry: "B2B Software",
+    headline: "Booked 312 qualified sales demos in 75 days at $68 cost per SQL.",
     summary:
-      "Swapped generic lead forms for value-first interactive Meta funnels qualified through CRM offline conversion feedback loops.",
+      "Connected CRM pipeline stages back into Meta via Offline Conversions so delivery optimized for closed opportunities instead of raw form fills.",
     metricValue: "312",
     metricLabel: "Qualified Demos",
     secondaryMetrics: [
       { label: "Cost / SQL", value: "$68" },
-      { label: "Show-Up Rate", value: "79%" },
-      { label: "Pipeline Added", value: "$890K" },
+      { label: "Show Rate", value: "79%" },
+      { label: "Pipeline", value: "$890K" },
     ],
     duration: "04:15",
     videoUrl: null,
-    videoLabel: "Watch Funnel Walkthrough",
-    accentFrom: "#10b981",
-    accentTo: "#22d3ee",
+    videoLabel: "Watch Pipeline Review",
+    accentFrom: "#059669",
+    accentTo: "#0284c7",
     challenge:
-      "Lead quality was too noisy from instant forms, leaving the sales team chasing unqualified prospects with under 30% show rates.",
+      "Instant lead forms produced volume, but under 30% of prospects showed up to calls and fewer met annual contract criteria.",
     solution:
-      "Built friction-calibrated qualification flows pushing CRM stage changes back to Meta via Offline CAPI so the algorithm hunted real buyers.",
+      "Added light qualification before booking and fed HubSpot deal stages back to Meta daily to retrain bidding on real revenue.",
     outcome:
-      "Pipeline value grew 3.8x quarter-over-quarter while sales call show-up rates surged to 79%.",
+      "Pipeline value grew 3.8x quarter-over-quarter while sales call show-up rates reached 79%.",
   },
 ];
 
 export const CLIENT_REVIEWS = [
   {
     quote:
-      "We worked with three agencies before VEXORA. They were the first team to diagnose our attribution leak in week one, overhaul our creative angles, and double profitable spend without guessing.",
+      "We had gone through three agencies before bringing in this team. In the first week they identified where tracking loss was skewing our spend, then doubled budget without eroding margin.",
     author: "Daniel Mercer",
-    role: "Founder & CEO, Solis Botanicals",
+    role: "CEO, Solis Botanicals",
     result: "4.6x Blended ROAS",
     avatarInitials: "DM",
   },
   {
     quote:
-      "Their creative velocity is unreal. Every Monday we have fresh, data-backed ad concepts tested cleanly. Our CPA fell 41% heading into the most competitive quarter of the year.",
+      "Every Monday we see clear creative winners, clear kills, and why each decision was made. Entering Q4 our CPA dropped 41% and stayed profitable at twice our prior daily spend.",
     author: "Hannah Lindqvist",
-    role: "VP of Growth, Kairo Performance",
+    role: "VP Growth, Kairo Performance",
     result: "$1.34M Q4 Revenue",
     avatarInitials: "HL",
   },
   {
     quote:
-      "Most paid social agencies stop at clicks. VEXORA wired our CRM directly back into Meta so campaigns optimize for closed pipeline—not cheap vanity leads.",
+      "Most paid social teams optimize for cheap form fills and leave sales to deal with the noise. Wiring our CRM directly back into Meta changed the economics of the channel.",
     author: "Arjun Patel",
-    role: "Co-Founder, LedgerFlow AI",
+    role: "Co-Founder, LedgerFlow",
     result: "312 SQLs in 75 Days",
     avatarInitials: "AP",
   },
 ] as const;
 
 export const HOME_STATS = [
-  { value: 18.4, prefix: "$", suffix: "M+", decimals: 1, label: "Meta Ad Spend Managed" },
-  { value: 4.2, prefix: "", suffix: "x", decimals: 1, label: "Average Blended ROAS" },
-  { value: 64, prefix: "", suffix: "+", decimals: 0, label: "Brands Scaled Globally" },
-  { value: 94, prefix: "", suffix: "%", decimals: 0, label: "Client Retention Rate" },
+  { value: 18.4, prefix: "$", suffix: "M+", decimals: 1, label: "Ad Spend Managed" },
+  { value: 4.2, prefix: "", suffix: "x", decimals: 1, label: "Blended ROAS" },
+  { value: 64, prefix: "", suffix: "+", decimals: 0, label: "Accounts Scaled" },
+  { value: 94, prefix: "", suffix: "%", decimals: 0, label: "12-Mo Retention" },
 ] as const;
 
 export const META_PILLARS = [
   {
     id: "creative",
     number: "01",
-    label: "Creative Testing Engine",
-    title: "Algorithmic Creative Velocity That Beats Ad Fatigue",
+    label: "Creative Systems",
+    title: "Structured testing that replaces fatigue before CPA spikes.",
     description:
-      "On modern Meta, creative IS targeting. We run disciplined weekly sprints across UGC, kinetic motion graphics, founder angles, and static proof cards—isolating winning hooks before scaling budget.",
+      "Targeting happens inside the creative now. We brief, script, and test new angles every week, isolating winners on thumbstop rate, hold rate, and first-order profitability.",
     metrics: [
-      { label: "Concepts / Month", value: "24–40" },
-      { label: "Avg. Thumbstop Rate", value: "42%+" },
-      { label: "Refresh Cadence", value: "Every 7d" },
+      { label: "New Concepts / Mo", value: "24–40" },
+      { label: "Target Thumbstop", value: "42%+" },
+      { label: "Test Cadence", value: "Weekly" },
     ],
     bullets: [
-      "Hook-rate, hold-rate & CTR frame-by-frame diagnostics",
-      "Modular script frameworks tuned to awareness stages",
-      "Dedicated creative briefing for editors & UGC creators",
+      "Frame-by-frame review of hook, hold, and click-through drop-offs",
+      "Messaging aligned by awareness level and objection type",
+      "Direct creative briefs for UGC talent and motion editors",
     ],
   },
   {
     id: "attribution",
     number: "02",
-    label: "CAPI & Signal Architecture",
-    title: "Server-Side Precision That Feeds Meta Real Revenue Data",
+    label: "Signal & Attribution",
+    title: "Clean server-side data so bidding tracks real buyers.",
     description:
-      "Bad pixel data forces Meta to optimize blindly. We deploy clean server-side Conversions API, event deduplication, and CRM offline feedback so every dollar trains your pixel on profitable buyers.",
+      "Incomplete browser tracking pushes Meta toward low-intent clicks. We implement server-side Conversions API, proper deduplication, and offline CRM sync tied to bank-account revenue.",
     metrics: [
       { label: "Event Match Quality", value: "9.1 / 10" },
-      { label: "Signal Recovery", value: "+34%" },
-      { label: "Deduplication Rate", value: "99.8%" },
+      { label: "Recovered Events", value: "+34%" },
+      { label: "Deduplication", value: "99.8%" },
     ],
     bullets: [
-      "Custom GTM Server-Side & Meta CAPI deployment",
-      "Offline conversion sync for B2B SQLs & high-ticket closes",
-      "MER, contribution margin & cohort payback dashboards",
+      "Server-side GTM and Meta CAPI setup with QA validation",
+      "Offline conversion sync for B2B SQLs and high-ticket closes",
+      "Weekly reporting on MER, payback window, and contribution margin",
     ],
   },
   {
     id: "funnels",
     number: "03",
-    label: "Conversion Landing Pages",
-    title: "High-Speed Funnels Engineered to Match Every Ad Click",
+    label: "Post-Click Conversion",
+    title: "Landing pages matched to the promise in the ad.",
     description:
-      "Sending expensive paid clicks to a slow, generic homepage destroys ROAS. We align ad messaging, offer framing, and interactive landing experiences to multiply conversion rate and AOV.",
+      "Paying for qualified clicks and sending them to a slow home page wastes media budget. We align ad hooks, landing structure, and offer framing so more visitors convert profitably.",
     metrics: [
-      { label: "Target LCP Speed", value: "< 1.1s" },
-      { label: "Avg. CVR Lift", value: "+48%" },
-      { label: "Mobile-First UX", value: "100%" },
+      { label: "Mobile LCP", value: "< 1.1s" },
+      { label: "Median CVR Lift", value: "+48%" },
+      { label: "Mobile Traffic Fit", value: "100%" },
     ],
     bullets: [
-      "Message-matched advertorials, quizzes & product landers",
-      "Offer sequencing with bundles, upsells & risk reversals",
-      "Continuous heatmap & split-test conversion iterations",
+      "Dedicated advertorials, comparison landers, and offer pages",
+      "Bundle and AOV testing to widen allowable CPA",
+      "Continuous split-testing on headline clarity and checkout friction",
     ],
   },
   {
     id: "scaling",
     number: "04",
-    label: "Controlled Scaling Protocol",
-    title: "Aggressive Spend Growth Without Crashing Unit Economics",
+    label: "Budget Governance",
+    title: "Disciplined spend growth protected by margin thresholds.",
     description:
-      "We scale using strict contribution-margin guardrails—not vanity in-platform ROAS screenshots. When winners emerge, budgets ramp methodically across consolidated CBO & Advantage+ campaigns.",
+      "Budgets never scale off inflated in-platform screenshots. We expand consolidated campaigns strictly when blended MER and contribution margin clear pre-agreed targets.",
     metrics: [
-      { label: "Daily Guardrails", value: "Automated" },
-      { label: "Avg. Scale Window", value: "45–90d" },
-      { label: "Margin Protection", value: "Always-On" },
+      { label: "Monitoring", value: "Daily" },
+      { label: "Ramp Horizon", value: "45–90d" },
+      { label: "Reporting", value: "Weekly" },
     ],
     bullets: [
-      "Consolidated auction architecture minimizing self-overlap",
-      "Automated anomaly rules & real-time pacing alerts",
-      "Weekly executive Loom debriefs & 30-day revenue forecasts",
+      "Consolidated auction setup preventing internal bid competition",
+      "Automated pacing alerts on CPM, CPA, and frequency shifts",
+      "Weekly recorded debrief covering next week's budget plan",
     ],
   },
 ] as const;
@@ -273,63 +268,63 @@ export const META_PILLARS = [
 export const ROADMAP_PHASES = [
   {
     phase: "Days 1–14",
-    title: "Forensic Audit & Signal Fix",
+    title: "Audit & Tracking Repair",
     description:
-      "Full historical ad account teardown, competitor angle mapping, unit-economics modeling, and server-side CAPI / attribution overhaul.",
-    deliverables: ["90-day profit roadmap", "CAPI 9.0+ tracking setup", "Offer & funnel gap audit"],
+      "Review historical spend efficiency, margin breakevens, competitor positioning, and resolve pixel or CAPI signal gaps.",
+    deliverables: ["Breakeven & MER model", "CAPI 9.0+ verification", "Creative gap report"],
   },
   {
     phase: "Days 15–30",
-    title: "Creative Sprint & Funnel Launch",
+    title: "Initial Testing Batch",
     description:
-      "Production of high-converting launch angles, message-matched landing page alignment, and structured sandbox testing to identify core winners.",
-    deliverables: ["12–16 launch creative variants", "Structured test matrix", "Live MER reporting board"],
+      "Launch structured creative concepts across top buying angles with message-matched post-click pages and clean baseline reporting.",
+    deliverables: ["12–16 launch concepts", "Isolated test campaign", "Live revenue dashboard"],
   },
   {
     phase: "Days 31–60",
-    title: "Signal Lock & Controlled Scaling",
+    title: "Consolidation & Scale",
     description:
-      "Winning ads graduate into consolidated scaling campaigns while losing hooks are replaced weekly using real thumbstop and CVR data.",
-    deliverables: ["Weekly creative iteration", "CBO & ASC budget ramp", "Funnel A/B conversion tests"],
+      "Promote proven winners into main scaling budgets, retire fatigued variations weekly, and split-test landing conversion rates.",
+    deliverables: ["Weekly creative refresh", "CBO & ASC budget ramp", "Landing page A/B tests"],
   },
   {
     phase: "Days 61–90",
-    title: "Multi-Angle Profit Expansion",
+    title: "Expansion & Margin Defense",
     description:
-      "Layer new personas, seasonal offers, high-AOV bundles, and retention retargeting flows to compound lifetime value and scale profitably.",
-    deliverables: ["Persona expansion pack", "LTV & retargeting engine", "Quarterly scale blueprint"],
+      "Open new customer segments, deploy higher-AOV bundle offers, and build retention layers to extend customer payback.",
+    deliverables: ["New persona angles", "Offer & AOV matrix", "Next-quarter forecast"],
   },
 ] as const;
 
 export const META_FAQS = [
   {
-    question: "What monthly ad spend do we need to partner with VEXORA?",
+    question: "What monthly ad spend is a good fit?",
     answer:
-      "Our Meta Ads architecture delivers the strongest return for brands currently spending at least $10,000/month (or ready to deploy that within 30 days) with validated product-market fit and healthy gross margins.",
+      "We work best with businesses already spending at least $10,000 per month on Meta, or prepared to deploy that within 30 days, with proven product demand and healthy gross margins.",
   },
   {
-    question: "Do you handle ad creatives, scripts, and copywriting in-house?",
+    question: "Do you handle creative strategy, scripting, and production?",
     answer:
-      "Yes. Because creative drives 70%+ of modern Meta performance, our strategists script every hook, design high-converting static and motion concepts, direct UGC briefs, and pair winning angles with matching landing pages.",
+      "Yes. We analyze winning hooks, write scripts, direct UGC creator briefs, produce static and motion concepts, and pair top spenders with tailored landing pages.",
   },
   {
-    question: "How quickly will we see measurable results?",
+    question: "How long before meaningful improvement shows up?",
     answer:
-      "Tracking fixes and forensic insights land in the first 10–14 days. Most accounts see early CPA stabilization and winning creative signals by weeks 3–4, with compounding scalable growth across days 45–90.",
+      "Tracking fixes and account restructuring finish within the first 14 days. Initial cost-per-acquisition stability typically shows by weeks three to four, with compounding scale over days 45 to 90.",
   },
   {
-    question: "How is this different from a traditional paid media agency?",
+    question: "How does your reporting differ from most agencies?",
     answer:
-      "Traditional agencies run boost-style tests and hide behind inflated platform ROAS. We build a full revenue engine—server-side attribution, rapid creative science, dedicated landing page alignment, and contribution-margin reporting.",
+      "We do not judge performance on inflated platform-claimed ROAS alone. Weekly decisions tie directly to store revenue, MER, new-customer CPA, and gross profit after ad spend.",
   },
   {
-    question: "Are there long-term lock-in contracts?",
+    question: "Do you require long-term annual contracts?",
     answer:
-      "We start with a focused 90-day growth sprint so the system has enough runway to fix tracking, test creatively, and scale cleanly. After that, partnerships continue month-to-month because results retain clients—not paperwork.",
+      "Engagements start with a 90-day initial sprint so we have enough runway to fix signal loss, test creative thoroughly, and ramp winners. After 90 days, accounts continue month-to-month.",
   },
   {
-    question: "Can you also redesign our website or landing pages?",
+    question: "Can you also build our website or dedicated landing pages?",
     answer:
-      "Absolutely. Our upcoming standalone AI-Powered Web Design division specializes in sub-second conversion sites with interactive 3D motion. Meta Ads partners already get priority landing page alignment built into their growth plan.",
+      "Yes. Our dedicated Web Engineering practice launches shortly. Active Meta Ads clients already receive landing page build-outs and conversion optimization as part of their plan.",
   },
 ] as const;

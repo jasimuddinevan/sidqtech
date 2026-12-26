@@ -3,7 +3,7 @@ import { HomePage } from "@/components/HomePage";
 import { SITE } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: `${SITE.name} US — Revenue-Engineered Meta Ads & AI Web Systems`,
+  title: `${SITE.name} | Paid Social & Conversion Engineering`,
   description: SITE.description,
   alternates: {
     canonical: "/us",

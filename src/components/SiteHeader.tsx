@@ -50,12 +50,12 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               className="flex shrink-0 items-center gap-2.5 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
             >
               <span
-                className="relative flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 shadow-[0_0_24px_rgba(99,102,241,0.45)]"
+                className="relative flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 to-orange-500"
                 aria-hidden="true"
               >
-                <span className="h-3 w-3 rounded-[3px] bg-[#050508]/90 ring-1 ring-white/40" />
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#050508]" />
               </span>
-              <span className="font-display text-base font-bold tracking-[0.14em] text-white">
+              <span className="font-display text-base font-semibold tracking-[0.12em] text-white">
                 {SITE.name}
               </span>
             </Link>
@@ -88,13 +88,13 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 href={activePage === "home" ? "#web-design" : `${homeHref}#web-design`}
                 className="rounded-md px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
-                AI Web Design
+                Web Design
               </a>
               <a
                 href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
                 className="rounded-md px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
-                Case Studies
+                Work
               </a>
             </nav>
 
@@ -106,7 +106,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   onClick={onBookAudit}
                   className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                 >
-                  <span>Book Audit</span>
+                  <span>Request Review</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -117,7 +117,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   href="#book-audit"
                   className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
                 >
-                  <span>Book Audit</span>
+                  <span>Request Review</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -175,14 +175,14 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   onClick={() => setMobileOpen(false)}
                   className="rounded-md px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
-                  AI Web Design
+                  Web Design
                 </a>
                 <a
                   href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-md px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
-                  Case Studies
+                  Work
                 </a>
               </nav>
 
@@ -199,7 +199,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   }}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
                 >
-                  Book Audit
+                  Book Review
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>

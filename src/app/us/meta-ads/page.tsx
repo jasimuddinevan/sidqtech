@@ -3,9 +3,9 @@ import { MetaAdsPage } from "@/components/MetaAdsPage";
 import { SITE } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Meta Ads Scaling Architecture (US)",
+  title: "Meta Ads Management",
   description:
-    "Turn Meta Ads into a predictable profit engine for your US brand with creative testing sprints, CAPI attribution, and high-speed conversion funnels.",
+    "Meta Ads managed to contribution margin for US brands through weekly creative testing, server-side attribution, and conversion-focused landing pages.",
   alternates: {
     canonical: "/us/meta-ads",
     languages: {
