@@ -24,7 +24,7 @@ import {
   ROADMAP_PHASES,
   type CaseStudy,
 } from "@/lib/site-config";
-import { LiquidOrbCanvas } from "@/components/LiquidOrbCanvas";
+import { MetaSignalCanvas } from "@/components/MetaSignalCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import {
@@ -85,14 +85,14 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
       <ChapterRail items={META_CHAPTERS} />
 
       <main>
-        {/* ================= HERO (Asymmetric Dark Liquid Glass + Live Telemetry Panel) ================= */}
+        {/* ================= HERO (3D Meta Ads Algorithmic Signal Topology + Telemetry) ================= */}
         <section
           id="hero"
           ref={heroRef}
           className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 sm:pt-32"
         >
           <motion.div style={{ scale: heroOrbScale }} className="absolute inset-0">
-            <LiquidOrbCanvas variant="meta" />
+            <MetaSignalCanvas />
           </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">

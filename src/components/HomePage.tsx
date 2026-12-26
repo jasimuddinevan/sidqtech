@@ -23,7 +23,7 @@ import {
   SITE,
   type CaseStudy,
 } from "@/lib/site-config";
-import { LiquidOrbCanvas } from "@/components/LiquidOrbCanvas";
+import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
@@ -80,83 +80,93 @@ export function HomePage({ region }: HomePageProps) {
       <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
-        {/* ================= HERO (3D Liquid Glass Orb) ================= */}
+        {/* ================= HERO (motion.dev-style Unobstructed Golden Particle City Globe) ================= */}
         <section
           id="hero"
           ref={heroRef}
-          className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-16 sm:pt-32"
+          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#060608] pt-20 pb-10 sm:pt-24 sm:pb-12"
         >
-          <motion.div style={{ scale: heroOrbScale }} className="absolute inset-0">
-            <LiquidOrbCanvas variant="home" />
+          <div className="noise-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
+
+          {/* Upper Unobstructed Golden Particle City Globe Stage */}
+          <motion.div
+            style={{ scale: heroOrbScale }}
+            className="relative mx-auto h-[22rem] w-full max-w-5xl px-2 sm:h-[29rem] lg:h-[31rem]"
+          >
+            <ParticleGlobeCanvas />
           </motion.div>
 
+          {/* Lower Editorial Bar (exact motion.dev balance — zero text covering the globe!) */}
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
             <motion.div
               style={{ y: heroCopyY, opacity: heroCopyOpacity }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto max-w-4xl text-center"
+              className="grid gap-7 border-t border-white/10 pt-7 lg:grid-cols-12 lg:items-end"
             >
-              <div className="liquid-glass-pill mx-auto inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-slate-200">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
-                <span>{SITE.tagline}</span>
-                <span className="text-slate-600" aria-hidden="true">
-                  ·
-                </span>
-                <span className="font-mono text-[11px] uppercase text-cyan-300">
-                  {profile.shortLabel}
-                </span>
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-medium text-amber-100">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]" />
+                  <span>{SITE.tagline}</span>
+                  <span className="text-amber-200/40" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-mono text-[10px] uppercase text-amber-300">
+                    {profile.shortLabel}
+                  </span>
+                </div>
+
+                <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.5rem]">
+                  Revenue-engineered{" "}
+                  <span className="bg-gradient-to-r from-amber-100 via-amber-300 to-orange-400 bg-clip-text text-transparent">
+                    Meta Ads
+                  </span>{" "}
+                  &amp; AI-powered web systems.
+                </h1>
               </div>
 
-              <h1 className="mt-7 font-display text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.5rem]">
-                Revenue-engineered{" "}
-                <span className="bg-gradient-to-r from-indigo-300 via-violet-200 to-cyan-200 bg-clip-text text-transparent">
-                  Meta Ads
-                </span>{" "}
-                &amp; AI-powered web systems.
-              </h1>
+              <div className="lg:col-span-5">
+                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                  We partner with ambitious brands across major global markets—pairing high-velocity
+                  Meta advertising with sub-second conversion websites built for measurable profit.
+                </p>
 
-              <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                We partner with ambitious brands to build predictable acquisition engines—pairing
-                high-velocity Meta advertising with sub-second conversion websites designed to turn
-                attention into measurable profit.
-              </p>
-
-              <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-                <Link
-                  href={metaHref}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-7 py-3.5 text-sm font-semibold text-[#050508] shadow-[0_14px_40px_-10px_rgba(255,255,255,0.35)] transition hover:bg-indigo-100 sm:w-auto"
-                >
-                  <span>Explore Meta Ads System</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setAuditOpen(true)}
-                  className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-md px-7 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10 sm:w-auto"
-                >
-                  <span>Book Strategy Call</span>
-                  <ArrowUpRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                </button>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href={metaHref}
+                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 px-6 py-3 text-sm font-semibold text-[#0a0803] shadow-[0_14px_36px_-12px_rgba(251,191,36,0.5)] transition hover:brightness-105"
+                  >
+                    <span>Explore Meta Ads System</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setAuditOpen(true)}
+                    className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-amber-200/20 px-6 py-3 text-sm font-medium text-white transition hover:border-amber-300/45 hover:bg-amber-400/10"
+                  >
+                    <span>Book Strategy Call</span>
+                    <ArrowUpRight className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </motion.div>
 
             {/* Trust Stats Strip */}
             <motion.div
               style={{ y: heroStatsY }}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-16 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+              transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
             >
               {HOME_STATS.map((stat) => (
                 <div
                   key={stat.label}
-                  className="liquid-glass-card rounded-lg px-4 py-4 text-center sm:px-5 sm:py-5"
+                  className="liquid-glass-card rounded-lg !border-amber-200/12 !bg-[#0a0907]/80 px-4 py-3.5 text-center sm:px-5 sm:py-4"
                 >
                   <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
                     <AnimatedCounter
