@@ -56,7 +56,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               >
                 <span className="h-2.5 w-2.5 rounded-[2px] bg-[#050508]" />
               </span>
-              <span className="font-display text-base font-semibold tracking-[0.12em] text-white">
+              <span className="font-display text-base font-semibold tracking-[-0.01em] text-white">
                 {SITE.name}
               </span>
             </Link>

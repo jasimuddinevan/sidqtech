@@ -12,7 +12,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
   const metaHref = localizedPath(region, "/meta-ads");
 
   return (
-    <footer className="border-t border-white/10 bg-[#050507]">
+    <footer className="border-t border-white/10 bg-[#070709]">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -21,82 +21,90 @@ export function SiteFooter({ region }: SiteFooterProps) {
                 className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 to-orange-500"
                 aria-hidden="true"
               >
-                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#050507]" />
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#070709]" />
               </span>
-              <span className="font-display text-base font-semibold tracking-[0.12em]">
+              <span className="font-display text-base font-semibold tracking-[-0.01em]">
                 {SITE.name}
               </span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-              Paid social management, server-side attribution, and conversion-focused web
-              engineering for brands scaling past seven figures.
+            <p className="mt-3 text-sm font-medium text-[#f3d587]">
+              {SITE.shortTagline}
+            </p>
+            <p className="mt-3 max-w-sm text-sm leading-[1.68] text-[#b5b2a8]">
+              {SITE.legalName} manages Meta Ads acquisition, server-side attribution, and
+              conversion-focused web engineering for brands measured on net profit.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             <div>
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a8a69e]">
                 Practice
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#dbd9d1]">
                 <li>
                   <Link href={metaHref} className="transition hover:text-white">
                     Meta Ads
                   </Link>
                 </li>
                 <li>
-                  <a href={`${homeHref}#web-design`} className="transition hover:text-white">
+                  <a href={`${homeHref}#services`} className="transition hover:text-white">
                     Web Engineering
                   </a>
                 </li>
                 <li>
-                  <a href={`${metaHref}#case-studies`} className="transition hover:text-white">
-                    Client Work
+                  <a href={`${homeHref}#process`} className="transition hover:text-white">
+                    How We Work
                   </a>
                 </li>
                 <li>
-                  <a href={`${metaHref}#calculator`} className="transition hover:text-white">
-                    Margin Model
+                  <a href={`${homeHref}#case-studies`} className="transition hover:text-white">
+                    Client Work
                   </a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                Markets
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a8a69e]">
+                Company
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#dbd9d1]">
                 <li>
-                  <Link href="/us" className="transition hover:text-white">
-                    United States
-                  </Link>
+                  <a href={`${homeHref}#what-we-do`} className="transition hover:text-white">
+                    Approach
+                  </a>
                 </li>
                 <li>
-                  <Link href="/bd" className="transition hover:text-white">
-                    Bangladesh
-                  </Link>
+                  <a href={`${homeHref}#industries`} className="transition hover:text-white">
+                    Who We Help
+                  </a>
                 </li>
                 <li>
-                  <Link href="/us/meta-ads" className="transition hover:text-white">
-                    Meta Ads Practice
-                  </Link>
+                  <a href={`${homeHref}#why-us`} className="transition hover:text-white">
+                    Reporting Standard
+                  </a>
+                </li>
+                <li>
+                  <a href={`${homeHref}#faq`} className="transition hover:text-white">
+                    FAQ
+                  </a>
                 </li>
               </ul>
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a8a69e]">
                 Contact
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#dbd9d1]">
                 <li>
                   <a
                     href={`mailto:${SITE.email}`}
                     className="inline-flex items-center gap-1 transition hover:text-white"
                   >
                     {SITE.email}
-                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#a8a69e]" aria-hidden="true" />
                   </a>
                 </li>
                 <li>
@@ -109,9 +117,9 @@ export function SiteFooter({ region }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-7 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© {SITE.copyrightYear} {SITE.name}. All rights reserved.</p>
-          <p className="text-slate-500">{SITE.email}</p>
+        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-7 text-xs text-[#a8a69e] sm:flex-row sm:items-center">
+          <p>© {SITE.copyrightYear} {SITE.legalName}. All rights reserved.</p>
+          <p>{SITE.tagline}</p>
         </div>
       </div>
     </footer>

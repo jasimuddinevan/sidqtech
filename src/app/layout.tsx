@@ -28,19 +28,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.domain),
   title: {
-    default: `${SITE.name} | Paid Social & Conversion Engineering`,
+    default: SITE.tagline,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: `${SITE.name} | Paid Social & Conversion Engineering`,
+    title: SITE.tagline,
     description: SITE.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} | Paid Social & Conversion Engineering`,
+    title: SITE.tagline,
     description: SITE.description,
   },
 };

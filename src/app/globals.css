@@ -481,6 +481,7 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] .liquid-glass-card,
 :root[data-theme="light"] [class*="bg-[#111216]"],
 :root[data-theme="light"] [class*="bg-[#131418]"],
+:root[data-theme="light"] [class*="bg-[#151513]"],
 :root[data-theme="light"] [class*="bg-[#161513]"],
 :root[data-theme="light"] [class*="bg-[#0e1015]"],
 :root[data-theme="light"] [class*="bg-[#0b0d16]"],
@@ -519,10 +520,33 @@ input[type="range"].vx-slider:focus-visible {
 }
 
 /* Header & Glass Pills in light mode */
-:root[data-theme="light"] header > div > div:first-child {
-  background-color: rgba(245, 243, 238, 0.86) !important;
-  border-color: rgba(18, 19, 22, 0.1) !important;
-  box-shadow: 0 10px 30px -18px rgba(18, 19, 22, 0.16) !important;
+:root[data-theme="light"] header > div > div:first-child,
+:root[data-theme="light"] header [class*="bg-[#090a12]"] {
+  background-color: rgba(245, 243, 238, 0.92) !important;
+  border-color: rgba(18, 19, 22, 0.12) !important;
+  box-shadow: 0 10px 30px -18px rgba(18, 19, 22, 0.14) !important;
+}
+:root[data-theme="light"] header a:not(.bg-white),
+:root[data-theme="light"] header a:not(.bg-white) span,
+:root[data-theme="light"] header button:not(.bg-white) {
+  color: #1c1d21 !important;
+}
+:root[data-theme="light"] header a[aria-current="page"] {
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] #problems button[role="tab"] {
+  background-color: #ffffff !important;
+  border-color: rgba(18, 19, 22, 0.12) !important;
+  color: #1f2024 !important;
+}
+:root[data-theme="light"] #problems button[role="tab"][aria-selected="true"] {
+  background-color: #fffdf7 !important;
+  border-color: rgba(154, 107, 22, 0.55) !important;
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] #problems a,
+:root[data-theme="light"] #problems a span {
+  color: #0d0e11 !important;
 }
 :root[data-theme="light"] #mobile-nav-panel {
   background-color: rgba(255, 255, 255, 0.96) !important;
@@ -554,6 +578,7 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] .text-\[\#dcdad2\],
 :root[data-theme="light"] .text-\[\#dbd9d1\],
 :root[data-theme="light"] .text-\[\#d8d6ce\],
+:root[data-theme="light"] .text-\[\#e5e3db\],
 :root[data-theme="light"] .text-\[\#f2f0e8\],
 :root[data-theme="light"] .text-\[\#f0eee6\],
 :root[data-theme="light"] .text-\[\#ebe9e1\],
@@ -566,6 +591,7 @@ input[type="range"].vx-slider:focus-visible {
 }
 :root[data-theme="light"] .text-\[\#b5b2a8\],
 :root[data-theme="light"] .text-\[\#bcb9af\],
+:root[data-theme="light"] .text-\[\#c4c1b8\],
 :root[data-theme="light"] .text-\[\#c8c5bc\],
 :root[data-theme="light"] .text-\[\#a8a69e\],
 :root[data-theme="light"] .text-slate-400,
@@ -619,6 +645,14 @@ input[type="range"].vx-slider:focus-visible {
 }
 
 /* Borders & primary inverted buttons in light mode */
+:root[data-theme="light"] .border-amber-300\/45,
+:root[data-theme="light"] .border-amber-300\/35,
+:root[data-theme="light"] .border-amber-300\/25 {
+  border-color: rgba(154, 107, 22, 0.42) !important;
+}
+:root[data-theme="light"] .bg-\[\#f3d587\] {
+  background-color: #9a6b16 !important;
+}
 :root[data-theme="light"] .border-white\/10,
 :root[data-theme="light"] .border-white\/12,
 :root[data-theme="light"] .border-white\/8,

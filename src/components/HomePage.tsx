@@ -6,7 +6,13 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Play } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
-import { CASE_STUDIES, HOME_STATS, type CaseStudy } from "@/lib/site-config";
+import {
+  CASE_STUDIES,
+  HOME_FAQS,
+  HOME_STATS,
+  SITE,
+  type CaseStudy,
+} from "@/lib/site-config";
 import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -15,6 +21,13 @@ import { SectionBackdrop } from "@/components/SectionBackdrop";
 import { ChapterFrame, ChapterRail } from "@/components/ScrollyEngine";
 import { InteractiveCard } from "@/components/InteractiveCard";
 import { StickyStack, StickyStackCard } from "@/components/StickyStack";
+import {
+  HookFrameworkSection,
+  IndustriesSection,
+  ProblemSolutionSection,
+  ProcessFlowSection,
+  ReportingContrastSection,
+} from "@/components/HomeSections";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
 
@@ -35,7 +48,12 @@ const PARTNER_LOGOS = [
 
 const HOME_CHAPTERS = [
   { id: "hero", label: "Overview" },
-  { id: "services", label: "Practice" },
+  { id: "what-we-do", label: "Approach" },
+  { id: "services", label: "Practices" },
+  { id: "problems", label: "Solutions" },
+  { id: "process", label: "Process" },
+  { id: "why-us", label: "Standard" },
+  { id: "industries", label: "Clients" },
   { id: "case-studies", label: "Work" },
   { id: "book-audit", label: "Contact" },
 ];
@@ -56,7 +74,7 @@ export function HomePage({ region }: HomePageProps) {
   const metaHref = localizedPath(region, "/meta-ads");
 
   return (
-    <div className="min-h-dvh bg-[#080808] text-[#f4f5f8]">
+    <div className="min-h-dvh bg-[#080808] text-[#faf9f6]">
       <SiteHeader
         region={region}
         activePage="home"
@@ -65,40 +83,41 @@ export function HomePage({ region }: HomePageProps) {
       <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
-        {/* ================= HERO ================= */}
+        {/* ================= 1. HERO ================= */}
         <section
           id="hero"
           ref={heroRef}
           className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#080808] pt-20 pb-10 sm:pt-24 sm:pb-12"
         >
-          {/* Unobstructed Golden Particle City Globe (seamless #080808 matching motion.dev) */}
           <motion.div
             style={{ scale: heroOrbScale }}
-            className="relative mx-auto h-[23rem] w-full max-w-6xl sm:h-[30rem] lg:h-[32rem]"
+            className="relative mx-auto h-[23rem] w-full max-w-6xl sm:h-[30rem] lg:h-[31rem]"
           >
             <ParticleGlobeCanvas />
           </motion.div>
 
-          {/* Editorial Bottom Bar */}
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
             <motion.div
               style={{ y: heroCopyY, opacity: heroCopyOpacity }}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="grid gap-7 border-t border-white/10 pt-7 lg:grid-cols-12 lg:items-end"
             >
               <div className="lg:col-span-7">
-                <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.7rem]">
-                  Paid social and web systems built for{" "}
-                  <span className="text-[#f3d587]">unit economics</span>.
+                <p className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                  {SITE.tagline}
+                </p>
+                <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.55rem]">
+                  Growth systems built for operators who read the{" "}
+                  <span className="text-[#f3d587]">P&amp;L</span>.
                 </h1>
               </div>
 
               <div className="lg:col-span-5">
                 <p className="text-[15px] leading-[1.68] text-[#dcdad2]">
-                  We run Meta Ads acquisition, server-side tracking, and conversion-focused web
-                  builds for operators who judge marketing by net margin.
+                  {SITE.name} runs Meta Ads acquisition, server-side attribution, and conversion
+                  web engineering for e-commerce, DTC, SaaS, and B2B teams.
                 </p>
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -118,18 +137,18 @@ export function HomePage({ region }: HomePageProps) {
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
                     <span>Request Review</span>
-                    <ArrowUpRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
                   </button>
                 </div>
               </div>
             </motion.div>
 
-            {/* Core Numbers */}
+            {/* Key Performance Snapshot */}
             <motion.div
               style={{ y: heroStatsY }}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
             >
               {HOME_STATS.map((stat, idx) => (
@@ -153,7 +172,7 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= CLIENT STRIP ================= */}
+        {/* ================= 2. CLIENT STRIP ================= */}
         <section
           aria-label="Selected clients"
           className="relative border-y border-white/10 bg-[#0b0d16] py-6"
@@ -164,7 +183,7 @@ export function HomePage({ region }: HomePageProps) {
                 {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
                   <span
                     key={`${logo}-${idx}`}
-                    className="font-display text-sm font-medium tracking-[0.18em] text-slate-400/80 transition hover:text-white"
+                    className="font-display text-sm font-medium tracking-[0.18em] text-[#b5b2a8] transition hover:text-white"
                   >
                     {logo}
                   </span>
@@ -174,7 +193,10 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= PRACTICE AREAS (Platinum Light Chapter) ================= */}
+        {/* ================= 3. WHAT WE DO — CONNECTED 3-CARD HOOK ================= */}
+        <HookFrameworkSection />
+
+        {/* ================= 4. PRACTICES (Warm Stone Paper Chapter) ================= */}
         <section id="services" className="chapter-platinum relative overflow-hidden py-24 sm:py-28">
           <SectionBackdrop theme="platinum" texture="grid-light" />
 
@@ -191,7 +213,6 @@ export function HomePage({ region }: HomePageProps) {
               </ScrollReveal>
 
               <div className="mt-12 grid gap-6 lg:grid-cols-12">
-                {/* Flagship Practice: Meta Ads */}
                 <ScrollReveal className="lg:col-span-7">
                   <ScrollParallax offset={6} className="h-full">
                     <InteractiveCard className="flex h-full flex-col justify-between rounded-xl border border-stone-900/14 bg-[#0e1015] p-7 text-white shadow-[0_24px_60px_-24px_rgba(15,23,42,0.34)] sm:p-10">
@@ -199,7 +220,6 @@ export function HomePage({ region }: HomePageProps) {
                         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
                           Active Practice
                         </p>
-
                         <h3 className="mt-4 font-display text-3xl font-semibold text-white sm:text-4xl">
                           Meta Ads Management
                         </h3>
@@ -251,7 +271,6 @@ export function HomePage({ region }: HomePageProps) {
                   </ScrollParallax>
                 </ScrollReveal>
 
-                {/* Upcoming Practice: Web Engineering */}
                 <ScrollReveal delay={0.08} className="lg:col-span-5">
                   <ScrollParallax offset={-6} className="h-full">
                     <InteractiveCard
@@ -262,7 +281,6 @@ export function HomePage({ region }: HomePageProps) {
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
                           Opening Next
                         </p>
-
                         <h3 className="mt-4 font-display text-2xl font-semibold text-[#0d0e11] sm:text-3xl">
                           Web Design &amp; Engineering
                         </h3>
@@ -278,9 +296,7 @@ export function HomePage({ region }: HomePageProps) {
                           <li className="border-b border-stone-900/8 pb-3">
                             Custom interactive visuals built without bloating LCP
                           </li>
-                          <li>
-                            Regional routing and structured landing templates
-                          </li>
+                          <li>Structured landing templates tuned for conversion tests</li>
                         </ul>
                       </div>
 
@@ -302,7 +318,19 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= SELECTED WORK (Sticky Stacking Deck) ================= */}
+        {/* ================= 5. PROBLEM -> SOLUTION DIAGNOSTIC ================= */}
+        <ProblemSolutionSection />
+
+        {/* ================= 6. CONNECTED 4-STAGE PROCESS ================= */}
+        <ProcessFlowSection />
+
+        {/* ================= 7. WHY OUR WORK COMPOUNDS (Reporting Toggle) ================= */}
+        <ReportingContrastSection />
+
+        {/* ================= 8. WHO WE WORK WITH ================= */}
+        <IndustriesSection />
+
+        {/* ================= 9. SELECTED WORK (Sticky Stacking Deck) ================= */}
         <section
           id="case-studies"
           className="chapter-violet relative scroll-mt-24 py-24 sm:py-28"
@@ -311,16 +339,16 @@ export function HomePage({ region }: HomePageProps) {
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <ScrollReveal className="max-w-2xl">
-                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-5xl">
                   Selected client accounts.
                 </h2>
-                <p className="mt-3 text-base text-slate-300">
+                <p className="mt-3 text-base text-[#dbd9d1]">
                   Measured against store revenue, acquisition cost, and net margin.
                 </p>
               </ScrollReveal>
               <Link
                 href={`${metaHref}#case-studies`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-200 transition hover:text-white"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
               >
                 <span>See full breakdowns</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -418,7 +446,35 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= CONTACT / REVIEW ================= */}
+        {/* ================= 10. FAQ ================= */}
+        <section id="faq" className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="indigo" texture="grid-dark" />
+          <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+            <ScrollReveal>
+              <h2
+                id="home-faq-heading"
+                className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-5xl"
+              >
+                Common questions.
+              </h2>
+            </ScrollReveal>
+
+            <div className="faq-accordion mt-10 space-y-3" aria-labelledby="home-faq-heading">
+              {HOME_FAQS.map((faq, idx) => (
+                <details key={faq.question} open={idx === 0}>
+                  <summary className="text-[15px] font-medium text-white sm:text-base">
+                    {faq.question}
+                  </summary>
+                  <div className="px-5 pb-5 pl-[3.15rem] text-sm leading-[1.68] text-[#dbd9d1]">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 11. CONTACT / REVIEW ================= */}
         <section id="book-audit" className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
           <SectionBackdrop theme="teal" texture="dot-dark" />
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -431,7 +487,14 @@ export function HomePage({ region }: HomePageProps) {
                   <p className="mt-4 text-sm leading-[1.68] text-[#dbd9d1] sm:text-base">
                     Send your website and current monthly spend range. You will get a concise
                     diagnostic covering tracking loss, creative bottlenecks, and realistic scale
-                    headroom.
+                    headroom—or write directly to{" "}
+                    <a
+                      href={`mailto:${SITE.email}`}
+                      className="text-[#f3d587] underline underline-offset-4 hover:text-white"
+                    >
+                      {SITE.email}
+                    </a>
+                    .
                   </p>
                 </div>
 

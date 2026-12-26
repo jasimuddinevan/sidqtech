@@ -3,7 +3,7 @@ import { HomePage } from "@/components/HomePage";
 import { SITE } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: `${SITE.name} | Paid Social & Conversion Engineering`,
+  title: SITE.tagline,
   description: SITE.description,
   alternates: {
     canonical: "/bd",
