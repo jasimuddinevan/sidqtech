@@ -136,7 +136,7 @@ export function HomePage({ region }: HomePageProps) {
                     onClick={() => setAuditOpen(true)}
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
-                    <span>Request Review</span>
+                    <span>Get free review</span>
                     <ArrowUpRight className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
                   </button>
                 </div>

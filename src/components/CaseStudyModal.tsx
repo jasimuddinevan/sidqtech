@@ -197,7 +197,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                 }}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
               >
-                <span>Request Account Review</span>
+                <span>Get free review</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

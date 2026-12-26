@@ -42,7 +42,7 @@ export const REGION_PROFILES: Record<RegionCode, RegionProfile> = {
     currencyCode: "USD",
     currencySymbol: "$",
     note: "Global",
-    contactLabel: "Request Review",
+    contactLabel: "Get free review",
   },
   bd: {
     code: "bd",
@@ -54,7 +54,7 @@ export const REGION_PROFILES: Record<RegionCode, RegionProfile> = {
     currencyCode: "USD",
     currencySymbol: "$",
     note: "Global",
-    contactLabel: "Request Review",
+    contactLabel: "Get free review",
   },
 };
 

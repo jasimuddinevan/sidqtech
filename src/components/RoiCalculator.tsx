@@ -251,7 +251,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
             onClick={onBookAudit}
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
           >
-            <span>Review These Assumptions With Us</span>
+            <span>Get free review</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <p className="mt-2.5 text-center text-[11px] text-slate-400">

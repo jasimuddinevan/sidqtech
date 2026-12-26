@@ -12,25 +12,27 @@ const VERTEX_SHADER = `
   uniform vec2 u_mouse;
   uniform float u_aspect;
   uniform float u_dpr;
+  uniform mediump float u_isLight;
 
   varying float v_alpha;
   varying float v_mix;
   varying float v_peak;
+  varying float v_dist;
 
   void main() {
-    // 3D algorithmic signal field representing Meta Ads auction waves converging into ROI peaks
-    float x = (a_grid.x - 0.5) * 4.4;
-    float z = (a_grid.y - 0.5) * 3.4;
+    float x = (a_grid.x - 0.5) * 4.6;
+    float z = (a_grid.y - 0.5) * 3.5;
 
-    // Gentle camera angle shifted by cursor parallax
-    float wave1 = sin(x * 1.55 - u_time * 1.05 + z * 0.85) * 0.24;
-    float wave2 = cos(z * 1.95 + u_time * 0.8 - x * 0.65) * 0.17;
-    float ridge = exp(-pow(x - 0.65 + sin(u_time * 0.45) * 0.35, 2.0) * 1.15 - pow(z + 0.15, 2.0) * 1.25) * 0.62;
-    float pulse = exp(-pow(length(vec2(x - 0.55, z + 0.1)) - mod(u_time * 0.65, 2.8), 2.0) * 9.0);
+    float wave1 = sin(x * 1.55 - u_time * 1.05 + z * 0.85) * 0.25;
+    float wave2 = cos(z * 1.95 + u_time * 0.8 - x * 0.65) * 0.18;
+    float ridgeX = x - 0.65 + sin(u_time * 0.45) * 0.35;
+    float ridgeZ = z + 0.15;
+    float ridge = exp(-(ridgeX * ridgeX) * 1.15 - (ridgeZ * ridgeZ) * 1.25) * 0.62;
+    float pulseDist = length(vec2(x - 0.55, z + 0.1)) - mod(u_time * 0.65, 2.8);
+    float pulse = exp(-(pulseDist * pulseDist) * 9.0);
 
-    float y = wave1 + wave2 + ridge + pulse * 0.2 - 0.18;
+    float y = wave1 + wave2 + ridge + pulse * 0.2 - 0.15;
 
-    // Perspective pitch looking slightly down across the flowing ad-signal horizon
     float pitch = 0.44 + (u_mouse.y - 0.5) * 0.18;
     float yaw = -0.18 + (u_mouse.x - 0.5) * 0.26;
 
@@ -40,40 +42,49 @@ const VERTEX_SHADER = `
 
     float cp = cos(pitch), sp = sin(pitch);
     float ry = cp * y - sp * rz;
-    float rz2 = sp * y + cp * rz + 2.75;
+    float rz2 = sp * y + cp * rz + 2.7;
 
     float persp = 1.75 / max(0.45, rz2);
-    vec2 ndc = vec2((rx * persp) / u_aspect, ry * persp + 0.12);
+    vec2 ndc = vec2((rx * persp) / u_aspect, ry * persp + 0.10);
     gl_Position = vec4(ndc, 0.0, 1.0);
 
-    float distFade = smoothstep(5.0, 1.2, rz2) * smoothstep(0.45, 1.15, rz2);
-    float energy = clamp(ridge * 1.55 + pulse * 1.1 + smoothstep(-0.08, 0.45, y + 0.18) * 0.42, 0.0, 1.0);
+    float distFade = mix(
+      smoothstep(5.0, 1.2, rz2) * smoothstep(0.45, 1.15, rz2),
+      smoothstep(5.8, 1.0, rz2) * smoothstep(0.35, 0.95, rz2),
+      u_isLight
+    );
+    float energy = clamp(ridge * 1.55 + pulse * 1.1 + smoothstep(-0.08, 0.45, y + 0.15) * 0.42, 0.0, 1.0);
 
-    v_alpha = clamp((0.32 + energy * 0.85) * distFade * (0.8 + 0.2 * sin(u_time * 1.5 + a_seed * 12.0)), 0.0, 1.0);
+    v_alpha = clamp((0.36 + energy * 0.85) * distFade * (0.82 + 0.18 * sin(u_time * 1.5 + a_seed * 12.0)), 0.0, 1.0);
     v_mix = clamp(a_grid.x * 0.72 + energy * 0.28, 0.0, 1.0);
     v_peak = energy;
+    v_dist = distFade;
 
-    float size = (1.85 + energy * 2.8) * persp * 1.8 * u_dpr;
-    gl_PointSize = clamp(size, 1.6, 10.5 * u_dpr);
+    float sizeBoost = mix(1.0, 1.14, u_isLight);
+    float baseSize = mix(1.9 + energy * 2.9, 2.0 + energy * 2.4, u_isLight);
+    float size = baseSize * persp * 1.85 * u_dpr * sizeBoost;
+    gl_PointSize = clamp(size, mix(1.8, 2.2 * u_dpr, u_isLight), 10.5 * u_dpr);
   }
 `;
 
 const FRAGMENT_SHADER = `
   precision mediump float;
 
-  uniform float u_isLight;
+  uniform mediump float u_isLight;
 
   varying float v_alpha;
   varying float v_mix;
   varying float v_peak;
+  varying float v_dist;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
     float d = length(uv);
     if (d > 0.5) discard;
 
-    float core = smoothstep(0.5, 0.08, d);
-    float hot = pow(core, 2.4);
+    float coreDark = smoothstep(0.5, 0.08, d);
+    float coreLight = smoothstep(0.5, 0.24, d);
+    float hot = pow(coreDark, 2.4);
 
     // Dark mode: warm slate -> muted champagne gold
     vec3 dSlate = vec3(0.36, 0.39, 0.46);
@@ -84,13 +95,15 @@ const FRAGMENT_SHADER = `
     dCol = mix(dCol, dGold, smoothstep(0.45, 0.95, v_peak) * 0.8);
     dCol = mix(dCol, dIvory, hot * v_peak * 0.35);
 
-    // Light mode: warm graphite -> burnished bronze-amber
-    vec3 lSlate  = vec3(0.30, 0.28, 0.24);
-    vec3 lBronze = vec3(0.58, 0.39, 0.10);
-    vec3 lCol = mix(lSlate, lBronze, smoothstep(0.2, 0.85, v_peak + v_mix * 0.28));
+    // Light mode: crisp charcoal-ink -> rich dark burnished bronze (high contrast on #f5f3ee)
+    vec3 lInk    = vec3(0.12, 0.12, 0.14);
+    vec3 lBronze = vec3(0.54, 0.31, 0.04);
+    vec3 lCol = mix(lInk, lBronze, smoothstep(0.24, 0.88, v_peak * 0.85 + v_mix * 0.2));
 
     vec3 col = mix(dCol, lCol, u_isLight);
-    float alpha = mix(v_alpha * core * 0.72, v_alpha * core * 0.74, u_isLight);
+    float aDark = v_alpha * coreDark * 0.76;
+    float aLight = clamp((0.38 + v_peak * 0.52) * v_dist * coreLight, 0.0, 0.86);
+    float alpha = mix(aDark, aLight, u_isLight);
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -192,8 +205,8 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     }
 
-    const cols = window.innerWidth < 768 ? 58 : 96;
-    const rows = window.innerWidth < 768 ? 42 : 64;
+    const cols = window.innerWidth < 768 ? 60 : 104;
+    const rows = window.innerWidth < 768 ? 44 : 68;
     const total = cols * rows;
 
     const grid = new Float32Array(total * 2);
@@ -321,40 +334,19 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
       ref={containerRef}
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 ${
-          isLight
-            ? "bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(154,107,22,0.08)_0%,rgba(18,19,22,0.025)_40%,transparent_72%),#f5f3ee]"
-            : "bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(217,164,65,0.09)_0%,rgba(148,163,184,0.05)_36%,transparent_72%),#09090b]"
-        }`}
-      />
+      <div aria-hidden="true" className="meta-hero-bg absolute inset-0" />
       <div className="hero-grid-overlay absolute inset-0 opacity-35" aria-hidden="true" />
 
       {!reducedMotion && webglReady && (
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 h-full w-full opacity-90"
+          className="absolute inset-0 h-full w-full opacity-95"
           aria-hidden="true"
         />
       )}
 
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 ${
-          isLight
-            ? "bg-[linear-gradient(90deg,rgba(245,243,238,0.82)_0%,rgba(245,243,238,0.34)_48%,rgba(245,243,238,0.08)_100%)]"
-            : "bg-[linear-gradient(90deg,rgba(9,9,11,0.68)_0%,rgba(9,9,11,0.28)_48%,rgba(9,9,11,0.08)_100%)]"
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 h-44 ${
-          isLight
-            ? "bg-gradient-to-t from-[#ece9e1] via-[#ece9e1]/70 to-transparent"
-            : "bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/70 to-transparent"
-        }`}
-      />
+      <div aria-hidden="true" className="meta-hero-veil absolute inset-0" />
+      <div aria-hidden="true" className="meta-hero-fade absolute inset-x-0 bottom-0 h-44" />
       <div className="noise-overlay absolute inset-0" aria-hidden="true" />
 
       {!reducedMotion && webglReady && (

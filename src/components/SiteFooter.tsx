@@ -109,7 +109,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
                 </li>
                 <li>
                   <a href="#book-audit" className="transition hover:text-white">
-                    Request Account Review
+                    Get free review
                   </a>
                 </li>
               </ul>

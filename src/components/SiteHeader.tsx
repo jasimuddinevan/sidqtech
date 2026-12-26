@@ -108,7 +108,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   onClick={onBookAudit}
                   className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                 >
-                  <span>Request Review</span>
+                  <span>Get free review</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -119,7 +119,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   href="#book-audit"
                   className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
                 >
-                  <span>Request Review</span>
+                  <span>Get free review</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -204,7 +204,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   }}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
                 >
-                  Book Review
+                  Get free review
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
