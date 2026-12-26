@@ -10,13 +10,16 @@ interface InteractiveCardProps {
   delay?: number;
   tone?: "dark" | "light";
   onClick?: () => void;
+  interactive?: boolean;
+  ariaPressed?: boolean;
+  ariaLabel?: string;
 }
 
 /**
- * Theme-aware card interaction wrapper:
- * - Subtle staggered entrance on scroll
- * - Unmistakable cursor-tracking spotlight, border glow, and layered elevation in BOTH Dark & Light modes
- * - Tactile spring press + brief ring pulse on click/tap
+ * Theme-aware card wrapper:
+ * - Static cards get a subtle entrance + gentle cursor spotlight (no false click affordance).
+ * - Clickable cards (`onClick` / `interactive`) add elevation lift, spring tap, ring pulse,
+ *   button semantics, and full keyboard (Enter / Space) activation.
  */
 export function InteractiveCard({
   children,
@@ -24,9 +27,13 @@ export function InteractiveCard({
   delay = 0,
   tone,
   onClick,
+  interactive = false,
+  ariaPressed,
+  ariaLabel,
 }: InteractiveCardProps) {
   const siteTheme = useTheme();
   const isLight = tone === "light" || siteTheme === "light";
+  const isInteractive = Boolean(onClick) || interactive;
 
   const [pos, setPos] = useState({ x: 50, y: 50 });
   const [hovering, setHovering] = useState(false);
@@ -41,18 +48,31 @@ export function InteractiveCard({
     });
   };
 
-  const handleClick = () => {
+  const triggerAction = () => {
+    if (!isInteractive) return;
     setPulseKey((k) => k + 1);
     onClick?.();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!isInteractive) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerAction();
+    }
+  };
+
   return (
     <motion.div
+      role={isInteractive ? "button" : undefined}
+      tabIndex={isInteractive ? 0 : undefined}
+      aria-pressed={isInteractive ? ariaPressed : undefined}
+      aria-label={isInteractive ? ariaLabel : undefined}
       initial={{ opacity: 0.2, y: 14, scale: 0.99 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: "some" }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.985 }}
+      whileHover={isInteractive ? { y: -4 } : undefined}
+      whileTap={isInteractive ? { scale: 0.985 } : undefined}
       transition={{
         duration: 0.42,
         delay,
@@ -63,8 +83,13 @@ export function InteractiveCard({
       onMouseMove={handleMove}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      onClick={handleClick}
-      className={`interactive-depth-card group/icard relative overflow-hidden ${className}`}
+      onClick={isInteractive ? triggerAction : undefined}
+      onKeyDown={isInteractive ? handleKeyDown : undefined}
+      className={`interactive-depth-card group/icard relative overflow-hidden ${
+        isInteractive
+          ? "interactive-action-card cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          : ""
+      } ${className}`}
     >
       {/* Prominent theme-aware radial cursor spotlight */}
       <div
@@ -73,8 +98,8 @@ export function InteractiveCard({
         style={{
           opacity: hovering ? 1 : 0,
           background: isLight
-            ? `radial-gradient(360px circle at ${pos.x}% ${pos.y}%, rgba(168, 114, 18, 0.16), rgba(18, 19, 22, 0.04) 46%, transparent 74%)`
-            : `radial-gradient(360px circle at ${pos.x}% ${pos.y}%, rgba(243, 213, 135, 0.16), rgba(255, 255, 255, 0.03) 45%, transparent 74%)`,
+            ? `radial-gradient(360px circle at ${pos.x}% ${pos.y}%, rgba(168, 114, 18, ${isInteractive ? "0.17" : "0.11"}), rgba(18, 19, 22, 0.03) 46%, transparent 74%)`
+            : `radial-gradient(360px circle at ${pos.x}% ${pos.y}%, rgba(243, 213, 135, ${isInteractive ? "0.17" : "0.10"}), rgba(255, 255, 255, 0.025) 45%, transparent 74%)`,
         }}
       />
 
@@ -85,13 +110,13 @@ export function InteractiveCard({
         style={{
           opacity: hovering ? 1 : 0,
           boxShadow: isLight
-            ? "inset 0 0 0 1px rgba(154, 107, 22, 0.42)"
-            : "inset 0 0 0 1px rgba(243, 213, 135, 0.36)",
+            ? `inset 0 0 0 1px rgba(154, 107, 22, ${isInteractive ? "0.46" : "0.24"})`
+            : `inset 0 0 0 1px rgba(243, 213, 135, ${isInteractive ? "0.40" : "0.20"})`,
         }}
       />
 
-      {/* Click pulse feedback ring */}
-      {pulseKey > 0 && (
+      {/* Click pulse feedback ring (clickable cards only) */}
+      {isInteractive && pulseKey > 0 && (
         <motion.div
           key={pulseKey}
           aria-hidden="true"

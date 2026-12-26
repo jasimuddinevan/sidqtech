@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Play, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, FileText, Play, TrendingUp } from "lucide-react";
 import type { RegionCode } from "@/lib/geo";
 import {
   CASE_STUDIES,
@@ -113,7 +113,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     href="#case-studies"
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10"
                   >
-                    <Play className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
+                    <FileText className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
                     <span>Review Client Work</span>
                   </a>
                 </div>
@@ -361,7 +361,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                               {study.industry}
                             </span>
                             <span className="font-mono text-[11px] text-slate-300">
-                              {study.duration}
+                              {study.videoUrl ? study.duration : "Case Study"}
                             </span>
                           </div>
                           <div className="flex items-end justify-between">
@@ -374,7 +374,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                               </p>
                             </div>
                             <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/12 text-white backdrop-blur-md transition group-hover:scale-105 group-hover:bg-white group-hover:text-[#050508]">
-                              <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />
+                              {study.videoUrl ? (
+                                <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />
+                              ) : (
+                                <FileText className="h-5 w-5" aria-hidden="true" />
+                              )}
                             </span>
                           </div>
                         </div>
@@ -409,7 +413,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                             onClick={() => setSelectedStudy(study)}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
-                            <span>{study.videoLabel}</span>
+                            <span>{study.videoUrl ? study.videoLabel : "Read Breakdown"}</span>
                             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>

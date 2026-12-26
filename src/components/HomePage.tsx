@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileText, Play } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import {
   CASE_STUDIES,
@@ -385,7 +385,7 @@ export function HomePage({ region }: HomePageProps) {
                               {study.industry}
                             </span>
                             <span className="font-mono text-[11px] text-slate-300">
-                              {study.duration}
+                              {study.videoUrl ? study.duration : "Case Study"}
                             </span>
                           </div>
                           <div className="flex items-end justify-between">
@@ -398,7 +398,11 @@ export function HomePage({ region }: HomePageProps) {
                               </p>
                             </div>
                             <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/12 text-white backdrop-blur-md transition group-hover:scale-105 group-hover:bg-white group-hover:text-[#050508]">
-                              <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />
+                              {study.videoUrl ? (
+                                <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />
+                              ) : (
+                                <FileText className="h-5 w-5" aria-hidden="true" />
+                              )}
                             </span>
                           </div>
                         </div>
@@ -433,7 +437,7 @@ export function HomePage({ region }: HomePageProps) {
                             onClick={() => setSelectedStudy(study)}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
-                            <span>{study.videoLabel}</span>
+                            <span>{study.videoUrl ? study.videoLabel : "Read Breakdown"}</span>
                             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>

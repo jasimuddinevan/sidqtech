@@ -50,8 +50,9 @@ export function HookFrameworkSection() {
                 <InteractiveCard
                   key={pillar.id}
                   delay={idx * 0.06}
+                  ariaPressed={selected}
                   onClick={() => setActiveId(pillar.id)}
-                  className={`flex h-full cursor-pointer flex-col justify-between rounded-xl border p-6 transition-colors sm:p-7 ${
+                  className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-colors sm:p-7 ${
                     selected
                       ? "border-amber-300/45 bg-[#151513]"
                       : "border-white/12 bg-[#111216] hover:border-white/25"
@@ -297,8 +298,9 @@ export function ProcessFlowSection() {
               <InteractiveCard
                 key={item.step}
                 delay={idx * 0.05}
+                ariaPressed={current}
                 onClick={() => setActiveIdx(idx)}
-                className={`flex h-full cursor-pointer flex-col justify-between rounded-xl border p-6 transition-colors ${
+                className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-colors ${
                   current
                     ? "border-amber-300/45 bg-[#151513]"
                     : reached

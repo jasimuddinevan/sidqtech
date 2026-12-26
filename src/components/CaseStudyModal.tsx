@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Play, X } from "lucide-react";
+import { ArrowUpRight, FileText, X } from "lucide-react";
 import type { CaseStudy } from "@/lib/site-config";
 
 interface CaseStudyModalProps {
@@ -82,18 +82,18 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
                 {study.industry}
               </p>
-              <h1
+              <h2
                 id="case-study-modal-title"
                 className="mt-1 font-display text-2xl font-semibold text-white"
               >
                 {study.client}
-              </h1>
+              </h2>
             </div>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close case study dialog"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/12 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/12 bg-white/5 text-stone-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -124,15 +124,15 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                     className="absolute inset-0 bg-[#09090b]/68 backdrop-blur-[2px]"
                   />
                   <div className="photo-overlay relative z-10 flex flex-col items-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/12 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
-                      <Play className="ml-1 h-6 w-6 text-white" aria-hidden="true" />
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/12 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
+                      <FileText className="h-6 w-6 text-white" aria-hidden="true" />
                     </div>
                     <p className="mt-4 font-display text-lg font-medium text-white">
-                      Recorded Account Review ({study.duration})
+                      Account Breakdown
                     </p>
                     <p className="mt-1.5 max-w-md text-xs leading-relaxed text-stone-200">
-                      Full walkthrough covering media structure, creative test results, and tracked
-                      margin performance is shared privately during your strategy call.
+                      Review the core constraint, execution steps, and tracked outcomes below. Full
+                      screen-share walkthroughs are available on your review call.
                     </p>
                   </div>
                 </div>
