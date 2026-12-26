@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site-config";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const routes = [
+    { path: "/", priority: 1.0 },
+    { path: "/us", priority: 1.0 },
+    { path: "/bd", priority: 0.9 },
+    { path: "/meta-ads", priority: 0.95 },
+    { path: "/us/meta-ads", priority: 0.95 },
+  ];
+
+  return routes.map((route) => ({
+    url: `${SITE.domain}${route.path}`,
+    changeFrequency: "weekly",
+    priority: route.priority,
+    lastModified: new Date(),
+  }));
+}

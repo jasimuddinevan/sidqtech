@@ -1,26 +1,311 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg-obsidian: #050508;
+  --bg-surface: #0b0c14;
+  --bg-elevated: #111320;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f4f5f8;
+  --text-secondary: #a1a7bc;
+  --text-muted: #70778f;
+  --accent-indigo: #6366f1;
+  --accent-violet: #8b5cf6;
+  --accent-cyan: #22d3ee;
+  --accent-emerald: #10b981;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-obsidian);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+/* ---------- Ambient Grid & Glass Surfaces ---------- */
+.hero-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 42%, #000 35%, transparent 100%);
+}
+
+.liquid-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.015) 48%,
+    rgba(99, 102, 241, 0.035) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 24px 60px -24px rgba(0, 0, 0, 0.72);
+}
+
+.liquid-glass-pill {
+  background: rgba(12, 13, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Fallback Liquid Gradient (no-WebGL / reduced-motion) ---------- */
+.liquid-orb-fallback {
+  background:
+    radial-gradient(circle at 52% 42%, rgba(99, 102, 241, 0.42) 0%, rgba(139, 92, 246, 0.22) 26%, transparent 56%),
+    radial-gradient(circle at 64% 55%, rgba(34, 211, 238, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 36% 62%, rgba(16, 185, 129, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 45%, #0e1020 0%, #050508 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liquid-orb-fallback {
+    animation: orb-drift 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes orb-drift {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0, -14px, 0);
+  }
+}
+
+/* ---------- Progressive CSS Scroll-Driven Reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-unveil {
+      from {
+        opacity: 0.25;
+        transform: translate3d(0, 28px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .scroll-unveil {
+      animation: scroll-unveil auto ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 26%;
+    }
+  }
+}
+
+/* ---------- Native <dialog> Modal Styling (Modern Web Guidance) ---------- */
+dialog.case-modal:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.5rem;
+  background: #0a0b13;
+  color: var(--text-primary);
+  width: min(94dvw, 56rem);
+  max-height: 90dvh;
+  box-shadow: 0 32px 96px -16px rgba(0, 0, 0, 0.85);
+}
+
+dialog.case-modal::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(3, 4, 8, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+dialog.case-modal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.98);
+  transition:
+    opacity,
+    transform,
+    display,
+    overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.case-modal[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  dialog.case-modal[open] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.case-modal {
+    transition-duration: 0.08s;
+    transform: none;
+  }
+}
+
+/* ---------- Native <details> FAQ Accordion (Modern Web Guidance) ---------- */
+.faq-accordion details {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+  border-radius: 1rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.faq-accordion details[open] {
+  border-color: rgba(129, 140, 248, 0.35);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.075), rgba(255, 255, 255, 0.02));
+}
+
+.faq-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.25rem 1.35rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: #f4f5f8;
+  user-select: none;
+}
+
+.faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion summary::before {
+  content: "";
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(currentColor, currentColor) center / 8px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 8px no-repeat;
+  color: #a5b4fc;
+  rotate: 0deg;
+}
+
+.faq-accordion details[open] > summary::before {
+  rotate: 45deg;
+  background-color: rgba(99, 102, 241, 0.2);
+  border-color: rgba(129, 140, 248, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion summary::before {
+    transition: rotate 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+}
+
+.faq-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+}
+
+.faq-accordion summary:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: -2px;
+  border-radius: 1rem;
+}
+
+/* ---------- Custom Range Slider ---------- */
+input[type="range"].vx-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+input[type="range"].vx-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #a5b4fc, #22d3ee);
+  border: 2px solid #050508;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+input[type="range"].vx-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #a5b4fc, #22d3ee);
+  border: 2px solid #050508;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+input[type="range"].vx-slider:focus-visible {
+  box-shadow: 0 0 0 2px #818cf8;
+}
+
+/* Subtle horizontal marquee for proof logos */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-marquee {
+    animation: marquee-scroll 34s linear infinite;
+  }
+  .animate-marquee:hover,
+  .marquee-paused .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
+/* Film grain texture */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  pointer-events: none;
 }

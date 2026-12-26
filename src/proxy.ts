@@ -1,0 +1,86 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import {
+  countryHeaderToRegion,
+  isCrawlerUserAgent,
+  isRegionCode,
+  localizedPath,
+  REGION_COOKIE_NAME,
+  type RegionCode,
+} from "@/lib/geo";
+
+const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads"]);
+
+export function proxy(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+
+  // Always send /bd/meta-ads straight to /us/meta-ads until a dedicated BD Meta Ads page launches
+  if (pathname === "/bd/meta-ads" || pathname === "/bd/meta-ads/") {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/meta-ads";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+
+  // Ignore already-prefixed regional routes quickly
+  if (
+    pathname === "/us" ||
+    pathname === "/bd" ||
+    pathname.startsWith("/us/") ||
+    pathname.startsWith("/bd/")
+  ) {
+    return NextResponse.next();
+  }
+
+  // Only inspect base routes that should geo-route to /us or /bd
+  if (!GEO_ROUTED_PATHS.has(pathname)) {
+    return NextResponse.next();
+  }
+
+  // Let search & ad-review crawlers index the canonical page without forced redirects
+  const userAgent = request.headers.get("user-agent");
+  if (isCrawlerUserAgent(userAgent)) {
+    return NextResponse.next();
+  }
+
+  // 1) Explicit ?country=bd|us preview override (great for testing locally or in QA)
+  const queryCountry = searchParams.get("country")?.toLowerCase();
+  const queryRegion = isRegionCode(queryCountry) ? queryCountry : null;
+
+  // 2) Manual cookie override chosen via the Region Switcher
+  const cookieRegionRaw = request.cookies.get(REGION_COOKIE_NAME)?.value;
+  const cookieRegion = isRegionCode(cookieRegionRaw) ? cookieRegionRaw : null;
+
+  // 3) Vercel Edge Geo-IP header (automatically injected in Vercel production/preview)
+  const vercelCountry = request.headers.get("x-vercel-ip-country");
+  const geoRegion = countryHeaderToRegion(vercelCountry);
+
+  const resolvedRegion: RegionCode | null = queryRegion ?? cookieRegion ?? geoRegion;
+
+  // In local dev without Vercel geo headers, cookie, or ?country param, render base route directly
+  if (!resolvedRegion) {
+    return NextResponse.next();
+  }
+
+  const targetPath = localizedPath(resolvedRegion, pathname as "/" | "/meta-ads");
+  const targetUrl = request.nextUrl.clone();
+  targetUrl.pathname = targetPath;
+  if (queryRegion) {
+    targetUrl.searchParams.delete("country");
+  }
+
+  const response = NextResponse.redirect(targetUrl, 307);
+  response.headers.set("x-detected-region", resolvedRegion);
+  response.headers.set("Vary", "x-vercel-ip-country, Cookie");
+  if (queryRegion) {
+    response.cookies.set(REGION_COOKIE_NAME, queryRegion, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
+    });
+  }
+  return response;
+}
+
+export const config = {
+  matcher: ["/", "/meta-ads", "/bd/meta-ads"],
+};
