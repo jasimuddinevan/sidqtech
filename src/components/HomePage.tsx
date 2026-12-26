@@ -27,6 +27,8 @@ import { LiquidOrbCanvas } from "@/components/LiquidOrbCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
+import { SectionBackdrop } from "@/components/SectionBackdrop";
+import { ChapterFrame, ChapterRail, SpotlightCard } from "@/components/ScrollyEngine";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
 
@@ -43,6 +45,13 @@ const PARTNER_LOGOS = [
   "NORTHSTAR HEALTH",
   "MONOLITH CO",
   "PULSE COMMERCE",
+];
+
+const HOME_CHAPTERS = [
+  { id: "hero", label: "Overview" },
+  { id: "services", label: "Divisions" },
+  { id: "case-studies", label: "Proof" },
+  { id: "book-audit", label: "Audit" },
 ];
 
 export function HomePage({ region }: HomePageProps) {
@@ -68,10 +77,12 @@ export function HomePage({ region }: HomePageProps) {
         activePage="home"
         onBookAudit={() => setAuditOpen(true)}
       />
+      <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
         {/* ================= HERO (3D Liquid Glass Orb) ================= */}
         <section
+          id="hero"
           ref={heroRef}
           className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-16 sm:pt-32"
         >
@@ -165,7 +176,7 @@ export function HomePage({ region }: HomePageProps) {
         {/* ================= BRAND MARQUEE ================= */}
         <section
           aria-label="Brands we help scale"
-          className="border-y border-white/6 bg-[#07080f]/80 py-7"
+          className="relative border-y border-white/10 bg-gradient-to-r from-[#080b19] via-[#101631] to-[#080b19] py-7"
         >
           <div className="mx-auto max-w-7xl overflow-hidden px-5 sm:px-6 lg:px-8">
             <p className="mb-5 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
@@ -186,27 +197,30 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= SPECIALIZED LANDING PAGES BENTO ================= */}
-        <section id="services" className="relative py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= SPECIALIZED LANDING PAGES BENTO (Crisp Platinum Chapter) ================= */}
+        <section id="services" className="chapter-platinum relative overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="platinum" texture="grid-light" />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+            <ChapterFrame>
             <ScrollReveal className="max-w-2xl">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-700">
                 Specialized Divisions
               </p>
-              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-white sm:text-5xl">
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-slate-950 sm:text-5xl">
                 Two disciplines built to multiply each other.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-400">
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
                 We focus deeply rather than spreading thin. Explore our flagship Meta Ads division
                 today, and preview our upcoming AI-Powered Web Design studio.
               </p>
             </ScrollReveal>
 
             <div className="mt-12 grid gap-6 lg:grid-cols-12">
-              {/* Primary Flagship Card: Meta Ads */}
+              {/* Primary Flagship Card: Deep Obsidian Anchor inside Light Chapter */}
               <ScrollReveal className="lg:col-span-7">
                 <ScrollParallax offset={18} className="h-full">
-                <div className="liquid-glass-card group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-9">
+                <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-900/10 bg-gradient-to-br from-[#0a0e1f] via-[#0d1228] to-[#080c18] p-7 text-white shadow-[0_28px_70px_-24px_rgba(15,23,42,0.42)] sm:p-9">
                   <div
                     className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl transition duration-500 group-hover:bg-cyan-400/20"
                     aria-hidden="true"
@@ -275,34 +289,34 @@ export function HomePage({ region }: HomePageProps) {
                 </ScrollParallax>
               </ScrollReveal>
 
-              {/* Secondary Card: AI-Powered Web Design */}
+              {/* Secondary Card: Crisp White Architectural Card */}
               <ScrollReveal delay={0.1} className="lg:col-span-5">
                 <ScrollParallax offset={-18} className="h-full">
                 <div
                   id="web-design"
-                  className="liquid-glass-card group relative flex h-full scroll-mt-28 flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-9"
+                  className="light-surface-card group relative flex h-full scroll-mt-28 flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-9"
                 >
                   <div
-                    className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-violet-500/18 blur-3xl transition duration-500 group-hover:bg-indigo-500/25"
+                    className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-violet-400/18 blur-3xl transition duration-500 group-hover:bg-indigo-400/22"
                     aria-hidden="true"
                   />
-                  <div>
+                  <div className="relative z-10">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-violet-200">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-600/20 bg-violet-50 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-violet-700">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                         Launching Next
                       </span>
-                      <span className="font-mono text-xs text-slate-500">02 / STUDIO</span>
+                      <span className="font-mono text-xs text-slate-400">02 / STUDIO</span>
                     </div>
 
-                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/15 text-violet-300">
+                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-700">
                       <Cpu className="h-6 w-6" aria-hidden="true" />
                     </div>
 
-                    <h3 className="mt-5 font-display text-2xl font-semibold text-white sm:text-3xl">
+                    <h3 className="mt-5 font-display text-2xl font-semibold text-slate-950 sm:text-3xl">
                       AI-Powered Web Design
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
                       Flagship brand websites and high-speed conversion funnels engineered with 3D
                       liquid motion, Next.js edge speed, and AI-accelerated prototyping.
                     </p>
@@ -327,44 +341,46 @@ export function HomePage({ region }: HomePageProps) {
                       ].map((feat) => (
                         <div
                           key={feat.title}
-                          className="flex items-start gap-3 rounded-lg border border-white/6 bg-white/[0.025] p-3"
+                          className="flex items-start gap-3 rounded-lg border border-slate-900/8 bg-slate-50/90 p-3"
                         >
                           <feat.icon
-                            className="mt-0.5 h-4 w-4 shrink-0 text-violet-300"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
                             aria-hidden="true"
                           />
                           <div>
-                            <p className="text-sm font-medium text-white">{feat.title}</p>
-                            <p className="text-xs text-slate-400">{feat.desc}</p>
+                            <p className="text-sm font-semibold text-slate-900">{feat.title}</p>
+                            <p className="text-xs text-slate-600">{feat.desc}</p>
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-8 border-t border-white/10 pt-5">
+                  <div className="relative z-10 mt-8 border-t border-slate-900/10 pt-5">
                     <button
                       type="button"
                       onClick={() => setAuditOpen(true)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-white transition hover:border-violet-400/40 hover:bg-violet-500/15"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-900/15 bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
                     >
                       <span>Join Priority Waitlist</span>
-                      <ArrowUpRight className="h-4 w-4 text-violet-300" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
                 </ScrollParallax>
               </ScrollReveal>
             </div>
+            </ChapterFrame>
           </div>
         </section>
 
-        {/* ================= FEATURED CASE STUDIES ================= */}
+        {/* ================= FEATURED CASE STUDIES (Deep Violet Nebula Chapter) ================= */}
         <section
           id="case-studies"
-          className="scroll-mt-24 border-t border-white/6 bg-[#070810]/60 py-24 sm:py-28"
+          className="chapter-violet relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <SectionBackdrop theme="violet" texture="rings" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <ScrollReveal className="max-w-2xl">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
@@ -386,7 +402,11 @@ export function HomePage({ region }: HomePageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CASE_STUDIES.map((study, i) => (
                 <ScrollReveal key={study.id} delay={i * 0.08}>
-                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-xl transition duration-300 hover:border-white/20">
+                  <SpotlightCard
+                    spotlightColor={`${study.accentFrom}33`}
+                    className="liquid-glass-card group flex h-full flex-col rounded-xl transition duration-300 hover:border-white/25"
+                  >
+                  <article className="flex h-full flex-col">
                     {/* Clickable Video Thumbnail */}
                     <button
                       type="button"
@@ -441,15 +461,17 @@ export function HomePage({ region }: HomePageProps) {
                       </button>
                     </div>
                   </article>
+                  </SpotlightCard>
                 </ScrollReveal>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================= FINAL AUDIT CTA ================= */}
-        <section id="book-audit" className="scroll-mt-24 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= FINAL AUDIT CTA (Midnight Teal Aurora Chapter) ================= */}
+        <section id="book-audit" className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="teal" texture="dot-dark" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="liquid-glass-card relative overflow-hidden rounded-xl p-7 sm:p-10 lg:p-14">
               <div
                 className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl"

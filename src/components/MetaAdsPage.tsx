@@ -7,7 +7,6 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   Check,
   CheckCircle2,
   Flame,
@@ -21,7 +20,6 @@ import {
   CASE_STUDIES,
   CLIENT_REVIEWS,
   META_FAQS,
-  META_PILLARS,
   REGION_PROFILES,
   ROADMAP_PHASES,
   type CaseStudy,
@@ -35,6 +33,13 @@ import {
   ScrollReveal,
   ScrollRoadmapTrack,
 } from "@/components/ScrollReveal";
+import { SectionBackdrop } from "@/components/SectionBackdrop";
+import {
+  ChapterFrame,
+  ChapterRail,
+  ScrollyPillars,
+  SpotlightCard,
+} from "@/components/ScrollyEngine";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
@@ -45,8 +50,17 @@ interface MetaAdsPageProps {
 
 const SPARK_BARS = [28, 36, 31, 48, 44, 59, 64, 72, 68, 86, 92, 100];
 
+const META_CHAPTERS = [
+  { id: "hero", label: "Overview" },
+  { id: "system", label: "System" },
+  { id: "engine", label: "4 Pillars" },
+  { id: "calculator", label: "Model" },
+  { id: "case-studies", label: "Proof" },
+  { id: "process", label: "Roadmap" },
+  { id: "book-audit", label: "Audit" },
+];
+
 export function MetaAdsPage({ region }: MetaAdsPageProps) {
-  const [activePillarId, setActivePillarId] = useState<string>(META_PILLARS[0].id);
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
 
@@ -60,8 +74,6 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
   const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.1]);
 
   const profile = REGION_PROFILES[region];
-  const activePillar =
-    META_PILLARS.find((p) => p.id === activePillarId) ?? META_PILLARS[0];
 
   return (
     <div className="min-h-dvh bg-[#050508] text-[#f4f5f8]">
@@ -70,10 +82,12 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
         activePage="meta-ads"
         onBookAudit={() => setAuditOpen(true)}
       />
+      <ChapterRail items={META_CHAPTERS} />
 
       <main>
         {/* ================= HERO (Asymmetric Dark Liquid Glass + Live Telemetry Panel) ================= */}
         <section
+          id="hero"
           ref={heroRef}
           className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 sm:pt-32"
         >
@@ -245,9 +259,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           </div>
         </section>
 
-        {/* ================= PROBLEM VS ENGINEERED SYSTEM ================= */}
-        <section className="border-t border-white/6 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= PROBLEM VS ENGINEERED SYSTEM (Midnight Indigo Chapter) ================= */}
+        <section id="system" className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="indigo" texture="grid-dark" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+            <ChapterFrame>
             <ScrollReveal className="mx-auto max-w-3xl text-center">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
                 Why Most Campaigns Stall
@@ -326,140 +342,53 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                 </ScrollParallax>
               </ScrollReveal>
             </div>
+            </ChapterFrame>
           </div>
         </section>
 
-        {/* ================= INTERACTIVE 4-PILLAR ARCHITECTURE ================= */}
-        <section className="border-t border-white/6 bg-[#070810]/60 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= STICKY SCROLLYTELLING 4-PILLAR ENGINE (Deep Aurora Teal Chapter) ================= */}
+        <section id="engine" className="chapter-teal relative scroll-mt-16 py-24 sm:py-28">
+          <SectionBackdrop theme="teal" texture="dot-dark" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
-                Inside The Engine
+                Inside The Engine · Scroll To Explore
               </p>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-white sm:text-5xl">
                 Four pillars behind every profitable scale.
               </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300">
+                Scroll through each pillar to watch the live system architecture console update in
+                real time.
+              </p>
             </ScrollReveal>
 
-            <div className="mt-12 grid gap-6 lg:grid-cols-12">
-              {/* Interactive Pillar Selector */}
-              <div
-                className="flex flex-col gap-3 lg:col-span-5"
-                role="tablist"
-                aria-label="Meta Ads architecture pillars"
-              >
-                {META_PILLARS.map((pillar) => {
-                  const selected = pillar.id === activePillar.id;
-                  return (
-                    <button
-                      key={pillar.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setActivePillarId(pillar.id)}
-                      className={`group flex w-full items-center justify-between gap-4 rounded-lg border p-5 text-left transition ${
-                        selected
-                          ? "border-indigo-400/45 bg-gradient-to-r from-indigo-500/18 via-violet-500/10 to-transparent shadow-[0_0_30px_-10px_rgba(99,102,241,0.5)]"
-                          : "border-white/8 bg-white/[0.02] hover:border-white/18 hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <span
-                          className={`font-mono text-xs font-semibold ${
-                            selected ? "text-cyan-300" : "text-slate-500"
-                          }`}
-                        >
-                          {pillar.number}
-                        </span>
-                        <span
-                          className={`font-display text-lg font-medium ${
-                            selected ? "text-white" : "text-slate-300 group-hover:text-white"
-                          }`}
-                        >
-                          {pillar.label}
-                        </span>
-                      </div>
-                      <ArrowRight
-                        className={`h-4 w-4 shrink-0 transition ${
-                          selected
-                            ? "translate-x-0.5 text-cyan-300"
-                            : "text-slate-600 group-hover:text-slate-300"
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Pillar Detail Panel */}
-              <div className="lg:col-span-7" role="tabpanel">
-                <motion.div
-                  key={activePillar.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="liquid-glass-card flex h-full flex-col justify-between rounded-xl p-7 sm:p-9"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-indigo-300">
-                      <BarChart3 className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-                      <span>Pillar {activePillar.number}</span>
-                    </div>
-                    <h3 className="mt-4 font-display text-2xl font-semibold text-white sm:text-3xl">
-                      {activePillar.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                      {activePillar.description}
-                    </p>
-
-                    <ul className="mt-6 space-y-2.5">
-                      {activePillar.bullets.map((bullet) => (
-                        <li key={bullet} className="flex items-start gap-2.5 text-sm text-slate-200">
-                          <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300"
-                            aria-hidden="true"
-                          />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
-                    {activePillar.metrics.map((metric) => (
-                      <div
-                        key={metric.label}
-                        className="rounded-md border border-white/8 bg-[#070812]/70 p-3.5"
-                      >
-                        <p className="font-display text-lg font-semibold text-white sm:text-xl">
-                          {metric.value}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-slate-400">{metric.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-            </div>
+            <ScrollyPillars />
           </div>
         </section>
 
-        {/* ================= INTERACTIVE ROAS CALCULATOR ================= */}
-        <section id="calculator" className="scroll-mt-24 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <RoiCalculator onBookAudit={() => setAuditOpen(true)} />
-            </ScrollReveal>
+        {/* ================= INTERACTIVE ROAS CALCULATOR (Crisp Platinum Light Chapter) ================= */}
+        <section
+          id="calculator"
+          className="chapter-platinum relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
+        >
+          <SectionBackdrop theme="platinum" texture="grid-light" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+            <ChapterFrame>
+              <ScrollReveal>
+                <RoiCalculator tone="light" onBookAudit={() => setAuditOpen(true)} />
+              </ScrollReveal>
+            </ChapterFrame>
           </div>
         </section>
 
-        {/* ================= VIDEO CASE STUDIES ================= */}
+        {/* ================= VIDEO CASE STUDIES (Deep Violet Nebula Chapter) ================= */}
         <section
           id="case-studies"
-          className="scroll-mt-24 border-t border-white/6 bg-[#070810]/60 py-24 sm:py-28"
+          className="chapter-violet relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <SectionBackdrop theme="violet" texture="rings" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
                 Case Study Videos
@@ -476,7 +405,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CASE_STUDIES.map((study, idx) => (
                 <ScrollReveal key={study.id} delay={idx * 0.08}>
-                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-xl transition duration-300 hover:border-white/22">
+                  <SpotlightCard
+                    spotlightColor={`${study.accentFrom}38`}
+                    className="liquid-glass-card group flex h-full flex-col rounded-xl transition duration-300 hover:border-white/25"
+                  >
+                  <article className="flex h-full flex-col">
                     <button
                       type="button"
                       onClick={() => setSelectedStudy(study)}
@@ -543,15 +476,17 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                       </button>
                     </div>
                   </article>
+                  </SpotlightCard>
                 </ScrollReveal>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================= CLIENT REVIEWS ================= */}
-        <section className="py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= CLIENT REVIEWS (Charcoal-Slate Steel Chapter) ================= */}
+        <section className="chapter-slate relative overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="slate" texture="diag" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="mx-auto max-w-2xl text-center">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
                 Founder Reviews
@@ -564,7 +499,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CLIENT_REVIEWS.map((review, idx) => (
                 <ScrollReveal key={review.author} delay={idx * 0.08}>
-                  <blockquote className="liquid-glass-card flex h-full flex-col justify-between rounded-xl p-7">
+                  <SpotlightCard
+                    spotlightColor="rgba(56, 189, 248, 0.16)"
+                    className="liquid-glass-card flex h-full flex-col rounded-xl"
+                  >
+                  <blockquote className="flex h-full flex-col justify-between p-7">
                     <div>
                       <span className="inline-flex rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300">
                         {review.result}
@@ -586,50 +525,52 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                       </div>
                     </footer>
                   </blockquote>
+                  </SpotlightCard>
                 </ScrollReveal>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================= 90-DAY ROADMAP ================= */}
+        {/* ================= 90-DAY ROADMAP (Crisp Platinum Light Chapter) ================= */}
         <section
           id="process"
-          className="scroll-mt-24 border-t border-white/6 bg-[#070810]/60 py-24 sm:py-28"
+          className="chapter-platinum relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <SectionBackdrop theme="platinum" texture="dot-light" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="max-w-2xl">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-700">
                 90-Day Scaling Roadmap
               </p>
-              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-white sm:text-5xl">
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-slate-950 sm:text-5xl">
                 Exactly what happens after we partner.
               </h2>
             </ScrollReveal>
 
-            <ScrollRoadmapTrack className="mt-12">
+            <ScrollRoadmapTrack tone="light" className="mt-12">
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {ROADMAP_PHASES.map((step, idx) => (
                 <ScrollReveal key={step.phase} delay={idx * 0.08}>
-                  <div className="liquid-glass-card relative flex h-full flex-col justify-between rounded-xl p-6">
+                  <div className="light-surface-card relative flex h-full flex-col justify-between rounded-xl p-6 transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-20px_rgba(79,70,229,0.25)]">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-cyan-300">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
                           {step.phase}
                         </span>
-                        <span className="font-mono text-xs text-slate-600">0{idx + 1}</span>
+                        <span className="font-mono text-xs text-slate-400">0{idx + 1}</span>
                       </div>
-                      <h3 className="mt-4 font-display text-xl font-semibold text-white">
+                      <h3 className="mt-4 font-display text-xl font-semibold text-slate-950">
                         {step.title}
                       </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
+                      <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                         {step.description}
                       </p>
                     </div>
-                    <ul className="mt-6 space-y-2 border-t border-white/8 pt-4">
+                    <ul className="mt-6 space-y-2 border-t border-slate-900/10 pt-4">
                       {step.deliverables.map((item) => (
-                        <li key={item} className="flex items-center gap-2 text-xs text-slate-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" aria-hidden="true" />
+                        <li key={item} className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" aria-hidden="true" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -642,9 +583,10 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           </div>
         </section>
 
-        {/* ================= FAQ ACCORDION (Native <details>) ================= */}
-        <section id="faq" className="scroll-mt-24 py-24 sm:py-28">
-          <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+        {/* ================= FAQ ACCORDION (Midnight Indigo Chapter) ================= */}
+        <section id="faq" className="chapter-indigo relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
+          <SectionBackdrop theme="indigo" texture="grid-dark" />
+          <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
             <ScrollReveal className="text-center">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
                 Frequently Asked
@@ -670,9 +612,13 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           </div>
         </section>
 
-        {/* ================= FINAL HIGH-CONVERTING CTA ================= */}
-        <section id="book-audit" className="scroll-mt-24 pb-24 pt-6 sm:pb-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        {/* ================= FINAL HIGH-CONVERTING CTA (Deep Aurora Mesh Chapter) ================= */}
+        <section
+          id="book-audit"
+          className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
+        >
+          <SectionBackdrop theme="aurora" texture="dot-dark" />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="liquid-glass-card relative overflow-hidden rounded-xl p-7 sm:p-10 lg:p-14">
               <div
                 className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl"

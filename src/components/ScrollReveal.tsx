@@ -75,9 +75,11 @@ export function ScrollParallax({ children, offset = 36, className = "" }: Scroll
 export function ScrollRoadmapTrack({
   children,
   className = "",
+  tone = "dark",
 }: {
   children: React.ReactNode;
   className?: string;
+  tone?: "dark" | "light";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -89,10 +91,14 @@ export function ScrollRoadmapTrack({
   return (
     <div ref={ref} className={className}>
       <div className="mb-8 hidden lg:block">
-        <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+        <div
+          className={`relative h-[3px] w-full overflow-hidden rounded-full ${
+            tone === "light" ? "bg-slate-900/10" : "bg-white/10"
+          }`}
+        >
           <motion.div
             style={{ scaleX, transformOrigin: "0% 50%" }}
-            className="h-full w-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 shadow-[0_0_16px_rgba(34,211,238,0.6)]"
+            className="h-full w-full bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500 shadow-[0_0_16px_rgba(34,211,238,0.45)]"
           />
         </div>
       </div>
