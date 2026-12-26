@@ -395,3 +395,38 @@ input[type="range"].vx-slider:focus-visible {
   opacity: 0.035;
   pointer-events: none;
 }
+
+/* ---------- COBE v2 Native CSS Anchor City Labels ---------- */
+.cobe-city-label {
+  display: none;
+}
+
+@supports (position-anchor: --cobe-ny) {
+  .cobe-city-label {
+    position: absolute;
+    bottom: anchor(top);
+    left: anchor(center);
+    translate: -50% -6px;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(8, 8, 10, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(254, 243, 199, 0.92);
+    transition: opacity 0.25s ease;
+  }
+
+  @media (min-width: 640px) {
+    .cobe-city-label {
+      display: inline-flex;
+    }
+  }
+}
