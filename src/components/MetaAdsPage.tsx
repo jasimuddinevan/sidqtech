@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -29,7 +29,12 @@ import {
 import { LiquidOrbCanvas } from "@/components/LiquidOrbCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
+import {
+  AnimatedCounter,
+  ScrollParallax,
+  ScrollReveal,
+  ScrollRoadmapTrack,
+} from "@/components/ScrollReveal";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
@@ -45,6 +50,15 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
 
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroLeftY = useTransform(heroProgress, [0, 1], [0, -40]);
+  const heroRightY = useTransform(heroProgress, [0, 1], [0, 32]);
+  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.1]);
+
   const profile = REGION_PROFILES[region];
   const activePillar =
     META_PILLARS.find((p) => p.id === activePillarId) ?? META_PILLARS[0];
@@ -59,13 +73,19 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
       <main>
         {/* ================= HERO (Asymmetric Dark Liquid Glass + Live Telemetry Panel) ================= */}
-        <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 sm:pt-32">
-          <LiquidOrbCanvas variant="meta" />
+        <section
+          ref={heroRef}
+          className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 sm:pt-32"
+        >
+          <motion.div style={{ scale: heroOrbScale }} className="absolute inset-0">
+            <LiquidOrbCanvas variant="meta" />
+          </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
               {/* Left Copy */}
               <motion.div
+                style={{ y: heroLeftY }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -99,7 +119,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   <button
                     type="button"
                     onClick={() => setAuditOpen(true)}
-                    className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#050508] shadow-[0_14px_40px_-10px_rgba(255,255,255,0.35)] transition hover:bg-indigo-100"
+                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-white px-7 py-3.5 text-sm font-semibold text-[#050508] shadow-[0_14px_40px_-10px_rgba(255,255,255,0.35)] transition hover:bg-indigo-100"
                   >
                     <span>Get Free Ad Account Audit</span>
                     <ArrowRight
@@ -109,7 +129,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   </button>
                   <a
                     href="#case-studies"
-                    className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10"
+                    className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10"
                   >
                     <Play className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
                     <span>Watch Case Studies</span>
@@ -135,12 +155,13 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
               {/* Right Floating Liquid-Glass Telemetry Widget */}
               <motion.div
+                style={{ y: heroRightY }}
                 initial={{ opacity: 0, y: 28, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-5"
               >
-                <div className="liquid-glass-card rounded-3xl !bg-[#070812]/80 p-6 backdrop-blur-2xl sm:p-7">
+                <div className="liquid-glass-card rounded-xl !bg-[#070812]/80 p-6 backdrop-blur-2xl sm:p-7">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
@@ -158,7 +179,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
                   {/* Primary Metric Row */}
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border border-white/8 bg-[#070812]/75 p-4">
+                    <div className="rounded-lg border border-white/8 bg-[#070812]/75 p-4">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                         Blended ROAS
                       </p>
@@ -170,7 +191,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                         vs. 2.4x baseline
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-white/8 bg-[#070812]/75 p-4">
+                    <div className="rounded-lg border border-white/8 bg-[#070812]/75 p-4">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                         Cost / Acquisition
                       </p>
@@ -185,7 +206,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   </div>
 
                   {/* Animated Bar Sparkline */}
-                  <div className="mt-5 rounded-2xl border border-white/8 bg-[#070812]/65 p-4">
+                  <div className="mt-5 rounded-lg border border-white/8 bg-[#070812]/65 p-4">
                     <div className="mb-3 flex items-center justify-between text-[11px]">
                       <span className="font-mono uppercase tracking-wider text-slate-400">
                         Weekly Attributed Revenue
@@ -243,7 +264,8 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
               {/* Old Way */}
               <ScrollReveal>
-                <div className="h-full rounded-3xl border border-rose-500/20 bg-gradient-to-b from-rose-950/20 to-[#08090f] p-7 sm:p-9">
+                <ScrollParallax offset={16} className="h-full">
+                <div className="h-full rounded-xl border border-rose-500/20 bg-gradient-to-b from-rose-950/20 to-[#08090f] p-7 sm:p-9">
                   <div className="inline-flex items-center gap-2 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-rose-300">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     The Typical Agency Setup
@@ -269,11 +291,13 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     ))}
                   </ul>
                 </div>
+                </ScrollParallax>
               </ScrollReveal>
 
               {/* Vexora Way */}
               <ScrollReveal delay={0.1}>
-                <div className="liquid-glass-card h-full rounded-3xl border-indigo-400/25 bg-gradient-to-b from-indigo-950/35 to-[#080a13] p-7 sm:p-9">
+                <ScrollParallax offset={-16} className="h-full">
+                <div className="liquid-glass-card h-full rounded-xl border-indigo-400/25 bg-gradient-to-b from-indigo-950/35 to-[#080a13] p-7 sm:p-9">
                   <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-cyan-200">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     The VEXORA Architecture
@@ -299,6 +323,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     ))}
                   </ul>
                 </div>
+                </ScrollParallax>
               </ScrollReveal>
             </div>
           </div>
@@ -332,7 +357,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActivePillarId(pillar.id)}
-                      className={`group flex w-full items-center justify-between gap-4 rounded-2xl border p-5 text-left transition ${
+                      className={`group flex w-full items-center justify-between gap-4 rounded-lg border p-5 text-left transition ${
                         selected
                           ? "border-indigo-400/45 bg-gradient-to-r from-indigo-500/18 via-violet-500/10 to-transparent shadow-[0_0_30px_-10px_rgba(99,102,241,0.5)]"
                           : "border-white/8 bg-white/[0.02] hover:border-white/18 hover:bg-white/[0.04]"
@@ -374,7 +399,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="liquid-glass-card flex h-full flex-col justify-between rounded-3xl p-7 sm:p-9"
+                  className="liquid-glass-card flex h-full flex-col justify-between rounded-xl p-7 sm:p-9"
                 >
                   <div>
                     <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-indigo-300">
@@ -405,7 +430,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     {activePillar.metrics.map((metric) => (
                       <div
                         key={metric.label}
-                        className="rounded-xl border border-white/8 bg-[#070812]/70 p-3.5"
+                        className="rounded-md border border-white/8 bg-[#070812]/70 p-3.5"
                       >
                         <p className="font-display text-lg font-semibold text-white sm:text-xl">
                           {metric.value}
@@ -451,7 +476,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CASE_STUDIES.map((study, idx) => (
                 <ScrollReveal key={study.id} delay={idx * 0.08}>
-                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-3xl transition duration-300 hover:border-white/22">
+                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-xl transition duration-300 hover:border-white/22">
                     <button
                       type="button"
                       onClick={() => setSelectedStudy(study)}
@@ -539,7 +564,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CLIENT_REVIEWS.map((review, idx) => (
                 <ScrollReveal key={review.author} delay={idx * 0.08}>
-                  <blockquote className="liquid-glass-card flex h-full flex-col justify-between rounded-3xl p-7">
+                  <blockquote className="liquid-glass-card flex h-full flex-col justify-between rounded-xl p-7">
                     <div>
                       <span className="inline-flex rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300">
                         {review.result}
@@ -582,10 +607,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               </h2>
             </ScrollReveal>
 
-            <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            <ScrollRoadmapTrack className="mt-12">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {ROADMAP_PHASES.map((step, idx) => (
                 <ScrollReveal key={step.phase} delay={idx * 0.08}>
-                  <div className="liquid-glass-card relative flex h-full flex-col justify-between rounded-3xl p-6">
+                  <div className="liquid-glass-card relative flex h-full flex-col justify-between rounded-xl p-6">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-cyan-300">
@@ -612,6 +638,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                 </ScrollReveal>
               ))}
             </div>
+            </ScrollRoadmapTrack>
           </div>
         </section>
 
@@ -646,7 +673,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
         {/* ================= FINAL HIGH-CONVERTING CTA ================= */}
         <section id="book-audit" className="scroll-mt-24 pb-24 pt-6 sm:pb-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="liquid-glass-card relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-14">
+            <div className="liquid-glass-card relative overflow-hidden rounded-xl p-7 sm:p-10 lg:p-14">
               <div
                 className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl"
                 aria-hidden="true"
@@ -672,7 +699,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#070812]/85 p-5 sm:p-7 lg:col-span-7">
+                <div className="rounded-lg border border-white/10 bg-[#070812]/85 p-5 sm:p-7 lg:col-span-7">
                   <AuditForm />
                 </div>
               </div>

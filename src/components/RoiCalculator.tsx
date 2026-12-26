@@ -39,7 +39,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
   }, [monthlySpend, currentRoas, grossMargin]);
 
   return (
-    <div className="liquid-glass-card overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
+    <div className="liquid-glass-card overflow-hidden rounded-xl p-6 sm:p-8 lg:p-10">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
         {/* Controls */}
         <div className="space-y-7 lg:col-span-6">
@@ -139,7 +139,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
         </div>
 
         {/* Projection Panel */}
-        <div className="rounded-2xl border border-white/10 bg-[#070812]/90 p-6 lg:col-span-6 sm:p-7">
+        <div className="rounded-lg border border-white/10 bg-[#070812]/90 p-6 lg:col-span-6 sm:p-7">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
             Projected 90-Day Scenario
           </p>
@@ -151,7 +151,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
                 +{formatMoney(metrics.incrementalRevenue)}
               </p>
             </div>
-            <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2 text-right">
+            <div className="rounded-md border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2 text-right">
               <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
                 Target ROAS
               </p>
@@ -194,7 +194,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3.5">
+            <div className="rounded-md border border-white/8 bg-white/[0.03] p-3.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 Est. Gross Profit Lift / Mo
               </p>
@@ -202,7 +202,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
                 +{formatMoney(metrics.incrementalGrossProfit)}
               </p>
             </div>
-            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3.5">
+            <div className="rounded-md border border-white/8 bg-white/[0.03] p-3.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 Annualized Impact
               </p>
@@ -215,7 +215,7 @@ export function RoiCalculator({ onBookAudit }: RoiCalculatorProps) {
           <button
             type="button"
             onClick={onBookAudit}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
           >
             <span>Validate These Numbers on a Free Audit</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

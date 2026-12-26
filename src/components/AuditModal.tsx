@@ -24,7 +24,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
 
   if (submitted) {
     return (
-      <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center sm:p-8">
+      <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center sm:p-8">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -67,7 +67,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Alex Carter"
-            className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+            className="w-full rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
           />
         </div>
 
@@ -85,7 +85,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="alex@brand.com"
-            className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+            className="w-full rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
           />
         </div>
       </div>
@@ -105,7 +105,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://yourbrand.com"
-            className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+            className="w-full rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
           />
         </div>
 
@@ -120,7 +120,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             id={`audit-spend-${compact ? "m" : "s"}`}
             value={spend}
             onChange={(e) => setSpend(e.target.value)}
-            className="w-full rounded-xl border border-white/12 bg-[#0d0f1a] px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+            className="w-full rounded-md border border-white/12 bg-[#0d0f1a] px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
           >
             <option value="Under $10k / mo">Under $10k / mo</option>
             <option value="$15k – $50k / mo">$15k – $50k / mo</option>
@@ -143,13 +143,13 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           placeholder="Creative fatigue, rising CPA, weak tracking, or landing page conversion rate..."
-          className="w-full resize-none rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+          className="w-full resize-none rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
         />
       </div>
 
       <button
         type="submit"
-        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_-12px_rgba(99,102,241,0.75)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        className="group flex w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_-12px_rgba(99,102,241,0.75)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
       >
         <span>Claim Free Account Audit</span>
         <ArrowUpRight
@@ -241,7 +241,7 @@ export function AuditModal({ open, onClose }: AuditModalProps) {
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close booking dialog"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/12 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

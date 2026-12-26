@@ -19,10 +19,10 @@ export function SiteFooter({ region }: SiteFooterProps) {
           <div className="md:col-span-5">
             <Link href={homeHref} className="inline-flex items-center gap-2.5 text-white">
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400"
+                className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400"
                 aria-hidden="true"
               >
-                <span className="h-3 w-3 rounded-[4px] bg-[#050508]/90 ring-1 ring-white/40" />
+                <span className="h-3 w-3 rounded-[3px] bg-[#050508]/90 ring-1 ring-white/40" />
               </span>
               <span className="font-display text-base font-semibold tracking-[0.14em]">
                 {SITE.name}

@@ -92,7 +92,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close case study dialog"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/12 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -100,7 +100,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
 
           <div className="max-h-[75dvh] overflow-y-auto p-6">
             {/* Video area */}
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-[#05060b]">
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-[#05060b]">
               {study.videoUrl ? (
                 <iframe
                   src={study.videoUrl}
@@ -135,7 +135,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
 
             {/* Key KPI Row */}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3.5">
+              <div className="rounded-lg border border-indigo-400/25 bg-indigo-500/10 p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-200">
                   {study.metricLabel}
                 </p>
@@ -146,7 +146,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
               {study.secondaryMetrics.map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-xl border border-white/8 bg-white/[0.03] p-3.5"
+                  className="rounded-lg border border-white/8 bg-white/[0.03] p-3.5"
                 >
                   <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                     {m.label}
@@ -158,19 +158,19 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
 
             {/* Breakdown */}
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/8 bg-white/[0.025] p-4">
+              <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-rose-300">
                   01 · Bottleneck
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">{study.challenge}</p>
               </div>
-              <div className="rounded-xl border border-white/8 bg-white/[0.025] p-4">
+              <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-cyan-300">
                   02 · Architecture
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">{study.solution}</p>
               </div>
-              <div className="rounded-xl border border-white/8 bg-white/[0.025] p-4">
+              <div className="rounded-lg border border-white/8 bg-white/[0.025] p-4">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-emerald-300">
                   03 · Outcome
                 </h2>
@@ -189,7 +189,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                   dialogRef.current?.close();
                   onBookAudit();
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
               >
                 <span>Request Free Audit</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

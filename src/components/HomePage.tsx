@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -26,7 +26,7 @@ import {
 import { LiquidOrbCanvas } from "@/components/LiquidOrbCanvas";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
+import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
 
@@ -48,6 +48,15 @@ const PARTNER_LOGOS = [
 export function HomePage({ region }: HomePageProps) {
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -48]);
+  const heroCopyOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.2]);
+  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.12]);
+  const heroStatsY = useTransform(heroProgress, [0, 1], [0, -24]);
 
   const metaHref = localizedPath(region, "/meta-ads");
   const profile = REGION_PROFILES[region];
@@ -62,11 +71,17 @@ export function HomePage({ region }: HomePageProps) {
 
       <main>
         {/* ================= HERO (3D Liquid Glass Orb) ================= */}
-        <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-16 sm:pt-32">
-          <LiquidOrbCanvas variant="home" />
+        <section
+          ref={heroRef}
+          className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-16 sm:pt-32"
+        >
+          <motion.div style={{ scale: heroOrbScale }} className="absolute inset-0">
+            <LiquidOrbCanvas variant="home" />
+          </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
             <motion.div
+              style={{ y: heroCopyY, opacity: heroCopyOpacity }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -100,7 +115,7 @@ export function HomePage({ region }: HomePageProps) {
               <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
                 <Link
                   href={metaHref}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#050508] shadow-[0_14px_40px_-10px_rgba(255,255,255,0.35)] transition hover:bg-indigo-100 sm:w-auto"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-7 py-3.5 text-sm font-semibold text-[#050508] shadow-[0_14px_40px_-10px_rgba(255,255,255,0.35)] transition hover:bg-indigo-100 sm:w-auto"
                 >
                   <span>Explore Meta Ads System</span>
                   <ArrowRight
@@ -111,7 +126,7 @@ export function HomePage({ region }: HomePageProps) {
                 <button
                   type="button"
                   onClick={() => setAuditOpen(true)}
-                  className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10 sm:w-auto"
+                  className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-md px-7 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10 sm:w-auto"
                 >
                   <span>Book Strategy Call</span>
                   <ArrowUpRight className="h-4 w-4 text-cyan-300" aria-hidden="true" />
@@ -121,6 +136,7 @@ export function HomePage({ region }: HomePageProps) {
 
             {/* Trust Stats Strip */}
             <motion.div
+              style={{ y: heroStatsY }}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
@@ -129,7 +145,7 @@ export function HomePage({ region }: HomePageProps) {
               {HOME_STATS.map((stat) => (
                 <div
                   key={stat.label}
-                  className="liquid-glass-card rounded-2xl px-4 py-4 text-center sm:px-5 sm:py-5"
+                  className="liquid-glass-card rounded-lg px-4 py-4 text-center sm:px-5 sm:py-5"
                 >
                   <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
                     <AnimatedCounter
@@ -189,7 +205,8 @@ export function HomePage({ region }: HomePageProps) {
             <div className="mt-12 grid gap-6 lg:grid-cols-12">
               {/* Primary Flagship Card: Meta Ads */}
               <ScrollReveal className="lg:col-span-7">
-                <div className="liquid-glass-card group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-7 sm:p-9">
+                <ScrollParallax offset={18} className="h-full">
+                <div className="liquid-glass-card group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-9">
                   <div
                     className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl transition duration-500 group-hover:bg-cyan-400/20"
                     aria-hidden="true"
@@ -203,7 +220,7 @@ export function HomePage({ region }: HomePageProps) {
                       <span className="font-mono text-xs text-slate-500">01 / FLAGSHIP</span>
                     </div>
 
-                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300">
+                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-lg border border-indigo-400/30 bg-indigo-500/15 text-indigo-300">
                       <Target className="h-6 w-6" aria-hidden="true" />
                     </div>
 
@@ -248,20 +265,22 @@ export function HomePage({ region }: HomePageProps) {
 
                     <Link
                       href={metaHref}
-                      className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+                      className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
                     >
                       <span>Visit Meta Ads Page</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
+                </ScrollParallax>
               </ScrollReveal>
 
               {/* Secondary Card: AI-Powered Web Design */}
               <ScrollReveal delay={0.1} className="lg:col-span-5">
+                <ScrollParallax offset={-18} className="h-full">
                 <div
                   id="web-design"
-                  className="liquid-glass-card group relative flex h-full scroll-mt-28 flex-col justify-between overflow-hidden rounded-3xl p-7 sm:p-9"
+                  className="liquid-glass-card group relative flex h-full scroll-mt-28 flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-9"
                 >
                   <div
                     className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-violet-500/18 blur-3xl transition duration-500 group-hover:bg-indigo-500/25"
@@ -276,7 +295,7 @@ export function HomePage({ region }: HomePageProps) {
                       <span className="font-mono text-xs text-slate-500">02 / STUDIO</span>
                     </div>
 
-                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-500/15 text-violet-300">
+                    <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/15 text-violet-300">
                       <Cpu className="h-6 w-6" aria-hidden="true" />
                     </div>
 
@@ -308,7 +327,7 @@ export function HomePage({ region }: HomePageProps) {
                       ].map((feat) => (
                         <div
                           key={feat.title}
-                          className="flex items-start gap-3 rounded-xl border border-white/6 bg-white/[0.025] p-3"
+                          className="flex items-start gap-3 rounded-lg border border-white/6 bg-white/[0.025] p-3"
                         >
                           <feat.icon
                             className="mt-0.5 h-4 w-4 shrink-0 text-violet-300"
@@ -327,13 +346,14 @@ export function HomePage({ region }: HomePageProps) {
                     <button
                       type="button"
                       onClick={() => setAuditOpen(true)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-white transition hover:border-violet-400/40 hover:bg-violet-500/15"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-white transition hover:border-violet-400/40 hover:bg-violet-500/15"
                     >
                       <span>Join Priority Waitlist</span>
                       <ArrowUpRight className="h-4 w-4 text-violet-300" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
+                </ScrollParallax>
               </ScrollReveal>
             </div>
           </div>
@@ -366,7 +386,7 @@ export function HomePage({ region }: HomePageProps) {
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {CASE_STUDIES.map((study, i) => (
                 <ScrollReveal key={study.id} delay={i * 0.08}>
-                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-3xl transition duration-300 hover:border-white/20">
+                  <article className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-xl transition duration-300 hover:border-white/20">
                     {/* Clickable Video Thumbnail */}
                     <button
                       type="button"
@@ -430,7 +450,7 @@ export function HomePage({ region }: HomePageProps) {
         {/* ================= FINAL AUDIT CTA ================= */}
         <section id="book-audit" className="scroll-mt-24 py-24 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="liquid-glass-card relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-14">
+            <div className="liquid-glass-card relative overflow-hidden rounded-xl p-7 sm:p-10 lg:p-14">
               <div
                 className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl"
                 aria-hidden="true"
@@ -463,7 +483,7 @@ export function HomePage({ region }: HomePageProps) {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#070812]/80 p-5 sm:p-7 lg:col-span-7">
+                <div className="rounded-lg border border-white/10 bg-[#070812]/80 p-5 sm:p-7 lg:col-span-7">
                   <AuditForm />
                 </div>
               </div>

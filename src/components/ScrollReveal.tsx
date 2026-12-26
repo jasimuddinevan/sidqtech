@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useScroll, useSpring, useTransform } from "framer-motion";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -21,6 +21,83 @@ export function ScrollReveal({ children, delay = 0, className = "", y = 18 }: Re
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Hairline gradient scroll-progress bar fixed across the top edge of the viewport.
+ */
+export function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX, transformOrigin: "0% 50%" }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
+    />
+  );
+}
+
+interface ScrollParallaxProps {
+  children: React.ReactNode;
+  offset?: number;
+  className?: string;
+}
+
+/**
+ * Smooth continuous vertical parallax wrapper driven by the viewport scroll position.
+ */
+export function ScrollParallax({ children, offset = 36, className = "" }: ScrollParallaxProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 28, mass: 0.3 });
+  const y = useTransform(smooth, [0, 1], [offset, -offset]);
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </div>
+  );
+}
+
+/**
+ * Interactive horizontal scroll-driven progress track for multi-step roadmaps.
+ */
+export function ScrollRoadmapTrack({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 82%", "end 45%"],
+  });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 });
+
+  return (
+    <div ref={ref} className={className}>
+      <div className="mb-8 hidden lg:block">
+        <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            style={{ scaleX, transformOrigin: "0% 50%" }}
+            className="h-full w-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 shadow-[0_0_16px_rgba(34,211,238,0.6)]"
+          />
+        </div>
+      </div>
+      {children}
+    </div>
   );
 }
 
