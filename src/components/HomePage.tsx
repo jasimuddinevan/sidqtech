@@ -54,7 +54,7 @@ export function HomePage({ region }: HomePageProps) {
   const metaHref = localizedPath(region, "/meta-ads");
 
   return (
-    <div className="min-h-dvh bg-[#060608] text-[#f4f5f8]">
+    <div className="min-h-dvh bg-[#080808] text-[#f4f5f8]">
       <SiteHeader
         region={region}
         activePage="home"
@@ -67,14 +67,12 @@ export function HomePage({ region }: HomePageProps) {
         <section
           id="hero"
           ref={heroRef}
-          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#060608] pt-20 pb-10 sm:pt-24 sm:pb-12"
+          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#080808] pt-20 pb-10 sm:pt-24 sm:pb-12"
         >
-          <div className="noise-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
-
-          {/* Unobstructed Golden Particle City Globe */}
+          {/* Unobstructed Golden Particle City Globe (seamless #080808 matching motion.dev) */}
           <motion.div
             style={{ scale: heroOrbScale }}
-            className="relative mx-auto h-[22rem] w-full max-w-5xl px-2 sm:h-[29rem] lg:h-[31rem]"
+            className="relative mx-auto h-[23rem] w-full max-w-6xl sm:h-[30rem] lg:h-[32rem]"
           >
             <ParticleGlobeCanvas />
           </motion.div>
