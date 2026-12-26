@@ -67,7 +67,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 aria-current={activePage === "home" ? "page" : undefined}
                 className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
                   activePage === "home"
-                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-gradient-to-r after:from-indigo-400 after:to-cyan-400"
+                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -78,7 +78,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 aria-current={activePage === "meta-ads" ? "page" : undefined}
                 className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
                   activePage === "meta-ads"
-                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-gradient-to-r after:from-indigo-400 after:to-cyan-400"
+                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -152,7 +152,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   aria-current={activePage === "home" ? "page" : undefined}
                   className={`rounded-md px-3.5 py-2.5 text-sm font-medium ${
                     activePage === "home"
-                      ? "bg-indigo-500/15 text-white ring-1 ring-indigo-400/30"
+                      ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
                       : "text-slate-300 hover:bg-white/5"
                   }`}
                 >
@@ -164,7 +164,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   aria-current={activePage === "meta-ads" ? "page" : undefined}
                   className={`rounded-md px-3.5 py-2.5 text-sm font-medium ${
                     activePage === "meta-ads"
-                      ? "bg-indigo-500/15 text-white ring-1 ring-indigo-400/30"
+                      ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
                       : "text-slate-300 hover:bg-white/5"
                   }`}
                 >

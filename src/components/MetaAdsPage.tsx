@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Play, TrendingUp } from "lucide-react";
 import type { RegionCode } from "@/lib/geo";
@@ -62,7 +63,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
   const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.08]);
 
   return (
-    <div className="min-h-dvh bg-[#05060c] text-[#f4f5f8]">
+    <div className="min-h-dvh bg-[#09090b] text-[#f4f3ef]">
       <SiteHeader
         region={region}
         activePage="meta-ads"
@@ -92,7 +93,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               >
                 <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-6xl lg:text-[4.25rem]">
                   Meta Ads managed to{" "}
-                  <span className="text-cyan-300">contribution margin</span>, not vanity ROAS.
+                  <span className="text-[#e8c97a]">contribution margin</span>, not vanity ROAS.
                 </h1>
 
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -116,7 +117,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                     href="#case-studies"
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/10"
                   >
-                    <Play className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                    <Play className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
                     <span>Review Client Work</span>
                   </a>
                 </div>
@@ -130,52 +131,52 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                 transition={{ duration: 0.72, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-5"
               >
-                <div className="liquid-glass-card rounded-xl !bg-[#070912]/84 p-6 backdrop-blur-2xl sm:p-7">
+                <div className="liquid-glass-card rounded-xl !border-white/10 !bg-[#0f1013]/88 p-6 backdrop-blur-2xl sm:p-7">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
                         90-Day Account Record
                       </p>
                       <p className="mt-0.5 font-display text-base font-semibold text-white">
                         Solis Botanicals
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-medium text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 font-mono text-[10px] font-medium text-amber-200">
                       <TrendingUp className="h-3 w-3" aria-hidden="true" />
                       +192% Rev
                     </span>
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg border border-white/8 bg-[#05070f]/80 p-4">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <div className="rounded-lg border border-white/8 bg-[#09090b]/85 p-4">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
                         Blended ROAS
                       </p>
                       <p className="mt-1 font-display text-3xl font-semibold text-white">
                         <AnimatedCounter value={4.6} decimals={1} suffix="x" />
                       </p>
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-emerald-300">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#b8cbb8]">
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                         From 2.4x baseline
                       </p>
                     </div>
-                    <div className="rounded-lg border border-white/8 bg-[#05070f]/80 p-4">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <div className="rounded-lg border border-white/8 bg-[#09090b]/85 p-4">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
                         New-Customer CPA
                       </p>
-                      <p className="mt-1 font-display text-3xl font-semibold text-cyan-200">
+                      <p className="mt-1 font-display text-3xl font-semibold text-[#e8c97a]">
                         <AnimatedCounter value={38} decimals={0} prefix="-" suffix="%" />
                       </p>
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-cyan-300">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-stone-300">
                         <ArrowDownRight className="h-3 w-3" aria-hidden="true" />
                         $24.10 avg. nCAC
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-5 rounded-lg border border-white/8 bg-[#05070f]/75 p-4">
+                  <div className="mt-5 rounded-lg border border-white/8 bg-[#09090b]/80 p-4">
                     <div className="mb-3 flex items-center justify-between text-[11px]">
-                      <span className="font-mono uppercase tracking-wider text-slate-400">
+                      <span className="font-mono uppercase tracking-wider text-stone-400">
                         Weekly Revenue
                       </span>
                       <span className="font-mono font-medium text-white">$218K/mo Spend</span>
@@ -187,24 +188,24 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           initial={{ scaleY: 0.15, opacity: 0.3 }}
                           animate={{ scaleY: 1, opacity: 1 }}
                           transition={{
-                            duration: 0.5,
-                            delay: 0.25 + idx * 0.04,
+                            duration: 0.65,
+                            delay: 0.25 + idx * 0.045,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                           style={{ height: `${height}%`, transformOrigin: "bottom" }}
                           className={`flex-1 rounded-t-sm ${
                             idx >= 9
-                              ? "bg-gradient-to-t from-indigo-500 via-cyan-400 to-emerald-300"
-                              : "bg-indigo-500/45"
+                              ? "bg-gradient-to-t from-amber-500/80 to-amber-200"
+                              : "bg-stone-600/75"
                           }`}
                         />
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-4 flex items-center justify-between text-[11px] text-stone-400">
                     <span>CAPI Event Match Quality</span>
-                    <span className="font-mono text-emerald-300">9.4 / 10</span>
+                    <span className="font-mono text-[#b8cbb8]">9.4 / 10</span>
                   </div>
                 </div>
               </motion.div>
@@ -230,11 +231,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               <div className="mt-12 grid gap-6 lg:grid-cols-2">
                 <ScrollReveal>
                   <ScrollParallax offset={14} className="h-full">
-                    <div className="h-full rounded-xl border border-white/10 bg-[#0c0e18] p-7 sm:p-9">
-                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-rose-300">
+                    <div className="h-full rounded-xl border border-white/8 bg-[#121316] p-7 sm:p-9">
+                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-[#c79a94]">
                         Common Account Issues
                       </h3>
-                      <ul className="mt-6 space-y-4 text-sm text-slate-300">
+                      <ul className="mt-6 space-y-4 text-sm text-stone-300">
                         {[
                           "Overlapping ad sets bidding on the same audience and inflating CPM",
                           "Winning creatives left running until frequency climbs and CPA doubles",
@@ -244,7 +245,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                         ].map((point) => (
                           <li key={point} className="flex items-start gap-3 border-b border-white/6 pb-3.5 last:border-b-0 last:pb-0">
                             <span
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-rose-400"
+                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#c79a94]"
                               aria-hidden="true"
                             />
                             <span>{point}</span>
@@ -257,11 +258,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
                 <ScrollReveal delay={0.08}>
                   <ScrollParallax offset={-14} className="h-full">
-                    <div className="h-full rounded-xl border border-cyan-400/25 bg-[#091224] p-7 sm:p-9">
-                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-cyan-300">
+                    <div className="h-full rounded-xl border border-amber-300/20 bg-[#151513] p-7 sm:p-9">
+                      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-[#e8c97a]">
                         How We Operate
                       </h3>
-                      <ul className="mt-6 space-y-4 text-sm text-slate-200">
+                      <ul className="mt-6 space-y-4 text-sm text-stone-200">
                         {[
                           "Consolidated CBO and Advantage+ structure designed for clean learning",
                           "Weekly creative sprints governed by hook rate, hold rate, and CVR",
@@ -271,7 +272,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                         ].map((point) => (
                           <li key={point} className="flex items-start gap-3 border-b border-white/8 pb-3.5 last:border-b-0 last:pb-0">
                             <Check
-                              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#e8c97a]"
                               aria-hidden="true"
                             />
                             <span>{point}</span>
@@ -338,19 +339,27 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               {CASE_STUDIES.map((study, idx) => (
                 <StickyStackCard key={study.id} index={idx} total={CASE_STUDIES.length}>
                   <SpotlightCard
-                    spotlightColor={`${study.accentFrom}34`}
-                    className="rounded-xl border border-white/14 bg-[#0d0a1a] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.85)]"
+                    spotlightColor="rgba(217, 164, 65, 0.1)"
+                    className="rounded-xl border border-white/10 bg-[#111114] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
                   >
                     <article className="grid overflow-hidden lg:grid-cols-12">
                       <button
                         type="button"
                         onClick={() => setSelectedStudy(study)}
                         className="group relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white lg:col-span-5 lg:aspect-auto lg:min-h-[20rem] lg:border-b-0 lg:border-r"
-                        style={{
-                          background: `radial-gradient(circle at 24% 25%, ${study.accentFrom}65, transparent 58%), radial-gradient(circle at 80% 78%, ${study.accentTo}48, transparent 54%), #080914`,
-                        }}
                       >
-                        <div className="flex h-full flex-col justify-between p-6 sm:p-8">
+                        <Image
+                          src={study.imageUrl}
+                          alt={study.client}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 42vw"
+                          className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/35 to-[#09090b]/35"
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200">
                               {study.industry}
@@ -402,7 +411,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                           <button
                             type="button"
                             onClick={() => setSelectedStudy(study)}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-300 transition hover:text-white"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#e8c97a] transition hover:text-white"
                           >
                             <span>{study.videoLabel}</span>
                             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -431,12 +440,12 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
               {CLIENT_REVIEWS.map((review, idx) => (
                 <ScrollReveal key={review.author} delay={idx * 0.08}>
                   <SpotlightCard
-                    spotlightColor="rgba(56, 189, 248, 0.14)"
+                    spotlightColor="rgba(217, 164, 65, 0.08)"
                     className="liquid-glass-card flex h-full flex-col rounded-xl"
                   >
                     <blockquote className="flex h-full flex-col justify-between p-7">
                       <div>
-                        <p className="font-mono text-xs font-medium text-emerald-300">
+                        <p className="font-mono text-xs font-medium text-[#e8c97a]">
                           {review.result}
                         </p>
                         <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
@@ -474,7 +483,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                   <ScrollReveal key={step.phase} delay={idx * 0.08}>
                     <div className="light-surface-card flex h-full flex-col justify-between rounded-xl p-6 transition hover:-translate-y-1">
                       <div>
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-700">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-800">
                           {step.phase}
                         </p>
                         <h3 className="mt-3 font-display text-xl font-semibold text-slate-950">

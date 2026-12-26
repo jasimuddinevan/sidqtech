@@ -72,17 +72,17 @@ const FRAGMENT_SHADER = `
     float core = smoothstep(0.5, 0.08, d);
     float hot = pow(core, 2.4);
 
-    // Performance Signal Palette: Indigo -> Electric Cyan -> Conversion Emerald
-    vec3 indigo  = vec3(0.39, 0.40, 0.98);
-    vec3 cyan    = vec3(0.13, 0.83, 0.94);
-    vec3 emerald = vec3(0.10, 0.88, 0.62);
-    vec3 white   = vec3(0.90, 0.98, 1.00);
+    // Calm, eye-friendly luxury palette: warm slate -> muted champagne gold -> soft ivory crest
+    vec3 slate   = vec3(0.36, 0.39, 0.46);
+    vec3 warm    = vec3(0.76, 0.60, 0.34);
+    vec3 gold    = vec3(0.92, 0.78, 0.46);
+    vec3 ivory   = vec3(0.97, 0.94, 0.86);
 
-    vec3 col = mix(indigo, cyan, smoothstep(0.12, 0.68, v_mix));
-    col = mix(col, emerald, smoothstep(0.55, 1.0, v_peak) * 0.85);
-    col = mix(col, white, hot * v_peak * 0.5);
+    vec3 col = mix(slate, warm, smoothstep(0.18, 0.75, v_mix));
+    col = mix(col, gold, smoothstep(0.45, 0.95, v_peak) * 0.8);
+    col = mix(col, ivory, hot * v_peak * 0.35);
 
-    gl_FragColor = vec4(col, v_alpha * core);
+    gl_FragColor = vec4(col, v_alpha * core * 0.72);
   }
 `;
 
@@ -303,29 +303,28 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
       ref={containerRef}
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      {/* Atmospheric indigo-cyan-emerald studio horizon */}
+      {/* Serene warm obsidian / graphite studio horizon */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_68%_48%,rgba(34,211,238,0.16)_0%,rgba(99,102,241,0.12)_35%,transparent_72%),radial-gradient(ellipse_60%_45%_at_22%_72%,rgba(16,185,129,0.12)_0%,transparent_70%),#05060c]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_68%_48%,rgba(217,164,65,0.09)_0%,rgba(148,163,184,0.05)_36%,transparent_72%),#09090b]"
       />
-      <div className="hero-grid-overlay absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="hero-grid-overlay absolute inset-0 opacity-35" aria-hidden="true" />
 
       {!reducedMotion && webglReady && (
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 h-full w-full opacity-95"
+          className="absolute inset-0 h-full w-full opacity-90"
           aria-hidden="true"
         />
       )}
 
-      {/* Subtle readability veil on left headline column + bottom fade */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,6,12,0.52)_0%,rgba(5,6,12,0.18)_46%,rgba(5,6,12,0.04)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,9,11,0.68)_0%,rgba(9,9,11,0.28)_48%,rgba(9,9,11,0.08)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#070917] via-[#070917]/65 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/70 to-transparent"
       />
       <div className="noise-overlay absolute inset-0" aria-hidden="true" />
 
@@ -333,16 +332,16 @@ export function MetaSignalCanvas({ className = "" }: { className?: string }) {
         <button
           type="button"
           onClick={() => setIsPaused((prev) => !prev)}
-          className="pointer-events-auto absolute bottom-6 right-5 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0b0c14]/75 px-3 py-1.5 text-[11px] font-medium tracking-wide text-slate-300 backdrop-blur-md transition hover:border-cyan-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 md:right-8"
+          className="pointer-events-auto absolute bottom-6 right-5 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d10]/80 px-3 py-1.5 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 md:right-8"
         >
           {isPaused ? (
             <>
-              <Play className="h-3 w-3 text-cyan-300" aria-hidden="true" />
+              <Play className="h-3 w-3 text-amber-300" aria-hidden="true" />
               <span>Play 3D</span>
             </>
           ) : (
             <>
-              <Pause className="h-3 w-3 text-cyan-300" aria-hidden="true" />
+              <Pause className="h-3 w-3 text-amber-300" aria-hidden="true" />
               <span>Pause 3D</span>
             </>
           )}

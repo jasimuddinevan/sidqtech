@@ -115,7 +115,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 </label>
                 <span
                   className={`font-mono text-base font-semibold tabular-nums ${
-                    isLight ? "text-indigo-700" : "text-cyan-300"
+                    isLight ? "text-amber-800" : "text-amber-200"
                   }`}
                 >
                   {currentRoas.toFixed(1)}x
@@ -148,7 +148,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 </label>
                 <span
                   className={`font-mono text-base font-semibold tabular-nums ${
-                    isLight ? "text-emerald-700" : "text-emerald-300"
+                    isLight ? "text-stone-800" : "text-stone-200"
                   }`}
                 >
                   {grossMargin}%
@@ -173,21 +173,21 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
           </div>
         </div>
 
-        {/* High-contrast Obsidian Projection Panel */}
-        <div className="rounded-lg border border-white/10 bg-[#070914] p-6 text-white shadow-[0_24px_60px_-20px_rgba(7,9,20,0.65)] lg:col-span-6 sm:p-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+        {/* High-contrast Warm Obsidian Projection Panel */}
+        <div className="rounded-lg border border-stone-900/10 bg-[#111214] p-6 text-white shadow-[0_24px_60px_-20px_rgba(17,18,20,0.45)] lg:col-span-6 sm:p-7">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-stone-400">
             Projected 90-Day Scenario
           </p>
 
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <p className="text-xs text-slate-400">Incremental Monthly Revenue</p>
-              <p className="mt-1 bg-gradient-to-r from-white via-indigo-200 to-cyan-200 bg-clip-text font-display text-4xl font-semibold text-transparent tabular-nums sm:text-5xl">
+              <p className="text-xs text-stone-400">Incremental Monthly Revenue</p>
+              <p className="mt-1 font-display text-4xl font-semibold text-amber-200 tabular-nums sm:text-5xl">
                 +{formatMoney(metrics.incrementalRevenue)}
               </p>
             </div>
-            <div className="rounded-md border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2 text-right">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+            <div className="rounded-md border border-amber-300/25 bg-amber-300/10 px-3.5 py-2 text-right">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-amber-200">
                 Target ROAS
               </p>
               <p className="font-display text-2xl font-semibold text-white tabular-nums">
@@ -198,15 +198,15 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
 
           <div className="mt-5 space-y-3.5">
             <div>
-              <div className="mb-1.5 flex justify-between text-xs text-slate-400">
+              <div className="mb-1.5 flex justify-between text-xs text-stone-400">
                 <span>Current Monthly Revenue ({currentRoas.toFixed(1)}x)</span>
-                <span className="font-mono text-slate-200 tabular-nums">
+                <span className="font-mono text-stone-200 tabular-nums">
                   {formatMoney(metrics.currentRevenue)}
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-slate-500/80 transition-all duration-300"
+                  className="h-full rounded-full bg-stone-500/80 transition-all duration-300"
                   style={{
                     width: `${Math.min(100, (metrics.currentRevenue / metrics.projectedRevenue) * 100)}%`,
                   }}
@@ -215,24 +215,24 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
             </div>
 
             <div>
-              <div className="mb-1.5 flex justify-between text-xs text-slate-300">
+              <div className="mb-1.5 flex justify-between text-xs text-stone-300">
                 <span>Optimized Monthly Revenue ({metrics.projectedRoas.toFixed(2)}x)</span>
-                <span className="font-mono font-semibold text-cyan-200 tabular-nums">
+                <span className="font-mono font-semibold text-amber-200 tabular-nums">
                   {formatMoney(metrics.projectedRevenue)}
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.4)]" />
+                <div className="h-full w-full rounded-full bg-gradient-to-r from-stone-400 via-amber-400 to-amber-200" />
               </div>
             </div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="rounded-md border border-white/10 bg-white/[0.04] p-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
                 Est. Gross Profit Lift / Mo
               </p>
-              <p className="mt-1 font-display text-xl font-semibold text-emerald-300 tabular-nums">
+              <p className="mt-1 font-display text-xl font-semibold text-[#b8cbb8] tabular-nums">
                 +{formatMoney(metrics.incrementalGrossProfit)}
               </p>
             </div>

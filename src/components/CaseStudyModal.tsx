@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { ArrowUpRight, Play, X } from "lucide-react";
 import type { CaseStudy } from "@/lib/site-config";
 
@@ -110,30 +111,38 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                   className="h-full w-full"
                 />
               ) : (
-                <div
-                  className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center"
-                  style={{
-                    background: `radial-gradient(circle at 30% 25%, ${study.accentFrom}40, transparent 58%), radial-gradient(circle at 75% 75%, ${study.accentTo}35, transparent 55%), #070811`,
-                  }}
-                >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] backdrop-blur-md">
-                    <Play className="ml-1 h-6 w-6 text-white" aria-hidden="true" />
+                <div className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                  <Image
+                    src={study.imageUrl}
+                    alt={study.client}
+                    fill
+                    sizes="(max-width: 768px) 94vw, 840px"
+                    className="object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[#09090b]/68 backdrop-blur-[2px]"
+                  />
+                  <div className="relative z-10 flex flex-col items-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/12 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
+                      <Play className="ml-1 h-6 w-6 text-white" aria-hidden="true" />
+                    </div>
+                    <p className="mt-4 font-display text-lg font-medium text-white">
+                      Recorded Account Review ({study.duration})
+                    </p>
+                    <p className="mt-1.5 max-w-md text-xs leading-relaxed text-stone-200">
+                      Full walkthrough covering media structure, creative test results, and tracked
+                      margin performance is shared privately during your strategy call.
+                    </p>
                   </div>
-                  <p className="mt-4 font-display text-lg font-medium text-white">
-                    Recorded Account Review ({study.duration})
-                  </p>
-                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-300">
-                    Full walkthrough covering media structure, creative test results, and tracked
-                    margin performance is shared privately during your strategy call.
-                  </p>
                 </div>
               )}
             </div>
 
             {/* Key KPI Row */}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-indigo-400/25 bg-indigo-500/10 p-3.5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-200">
+              <div className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-amber-200">
                   {study.metricLabel}
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-white">

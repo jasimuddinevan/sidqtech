@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${interTight.variable} ${geistMono.variable} dark scroll-smooth antialiased`}
+      className={`${geist.variable} ${interTight.variable} ${geistMono.variable} dark antialiased`}
     >
       <body className="min-h-dvh bg-[#050508] text-[#f4f5f8] font-sans overflow-x-clip selection:bg-amber-400/30 selection:text-white">
         <MotionProvider>{children}</MotionProvider>

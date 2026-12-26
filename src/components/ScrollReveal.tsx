@@ -16,7 +16,7 @@ export function ScrollReveal({ children, delay = 0, className = "", y = 18 }: Re
       initial={{ opacity: 0.08, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -25,13 +25,13 @@ export function ScrollReveal({ children, delay = 0, className = "", y = 18 }: Re
 }
 
 /**
- * Hairline gradient scroll-progress bar fixed across the top edge of the viewport.
+ * Hairline scroll-progress bar fixed across the top edge of the viewport.
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 120,
+    damping: 26,
     restDelta: 0.001,
   });
 
@@ -39,7 +39,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: "0% 50%" }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-gradient-to-r from-stone-400 via-amber-300 to-amber-500"
     />
   );
 }
@@ -98,7 +98,7 @@ export function ScrollRoadmapTrack({
         >
           <motion.div
             style={{ scaleX, transformOrigin: "0% 50%" }}
-            className="h-full w-full bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500 shadow-[0_0_16px_rgba(34,211,238,0.45)]"
+            className="h-full w-full bg-gradient-to-r from-stone-500 via-amber-500 to-amber-600"
           />
         </div>
       </div>

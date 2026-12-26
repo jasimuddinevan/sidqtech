@@ -131,8 +131,8 @@ export function ChapterRail({ items }: { items: ChapterItem[] }) {
             <span
               className={`block rounded-full transition-all duration-300 ${
                 active
-                  ? "h-6 w-[3.5px] bg-gradient-to-b from-indigo-500 via-cyan-400 to-emerald-400 shadow-[0_0_10px_rgba(34,211,238,0.65)] ring-1 ring-white/40"
-                  : "h-2 w-[3.5px] bg-slate-400/65 mix-blend-difference group-hover:h-4 group-hover:bg-white"
+                  ? "h-6 w-[3px] bg-amber-300 shadow-[0_0_8px_rgba(217,164,65,0.45)]"
+                  : "h-2 w-[3px] bg-stone-400/60 mix-blend-difference group-hover:h-4 group-hover:bg-white"
               }`}
             />
           </a>
@@ -154,32 +154,32 @@ const PILLAR_VISUALS: Record<
   }
 > = {
   creative: {
-    accent: "from-indigo-500 via-violet-500 to-cyan-400",
-    glow: "bg-indigo-500/25",
+    accent: "from-stone-600 via-amber-400/75 to-amber-200/90",
+    glow: "bg-amber-300/[0.08]",
     tag: "CREATIVE TESTING",
     bars: [42, 68, 54, 88, 76, 94, 62, 100],
     icon: Layers,
     status: "32 active variants",
   },
   attribution: {
-    accent: "from-cyan-400 via-sky-400 to-emerald-400",
-    glow: "bg-cyan-400/24",
+    accent: "from-stone-600 via-stone-400 to-amber-200/85",
+    glow: "bg-stone-300/[0.07]",
     tag: "SIGNAL TRACKING",
     bars: [58, 66, 74, 82, 87, 91, 95, 99],
     icon: ShieldCheck,
     status: "EMQ 9.1 / 10",
   },
   funnels: {
-    accent: "from-emerald-400 via-cyan-400 to-indigo-400",
-    glow: "bg-emerald-400/22",
+    accent: "from-stone-600 via-amber-300/70 to-stone-200",
+    glow: "bg-amber-200/[0.07]",
     tag: "CONVERSION RATE",
     bars: [36, 48, 55, 67, 74, 83, 90, 96],
     icon: Activity,
     status: "0.9s mobile LCP",
   },
   scaling: {
-    accent: "from-violet-500 via-indigo-400 to-cyan-300",
-    glow: "bg-violet-500/25",
+    accent: "from-stone-600 via-amber-500/70 to-amber-200/90",
+    glow: "bg-amber-400/[0.08]",
     tag: "BUDGET GOVERNANCE",
     bars: [28, 39, 52, 64, 71, 82, 91, 100],
     icon: TrendingUp,
@@ -243,19 +243,19 @@ export function ScrollyPillars() {
               onClick={() => setActiveIndex(idx)}
               className={`cursor-pointer rounded-xl border p-6 transition-all duration-300 sm:p-7 ${
                 isActive
-                  ? "border-cyan-400/45 bg-gradient-to-br from-white/[0.08] via-indigo-500/[0.08] to-transparent shadow-[0_24px_60px_-24px_rgba(34,211,238,0.3)]"
-                  : "border-white/8 bg-white/[0.025] opacity-75 hover:border-white/20 hover:opacity-100"
+                  ? "border-amber-300/35 bg-white/[0.055]"
+                  : "border-white/8 bg-white/[0.015] opacity-72 hover:border-white/18 hover:opacity-100"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span
-                  className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] ${
-                    isActive ? "text-cyan-300" : "text-slate-400"
+                  className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] ${
+                    isActive ? "text-amber-200" : "text-stone-400"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isActive ? "bg-cyan-300 shadow-[0_0_8px_#67e8f9]" : "bg-slate-600"
+                      isActive ? "bg-amber-300" : "bg-stone-600"
                     }`}
                   />
                   Pillar {pillar.number}
@@ -276,7 +276,7 @@ export function ScrollyPillars() {
                 {pillar.bullets.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-2.5 text-xs text-slate-200 sm:text-sm">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-200/80"
                       aria-hidden="true"
                     />
                     <span>{bullet}</span>
@@ -290,16 +290,14 @@ export function ScrollyPillars() {
 
       {/* Right Pinned Interactive Console */}
       <div className="lg:sticky lg:top-28 lg:col-span-6">
-        <div className="liquid-glass-card relative overflow-hidden rounded-xl border-white/14 bg-[#060d14]/88 p-6 sm:p-8">
-          {/* Dynamic ambient orb tint matching active pillar */}
+        <div className="liquid-glass-card relative overflow-hidden rounded-xl border-white/10 !bg-[#101114]/92 p-6 sm:p-8">
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-[90px] transition-colors duration-500 ${visual.glow}`}
           />
 
-          {/* Top step selector pills */}
           <div className="relative z-10 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-200/90">
               <VisualIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{visual.tag}</span>
             </div>
@@ -333,19 +331,18 @@ export function ScrollyPillars() {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 mt-6"
             >
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <BarChart3 className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs text-stone-400">
+                <BarChart3 className="h-3.5 w-3.5 text-amber-200/80" aria-hidden="true" />
                 <span>{active.label}</span>
               </div>
               <h4 className="mt-2 font-display text-2xl font-semibold text-white">
                 {active.title}
               </h4>
 
-              {/* Animated Bar Visualization */}
-              <div className="mt-6 rounded-lg border border-white/10 bg-[#050911]/85 p-5">
-                <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="mt-6 rounded-lg border border-white/8 bg-[#0b0c0f]/90 p-5">
+                <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-stone-400">
                   <span>Performance Trajectory</span>
-                  <span className="text-emerald-300">{visual.status}</span>
+                  <span className="text-amber-200/90">{visual.status}</span>
                 </div>
                 <div className="flex h-32 items-end gap-2" aria-hidden="true">
                   {visual.bars.map((val, bIdx) => (
@@ -354,13 +351,13 @@ export function ScrollyPillars() {
                       initial={{ scaleY: 0.12 }}
                       animate={{ scaleY: 1 }}
                       transition={{
-                        duration: 0.42,
-                        delay: bIdx * 0.04,
+                        duration: 0.55,
+                        delay: bIdx * 0.045,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       style={{ height: `${val}%`, transformOrigin: "bottom" }}
                       className={`flex-1 rounded-t-sm bg-gradient-to-t ${visual.accent} ${
-                        bIdx >= 6 ? "opacity-100 shadow-[0_0_16px_rgba(34,211,238,0.4)]" : "opacity-65"
+                        bIdx >= 6 ? "opacity-100" : "opacity-60"
                       }`}
                     />
                   ))}

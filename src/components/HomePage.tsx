@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Play } from "lucide-react";
@@ -328,19 +329,27 @@ export function HomePage({ region }: HomePageProps) {
               {CASE_STUDIES.map((study, i) => (
                 <StickyStackCard key={study.id} index={i} total={CASE_STUDIES.length}>
                   <SpotlightCard
-                    spotlightColor={`${study.accentFrom}30`}
-                    className="rounded-xl border border-white/14 bg-[#0d0a1a] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.85)]"
+                    spotlightColor="rgba(217, 164, 65, 0.1)"
+                    className="rounded-xl border border-white/10 bg-[#111114] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
                   >
                     <article className="grid overflow-hidden lg:grid-cols-12">
                       <button
                         type="button"
                         onClick={() => setSelectedStudy(study)}
-                        className="group relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white lg:col-span-5 lg:aspect-auto lg:min-h-[19rem] lg:border-b-0 lg:border-r"
-                        style={{
-                          background: `radial-gradient(circle at 24% 25%, ${study.accentFrom}65, transparent 58%), radial-gradient(circle at 80% 78%, ${study.accentTo}48, transparent 54%), #080914`,
-                        }}
+                        className="group relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white lg:col-span-5 lg:aspect-auto lg:min-h-[19.5rem] lg:border-b-0 lg:border-r"
                       >
-                        <div className="flex h-full flex-col justify-between p-6 sm:p-8">
+                        <Image
+                          src={study.imageUrl}
+                          alt={study.client}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 42vw"
+                          className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/35 to-[#09090b]/35"
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200">
                               {study.industry}

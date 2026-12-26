@@ -66,6 +66,7 @@ export interface CaseStudy {
   metricLabel: string;
   secondaryMetrics: { label: string; value: string }[];
   duration: string;
+  imageUrl: string;
   videoUrl: string | null;
   videoLabel: string;
   accentFrom: string;
@@ -91,6 +92,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "New Orders", value: "9,420" },
     ],
     duration: "03:42",
+    imageUrl: "/images/case-solis.jpg",
     videoUrl: null,
     videoLabel: "Watch Account Review",
     accentFrom: "#4f46e5",
@@ -117,6 +119,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "AOV Change", value: "+27%" },
     ],
     duration: "02:58",
+    imageUrl: "/images/case-kairo.jpg",
     videoUrl: null,
     videoLabel: "Watch Q4 Review",
     accentFrom: "#6d28d9",
@@ -143,6 +146,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Pipeline", value: "$890K" },
     ],
     duration: "04:15",
+    imageUrl: "/images/case-ledgerflow.jpg",
     videoUrl: null,
     videoLabel: "Watch Pipeline Review",
     accentFrom: "#059669",

@@ -11,35 +11,31 @@ interface SectionBackdropProps {
   texture?: BackdropTexture;
 }
 
+// Whisper-soft, eye-friendly ambient lighting unified around warm champagne, stone, and muted slate
 const ORB_COLORS: Record<BackdropTheme, { left: string; right: string; center?: string }> = {
   indigo: {
-    left: "bg-indigo-500/22",
-    right: "bg-cyan-400/16",
-    center: "bg-violet-600/14",
+    left: "bg-slate-400/[0.06]",
+    right: "bg-amber-300/[0.05]",
   },
   teal: {
-    left: "bg-cyan-400/20",
-    right: "bg-emerald-400/18",
-    center: "bg-indigo-500/10",
+    left: "bg-amber-300/[0.055]",
+    right: "bg-slate-400/[0.06]",
   },
   violet: {
-    left: "bg-violet-500/24",
-    right: "bg-fuchsia-500/14",
-    center: "bg-indigo-500/15",
+    left: "bg-stone-300/[0.05]",
+    right: "bg-amber-400/[0.045]",
   },
   slate: {
-    left: "bg-sky-500/16",
-    right: "bg-indigo-400/16",
+    left: "bg-slate-300/[0.05]",
+    right: "bg-amber-300/[0.04]",
   },
   platinum: {
-    left: "bg-indigo-400/18",
-    right: "bg-cyan-400/20",
-    center: "bg-violet-300/16",
+    left: "bg-amber-300/[0.11]",
+    right: "bg-stone-400/[0.12]",
   },
   aurora: {
-    left: "bg-indigo-500/26",
-    right: "bg-emerald-400/20",
-    center: "bg-cyan-400/18",
+    left: "bg-amber-300/[0.07]",
+    right: "bg-slate-300/[0.06]",
   },
 };
 
@@ -52,10 +48,6 @@ const TEXTURE_CLASS: Record<BackdropTexture, string> = {
   rings: "bg-rings-dark",
 };
 
-/**
- * Full-bleed atmospheric background layer with scroll-drifting ambient light fields
- * and subtle geometric texture so every chapter has living depth and distinct tone.
- */
 export function SectionBackdrop({ theme, texture = "dot-dark" }: SectionBackdropProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -63,9 +55,8 @@ export function SectionBackdrop({ theme, texture = "dot-dark" }: SectionBackdrop
     offset: ["start end", "end start"],
   });
 
-  const leftY = useTransform(scrollYProgress, [0, 1], [-48, 56]);
-  const rightY = useTransform(scrollYProgress, [0, 1], [54, -46]);
-  const centerScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.92, 1.08, 0.94]);
+  const leftY = useTransform(scrollYProgress, [0, 1], [-42, 46]);
+  const rightY = useTransform(scrollYProgress, [0, 1], [46, -42]);
 
   const colors = ORB_COLORS[theme];
   const isLight = theme === "platinum";
@@ -76,48 +67,36 @@ export function SectionBackdrop({ theme, texture = "dot-dark" }: SectionBackdrop
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Texture layer masked smoothly at edges */}
       <div
         className={`absolute inset-0 ${TEXTURE_CLASS[texture]} ${
           isLight
-            ? "opacity-90 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_50%,#000_45%,transparent_100%)]"
-            : "opacity-80 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_48%,#000_38%,transparent_100%)]"
+            ? "opacity-55 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_50%,#000_42%,transparent_100%)]"
+            : "opacity-45 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_48%,#000_35%,transparent_100%)]"
         }`}
       />
 
-      {/* Scroll-drifting left ambient orb */}
       <motion.div
         style={{ y: leftY }}
-        className={`absolute -left-32 top-[8%] h-[28rem] w-[28rem] rounded-full blur-[110px] sm:h-[34rem] sm:w-[34rem] ${colors.left}`}
+        className={`absolute -left-32 top-[8%] h-[28rem] w-[28rem] rounded-full blur-[120px] sm:h-[34rem] sm:w-[34rem] ${colors.left}`}
       />
 
-      {/* Scroll-drifting right ambient orb */}
       <motion.div
         style={{ y: rightY }}
-        className={`absolute -right-28 bottom-[6%] h-[26rem] w-[26rem] rounded-full blur-[110px] sm:h-[32rem] sm:w-[32rem] ${colors.right}`}
+        className={`absolute -right-28 bottom-[6%] h-[26rem] w-[26rem] rounded-full blur-[120px] sm:h-[32rem] sm:w-[32rem] ${colors.right}`}
       />
 
-      {/* Optional subtle center glow */}
-      {colors.center && (
-        <motion.div
-          style={{ scale: centerScale }}
-          className={`absolute left-1/2 top-1/2 h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] ${colors.center}`}
-        />
-      )}
-
-      {/* Subtle architectural top & bottom hairlines separating tonal chapters */}
       <div
         className={`absolute inset-x-0 top-0 h-px ${
           isLight
-            ? "bg-gradient-to-r from-transparent via-indigo-500/25 to-transparent"
-            : "bg-gradient-to-r from-transparent via-white/15 to-transparent"
+            ? "bg-gradient-to-r from-transparent via-stone-900/10 to-transparent"
+            : "bg-gradient-to-r from-transparent via-white/10 to-transparent"
         }`}
       />
       <div
         className={`absolute inset-x-0 bottom-0 h-px ${
           isLight
-            ? "bg-gradient-to-r from-transparent via-slate-900/10 to-transparent"
-            : "bg-gradient-to-r from-transparent via-white/10 to-transparent"
+            ? "bg-gradient-to-r from-transparent via-stone-900/10 to-transparent"
+            : "bg-gradient-to-r from-transparent via-white/8 to-transparent"
         }`}
       />
     </div>
