@@ -678,15 +678,25 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] header a[aria-current="page"] {
   color: #0d0e11 !important;
 }
-:root[data-theme="light"] #problems button[role="tab"] {
+:root[data-theme="light"] #problems button[role="tab"],
+:root[data-theme="light"] #process button[role="tab"],
+:root[data-theme="light"] #creative-funnel button[role="tab"],
+:root[data-theme="light"] #web-design-systems button[role="tab"] {
   background-color: #ffffff !important;
   border-color: rgba(18, 19, 22, 0.12) !important;
   color: #1f2024 !important;
 }
-:root[data-theme="light"] #problems button[role="tab"][aria-selected="true"] {
+:root[data-theme="light"] #problems button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #process button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #creative-funnel button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #web-design-systems button[role="tab"][aria-selected="true"] {
   background-color: #fffdf7 !important;
   border-color: rgba(154, 107, 22, 0.55) !important;
   color: #0d0e11 !important;
+}
+:root[data-theme="light"] #creative-funnel [style*="transform-origin: left"],
+:root[data-theme="light"] #creative-funnel [class*="bg-gradient-to-r"] {
+  background: linear-gradient(to right, #5a5c62, #9a6b16) !important;
 }
 :root[data-theme="light"] #problems a,
 :root[data-theme="light"] #problems a span {

@@ -10,6 +10,7 @@ interface SiteFooterProps {
 export function SiteFooter({ region }: SiteFooterProps) {
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
+  const webHref = localizedPath(region, "/web-design");
 
   return (
     <footer className="border-t border-white/10 bg-[#070709]">
@@ -48,9 +49,9 @@ export function SiteFooter({ region }: SiteFooterProps) {
                   </Link>
                 </li>
                 <li>
-                  <a href={`${homeHref}#services`} className="transition hover:text-white">
+                  <Link href={webHref} className="transition hover:text-white">
                     Web Engineering
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a href={`${homeHref}#process`} className="transition hover:text-white">

@@ -9,15 +9,20 @@ import {
   type RegionCode,
 } from "@/lib/geo";
 
-const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads"]);
+const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads", "/web-design"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
-  // Always send /bd/meta-ads straight to /us/meta-ads until a dedicated BD Meta Ads page launches
+  // Always send /bd/meta-ads and /bd/web-design straight to /us/* until dedicated BD pages launch
   if (pathname === "/bd/meta-ads" || pathname === "/bd/meta-ads/") {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/meta-ads";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+  if (pathname === "/bd/web-design" || pathname === "/bd/web-design/") {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/web-design";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -61,7 +66,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const targetPath = localizedPath(resolvedRegion, pathname as "/" | "/meta-ads");
+  const targetPath = localizedPath(
+    resolvedRegion,
+    pathname as "/" | "/meta-ads" | "/web-design"
+  );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;
   if (queryRegion) {
@@ -82,5 +90,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/meta-ads", "/bd/meta-ads"],
+  matcher: ["/", "/meta-ads", "/bd/meta-ads", "/web-design", "/bd/web-design"],
 };

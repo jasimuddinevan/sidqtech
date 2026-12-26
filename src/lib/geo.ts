@@ -31,7 +31,9 @@ export function isCrawlerUserAgent(userAgent: string | null | undefined): boolea
  */
 export function localizedPath(region: RegionCode, basePath: "/" | "/meta-ads" | "/web-design"): string {
   if (basePath === "/") return `/${region}`;
-  if (basePath === "/meta-ads" && region === "bd") return "/us/meta-ads";
+  if ((basePath === "/meta-ads" || basePath === "/web-design") && region === "bd") {
+    return `/us${basePath}`;
+  }
   return `/${region}${basePath}`;
 }
 
@@ -45,6 +47,9 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
   }
   if (clean === "/meta-ads" || clean === "/us/meta-ads" || clean === "/bd/meta-ads") {
     return "/us/meta-ads";
+  }
+  if (clean === "/web-design" || clean === "/us/web-design" || clean === "/bd/web-design") {
+    return "/us/web-design";
   }
   return `/${targetRegion}`;
 }

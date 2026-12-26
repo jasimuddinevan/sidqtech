@@ -22,10 +22,8 @@ import { ChapterFrame, ChapterRail } from "@/components/ScrollyEngine";
 import { InteractiveCard } from "@/components/InteractiveCard";
 import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 import {
-  HookFrameworkSection,
-  IndustriesSection,
+  OperatingModelSection,
   ProblemSolutionSection,
-  ProcessFlowSection,
   ReportingContrastSection,
 } from "@/components/HomeSections";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
@@ -49,13 +47,12 @@ const PARTNER_LOGOS = [
 
 const HOME_CHAPTERS = [
   { id: "hero", label: "Overview" },
-  { id: "what-we-do", label: "Approach" },
+  { id: "what-we-do", label: "Model" },
   { id: "services", label: "Practices" },
   { id: "problems", label: "Solutions" },
-  { id: "process", label: "Process" },
   { id: "why-us", label: "Standard" },
-  { id: "industries", label: "Clients" },
   { id: "case-studies", label: "Work" },
+  { id: "faq", label: "FAQ" },
   { id: "book-audit", label: "Contact" },
 ];
 
@@ -73,6 +70,7 @@ export function HomePage({ region }: HomePageProps) {
   const heroStatsY = useTransform(heroProgress, [0, 1], [0, -6]);
 
   const metaHref = localizedPath(region, "/meta-ads");
+  const webHref = localizedPath(region, "/web-design");
 
   return (
     <div className="min-h-dvh bg-[#080808] text-[#faf9f6]">
@@ -170,21 +168,13 @@ export function HomePage({ region }: HomePageProps) {
                 </InteractiveCard>
               ))}
             </motion.div>
-          </div>
-        </section>
-
-        {/* ================= 2. CLIENT STRIP ================= */}
-        <section
-          aria-label="Selected clients"
-          className="relative border-y border-white/10 bg-[#0b0d16] py-6"
-        >
-          <div className="mx-auto max-w-7xl overflow-hidden px-5 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-              <div className="animate-marquee flex w-max gap-14 whitespace-nowrap pr-14">
+            {/* Integrated Partner Strip inside hero band */}
+            <div className="mt-6 overflow-hidden border-t border-white/10 pt-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+              <div className="animate-marquee flex w-max gap-12 whitespace-nowrap pr-12">
                 {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
                   <span
                     key={`${logo}-${idx}`}
-                    className="font-display text-sm font-medium tracking-[0.18em] text-[#b5b2a8] transition hover:text-white"
+                    className="font-display text-xs font-medium tracking-[0.2em] text-[#b5b2a8] transition hover:text-white sm:text-sm"
                   >
                     {logo}
                   </span>
@@ -194,10 +184,10 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= 3. WHAT WE DO — CONNECTED 3-CARD HOOK ================= */}
-        <HookFrameworkSection />
+        {/* ================= 2. OPERATING MODEL (#what-we-do + #process) ================= */}
+        <OperatingModelSection />
 
-        {/* ================= 4. PRACTICES (Warm Stone Paper Chapter) ================= */}
+        {/* ================= 3. PRACTICES (Warm Stone Paper Chapter) ================= */}
         <section id="services" className="chapter-platinum relative overflow-hidden py-24 sm:py-28">
           <SectionBackdrop theme="platinum" texture="grid-light" />
 
@@ -302,14 +292,13 @@ export function HomePage({ region }: HomePageProps) {
                       </div>
 
                       <div className="mt-8 border-t border-stone-900/10 pt-5">
-                        <button
-                          type="button"
-                          onClick={() => setAuditOpen(true)}
+                        <Link
+                          href={webHref}
                           className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0d0e11] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
                         >
-                          <span>Join Waitlist</span>
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                          <span>Explore Web Design</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
                       </div>
                     </InteractiveCard>
                   </ScrollParallax>
@@ -319,19 +308,13 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= 5. PROBLEM -> SOLUTION DIAGNOSTIC ================= */}
+        {/* ================= 4. PROBLEM -> SOLUTION DIAGNOSTIC ================= */}
         <ProblemSolutionSection />
 
-        {/* ================= 6. CONNECTED 4-STAGE PROCESS ================= */}
-        <ProcessFlowSection />
-
-        {/* ================= 7. WHY OUR WORK COMPOUNDS (Reporting Toggle) ================= */}
+        {/* ================= 5. STANDARD, INDUSTRIES & OPERATOR BENCH ================= */}
         <ReportingContrastSection />
 
-        {/* ================= 8. WHO WE WORK WITH ================= */}
-        <IndustriesSection />
-
-        {/* ================= 9. SELECTED WORK (Sticky Stacking Deck) ================= */}
+        {/* ================= 6. SELECTED WORK (Sticky Stacking Deck) ================= */}
         <section
           id="case-studies"
           className="chapter-violet relative scroll-mt-24 py-24 sm:py-28"
@@ -451,7 +434,7 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= 10. FAQ ================= */}
+        {/* ================= 7. FAQ ================= */}
         <section id="faq" className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28">
           <SectionBackdrop theme="indigo" texture="grid-dark" />
           <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
@@ -479,7 +462,7 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= 11. CONTACT / REVIEW ================= */}
+        {/* ================= 8. CONTACT / REVIEW ================= */}
         <section id="book-audit" className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
           <SectionBackdrop theme="teal" texture="dot-dark" />
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">

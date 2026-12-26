@@ -29,6 +29,7 @@ import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
+import { MetaCreativeFunnel } from "@/components/MetaCreativeFunnel";
 
 interface MetaAdsPageProps {
   region: RegionCode;
@@ -40,6 +41,7 @@ const META_CHAPTERS = [
   { id: "hero", label: "Overview" },
   { id: "system", label: "Approach" },
   { id: "engine", label: "Method" },
+  { id: "creative-funnel", label: "Creative" },
   { id: "calculator", label: "Economics" },
   { id: "case-studies", label: "Work" },
   { id: "process", label: "Timeline" },
@@ -300,6 +302,9 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
             <ScrollyPillars />
           </div>
         </section>
+
+        {/* ================= CREATIVE & FUNNEL BREAKDOWN ================= */}
+        <MetaCreativeFunnel />
 
         {/* ================= MARGIN & SPEND CALCULATOR (Platinum Light Chapter) ================= */}
         <section

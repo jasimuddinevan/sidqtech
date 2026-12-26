@@ -9,19 +9,26 @@ import {
   HOME_PROBLEM_SOLUTIONS,
   HOME_PROCESS_STEPS,
   HOME_REPORTING_CONTRAST,
+  LEADERSHIP_ROLES,
 } from "@/lib/site-config";
 import { InteractiveCard } from "@/components/InteractiveCard";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
 
-/* ---------- 1. Connected 3-Card Hook (What We Do) ---------- */
-export function HookFrameworkSection() {
+/* ---------- 1. Unified Operating Model (#what-we-do + #process) ---------- */
+export function OperatingModelSection() {
   const [activeId, setActiveId] = useState<string>(HOME_HOOK_PILLARS[0].id);
+  const [phaseIdx, setPhaseIdx] = useState(0);
   const active =
     HOME_HOOK_PILLARS.find((p) => p.id === activeId) ?? HOME_HOOK_PILLARS[0];
+  const activePhase = HOME_PROCESS_STEPS[phaseIdx] ?? HOME_PROCESS_STEPS[0];
+  const progressPct = ((phaseIdx + 1) / HOME_PROCESS_STEPS.length) * 100;
 
   return (
-    <section id="what-we-do" className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28">
+    <section
+      id="what-we-do"
+      className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
+    >
       <SectionBackdrop theme="indigo" texture="grid-dark" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -37,7 +44,7 @@ export function HookFrameworkSection() {
           </p>
         </ScrollReveal>
 
-        {/* Connected 3-card chain */}
+        {/* Connected 3-card framework */}
         <div className="relative mt-12">
           <div
             aria-hidden="true"
@@ -96,8 +103,8 @@ export function HookFrameworkSection() {
           </div>
         </div>
 
-        {/* Linked expanded detail bar */}
-        <div className="mt-6 rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-7">
+        {/* Linked framework readout */}
+        <div className="mt-5 rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-7">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
@@ -108,7 +115,7 @@ export function HookFrameworkSection() {
               className="grid gap-4 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-3">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
                   Stage {active.step} · {active.metric}
                 </p>
                 <p className="mt-1 font-display text-lg font-semibold text-white">
@@ -120,6 +127,106 @@ export function HookFrameworkSection() {
               </p>
             </motion.div>
           </AnimatePresence>
+        </div>
+
+        {/* Compact Working Cadence merged directly into Operating Model */}
+        <div id="process" className="mt-14 scroll-mt-24 border-t border-white/10 pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
+                Working Cadence
+              </p>
+              <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-3xl">
+                Four-phase execution sequence.
+              </h3>
+            </div>
+            <p className="font-mono text-xs text-[#f3d587]">
+              Phase 0{phaseIdx + 1} / 0{HOME_PROCESS_STEPS.length}
+            </p>
+          </div>
+
+          <div className="mt-6 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full bg-[#f3d587]"
+            />
+          </div>
+
+          <div
+            className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            role="tablist"
+            aria-label="Working cadence phases"
+          >
+            {HOME_PROCESS_STEPS.map((item, idx) => {
+              const reached = idx <= phaseIdx;
+              const current = idx === phaseIdx;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  role="tab"
+                  aria-selected={current}
+                  onClick={() => setPhaseIdx(idx)}
+                  className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    current
+                      ? "border-amber-300/45 bg-[#151513] text-white"
+                      : "border-white/10 bg-[#111216] text-[#dbd9d1] hover:border-white/25"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`font-mono text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                        current ? "text-[#f3d587]" : "text-[#b5b2a8]"
+                      }`}
+                    >
+                      {item.phase}
+                    </span>
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        reached ? "bg-[#f3d587]" : "bg-white/20"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-2 font-display text-base font-semibold text-white">
+                    {item.title}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePhase.step}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="grid gap-5 lg:grid-cols-12 lg:items-center"
+              >
+                <p className="text-sm leading-[1.68] text-[#e5e3db] lg:col-span-6">
+                  {activePhase.summary}
+                </p>
+                <ul className="grid gap-2.5 sm:grid-cols-3 lg:col-span-6">
+                  {activePhase.deliverables.map((del) => (
+                    <li
+                      key={del}
+                      className="flex items-start gap-2 rounded-lg border border-white/8 bg-[#0b0c0f]/80 px-3 py-2.5 text-xs leading-[1.45] text-[#f2f0e8]"
+                    >
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f3d587]"
+                        aria-hidden="true"
+                      />
+                      <span>{del}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>
@@ -359,7 +466,7 @@ export function ProcessFlowSection() {
   );
 }
 
-/* ---------- 4. Why Our Work Succeeds (Light Paper Contrast + Reporting Toggle) ---------- */
+/* ---------- 4. Why Our Work Succeeds + Compact Industries + Operator Bench ---------- */
 export function ReportingContrastSection() {
   const [view, setView] = useState<"sidq" | "typical">("sidq");
 
@@ -478,6 +585,82 @@ export function ReportingContrastSection() {
                 </motion.ul>
               </AnimatePresence>
             </InteractiveCard>
+          </div>
+        </div>
+
+        {/* Folded-in compact Industries strip */}
+        <div
+          id="industries"
+          className="mt-16 scroll-mt-24 border-t border-stone-900/12 pt-10"
+        >
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a6b16]">
+            Who We Work With
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HOME_INDUSTRIES.map((ind) => (
+              <div
+                key={ind.id}
+                className="rounded-lg border border-stone-900/10 bg-white/85 p-5 shadow-[0_8px_24px_-16px_rgba(18,19,22,0.14)]"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#9a6b16]">
+                  {ind.primaryMetric}
+                </p>
+                <h3 className="mt-2 font-display text-lg font-semibold text-[#0d0e11]">
+                  {ind.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-[1.6] text-[#404249]">
+                  {ind.focus}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Role-based Leadership / Senior Operator Bench (no invented names) */}
+        <div id="leadership" className="mt-14 scroll-mt-24 border-t border-stone-900/12 pt-10">
+          <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a6b16]">
+                Direct Operator Model
+              </p>
+              <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#0d0e11] sm:text-3xl">
+                Who actually runs your account.
+              </h3>
+            </div>
+            <p className="max-w-md text-xs leading-[1.6] text-[#5a5c62] sm:text-sm">
+              Every active client works directly with senior leads—never handed off to junior
+              account coordinators after onboarding.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {LEADERSHIP_ROLES.map((member) => (
+              <InteractiveCard
+                key={member.role}
+                tone="light"
+                className="light-surface-card flex h-full flex-col justify-between rounded-xl p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 border-b border-stone-900/10 pb-3.5">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9a6b16]">
+                      {member.discipline}
+                    </span>
+                    <span className="text-[11px] font-medium text-[#5a5c62]">
+                      {member.availability}
+                    </span>
+                  </div>
+                  <h4 className="mt-4 font-display text-xl font-semibold text-[#0d0e11]">
+                    {member.role}
+                  </h4>
+                  <p className="mt-2.5 text-sm leading-[1.65] text-[#36383f]">
+                    {member.scope}
+                  </p>
+                </div>
+                <p className="mt-5 border-t border-stone-900/10 pt-3.5 font-mono text-[11px] font-medium text-[#1b1c20]">
+                  {member.credential}
+                </p>
+              </InteractiveCard>
+            ))}
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage?: "home" | "meta-ads";
+  activePage?: "home" | "meta-ads" | "web-design";
   onBookAudit?: () => void;
 }
 
@@ -27,6 +27,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
+  const webHref = localizedPath(region, "/web-design");
 
   return (
     <>
@@ -85,12 +86,17 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               >
                 Meta Ads
               </Link>
-              <a
-                href={activePage === "home" ? "#web-design" : `${homeHref}#web-design`}
-                className="rounded-md px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+              <Link
+                href={webHref}
+                aria-current={activePage === "web-design" ? "page" : undefined}
+                className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
+                  activePage === "web-design"
+                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
               >
                 Web Design
-              </a>
+              </Link>
               <a
                 href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
                 className="rounded-md px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
@@ -175,13 +181,18 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 >
                   Meta Ads
                 </Link>
-                <a
-                  href={activePage === "home" ? "#web-design" : `${homeHref}#web-design`}
+                <Link
+                  href={webHref}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-md px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
+                  aria-current={activePage === "web-design" ? "page" : undefined}
+                  className={`rounded-md px-3.5 py-2.5 text-sm font-medium ${
+                    activePage === "web-design"
+                      ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
+                      : "text-slate-300 hover:bg-white/5"
+                  }`}
                 >
                   Web Design
-                </a>
+                </Link>
                 <a
                   href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
                   onClick={() => setMobileOpen(false)}

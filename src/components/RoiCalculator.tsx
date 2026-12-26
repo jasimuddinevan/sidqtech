@@ -18,12 +18,25 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
   const [monthlySpend, setMonthlySpend] = useState(40000);
   const [currentRoas, setCurrentRoas] = useState(2.3);
   const [grossMargin, setGrossMargin] = useState(62);
+  const [scenario, setScenario] = useState<"conservative" | "expected">("conservative");
 
   const isLight = tone === "light";
 
   const metrics = useMemo(() => {
-    const liftFactor = currentRoas < 2.2 ? 1.52 : currentRoas < 3.2 ? 1.38 : 1.24;
-    const projectedRoas = Math.min(6.2, Number((currentRoas * liftFactor).toFixed(2)));
+    const isConservative = scenario === "conservative";
+    const liftFactor = isConservative
+      ? currentRoas < 2.2
+        ? 1.28
+        : currentRoas < 3.2
+          ? 1.2
+          : 1.12
+      : currentRoas < 2.2
+        ? 1.52
+        : currentRoas < 3.2
+          ? 1.38
+          : 1.24;
+    const cap = isConservative ? 4.8 : 6.2;
+    const projectedRoas = Math.min(cap, Number((currentRoas * liftFactor).toFixed(2)));
     const currentRevenue = monthlySpend * currentRoas;
     const projectedRevenue = monthlySpend * projectedRoas;
     const incrementalRevenue = projectedRevenue - currentRevenue;
@@ -31,6 +44,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
     const annualizedLift = incrementalGrossProfit * 12;
 
     return {
+      liftFactor,
       projectedRoas,
       currentRevenue,
       projectedRevenue,
@@ -38,7 +52,16 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
       incrementalGrossProfit,
       annualizedLift,
     };
-  }, [monthlySpend, currentRoas, grossMargin]);
+  }, [monthlySpend, currentRoas, grossMargin, scenario]);
+
+  const fillTrack = (value: number, min: number, max: number) => {
+    const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+    const fill = isLight ? "#9a6b16" : "#f3d587";
+    const track = isLight ? "rgba(18,19,22,0.14)" : "rgba(255,255,255,0.12)";
+    return {
+      background: `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, ${track} ${pct}%, ${track} 100%)`,
+    };
+  };
 
   return (
     <div
@@ -50,20 +73,57 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
         {/* Controls */}
         <div className="space-y-7 lg:col-span-6">
           <div>
-            <h3
-              className={`font-display text-2xl font-semibold sm:text-3xl ${
-                isLight ? "text-[#0d0e11]" : "text-white"
-              }`}
-            >
-              Model your spend economics.
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3
+                className={`font-display text-2xl font-semibold sm:text-3xl ${
+                  isLight ? "text-[#0d0e11]" : "text-white"
+                }`}
+              >
+                Model your spend economics.
+              </h3>
+
+              <div
+                role="tablist"
+                aria-label="Projection scenario"
+                className={`inline-flex rounded-md border p-1 ${
+                  isLight
+                    ? "border-stone-900/12 bg-[#f3f1ec]"
+                    : "border-white/12 bg-white/[0.04]"
+                }`}
+              >
+                {(["conservative", "expected"] as const).map((mode) => {
+                  const active = scenario === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setScenario(mode)}
+                      className={`rounded px-3 py-1 text-xs font-semibold capitalize transition ${
+                        active
+                          ? isLight
+                            ? "bg-[#0d0e11] text-white"
+                            : "bg-white text-[#050508]"
+                          : isLight
+                            ? "text-[#494b52] hover:text-[#0d0e11]"
+                            : "text-stone-300 hover:text-white"
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <p
-              className={`mt-2 text-sm leading-[1.68] ${
+              className={`mt-2.5 text-sm leading-[1.68] ${
                 isLight ? "text-[#36383f]" : "text-[#d8d6ce]"
               }`}
             >
-              Adjust monthly media spend, current blended ROAS, and product margin to see how
-              incremental efficiency compounds over twelve months.
+              Adjust monthly media spend, current blended ROAS, and product margin to compare{" "}
+              {scenario === "conservative" ? "downside-protected" : "expected"} efficiency over
+              twelve months.
             </p>
           </div>
 
@@ -92,7 +152,8 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 step={5000}
                 value={monthlySpend}
                 onChange={(e) => setMonthlySpend(Number(e.target.value))}
-                className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
+                style={fillTrack(monthlySpend, 10000, 250000)}
+                className="vx-slider w-full"
               />
               <div
                 className={`mt-1.5 flex justify-between font-mono text-[11px] ${
@@ -129,7 +190,8 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 step={0.1}
                 value={currentRoas}
                 onChange={(e) => setCurrentRoas(Number(e.target.value))}
-                className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
+                style={fillTrack(currentRoas, 1.2, 4.5)}
+                className="vx-slider w-full"
               />
               <div className="mt-1.5 flex justify-between font-mono text-[11px] text-slate-500">
                 <span>1.2x</span>
@@ -162,7 +224,8 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 step={1}
                 value={grossMargin}
                 onChange={(e) => setGrossMargin(Number(e.target.value))}
-                className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
+                style={fillTrack(grossMargin, 30, 85)}
+                className="vx-slider w-full"
               />
               <div className="mt-1.5 flex justify-between font-mono text-[11px] text-slate-500">
                 <span>30%</span>
@@ -175,8 +238,9 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
 
         {/* High-contrast Warm Obsidian Projection Panel */}
         <div className="dark-panel rounded-lg border border-stone-900/10 bg-[#111214] p-6 text-white shadow-[0_24px_60px_-20px_rgba(17,18,20,0.45)] lg:col-span-6 sm:p-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-stone-400">
-            Projected 90-Day Scenario
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            Projected 90-Day Scenario · {scenario === "conservative" ? "Conservative" : "Expected"}{" "}
+            ({Math.round((metrics.liftFactor - 1) * 100)}% Lift Assumption)
           </p>
 
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 border-b border-white/10 pb-5">

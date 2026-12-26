@@ -538,3 +538,223 @@ export const META_FAQS = [
       "Yes. Our dedicated Web Design & Engineering practice launches shortly. Active Meta Ads clients already receive landing page build-outs and conversion optimization as part of their plan.",
   },
 ] as const;
+
+export const LEADERSHIP_ROLES = [
+  {
+    role: "Managing Partner",
+    discipline: "Paid Acquisition",
+    scope:
+      "Owns account architecture, weekly budget pacing, offer economics, and direct leadership check-ins across every active Meta Ads engagement.",
+    credential: "P&L-level media governance",
+    availability: "Direct client lead",
+  },
+  {
+    role: "Principal",
+    discipline: "Attribution & Data",
+    scope:
+      "Architects server-side Conversions API, event deduplication, CRM offline conversions, and cohort payback scorecards reconciled against actual store revenue.",
+    credential: "EMQ 9.0+ tracking standard",
+    availability: "Dedicated diagnostic pass",
+  },
+  {
+    role: "Lead Engineer",
+    discipline: "Web & Conversion Systems",
+    scope:
+      "Builds offer-matched landing pages, rapid mobile conversion templates, and Next.js marketing sites engineered for sub-second Largest Contentful Paint.",
+    credential: "< 1.1s mobile LCP target",
+    availability: "Landing sprints & waitlist",
+  },
+] as const;
+
+export interface CreativeFunnelAngle {
+  id: string;
+  format: string;
+  title: string;
+  objective: string;
+  stages: {
+    label: string;
+    value: string;
+    pct: number;
+    note: string;
+  }[];
+  decisionRule: string;
+  landerPairing: string;
+}
+
+export const CREATIVE_FUNNEL_ANGLES: readonly CreativeFunnelAngle[] = [
+  {
+    id: "founder-demo",
+    format: "45s Direct-to-Camera",
+    title: "Founder / Operator Proof",
+    objective: "Earn cold-audience trust by showing why the product works in plain language.",
+    stages: [
+      { label: "3s Hook Rate", value: "44%", pct: 88, note: "Leads with specific outcome or contrarian myth" },
+      { label: "15s Hold Rate", value: "27%", pct: 74, note: "Visual product proof inside the first 8 seconds" },
+      { label: "Outbound CTR", value: "2.4%", pct: 68, note: "Single clear promise matching lander headline" },
+      { label: "Post-Click CVR", value: "4.8%", pct: 79, note: "Routed to proof-heavy offer page or starter bundle" },
+    ],
+    decisionRule: "Scale spend when 3s hook > 35% and nCAC stays under contribution-margin breakeven over 5 days.",
+    landerPairing: "Founder note + stacked offer bundle lander",
+  },
+  {
+    id: "problem-solution",
+    format: "30s Split Comparison",
+    title: "Problem-Agitation Breakdown",
+    objective: "Interrupt scrolling buyers who already feel the pain of inferior alternatives.",
+    stages: [
+      { label: "3s Hook Rate", value: "41%", pct: 82, note: "Names the exact friction buyers recognize immediately" },
+      { label: "15s Hold Rate", value: "24%", pct: 66, note: "Side-by-side demonstration removes abstract claims" },
+      { label: "Outbound CTR", value: "2.9%", pct: 80, note: "High curiosity intent from comparison framing" },
+      { label: "Post-Click CVR", value: "4.1%", pct: 68, note: "Comparison table lander closes residual objections" },
+    ],
+    decisionRule: "Retire when frequency crosses 2.8 and hook rate drops more than 20% week-over-week.",
+    landerPairing: "Us vs. status quo comparison page",
+  },
+  {
+    id: "editorial-static",
+    format: "Static & Carousel",
+    title: "Offer & Objection Stat Cards",
+    objective: "Lower CPMs and convert high-intent shoppers who skim rather than watch video.",
+    stages: [
+      { label: "Thumb-Stop", value: "38%", pct: 76, note: "Editorial typography built for instant mobile scanning" },
+      { label: "Carousel Swipe", value: "22%", pct: 62, note: "Each slide resolves one buyer objection in sequence" },
+      { label: "Outbound CTR", value: "1.9%", pct: 56, note: "Filters casual clicks toward ready-to-buy traffic" },
+      { label: "Post-Click CVR", value: "5.2%", pct: 86, note: "Direct checkout framing boosts first-order AOV" },
+    ],
+    decisionRule: "Keep in rotation as efficiency anchor alongside high-volume video acquisition concepts.",
+    landerPairing: "Direct product / tiered bundle page",
+  },
+  {
+    id: "customer-voice",
+    format: "25s Structured UGC",
+    title: "Customer Use-Case Diary",
+    objective: "Expand upper-funnel volume with natural voice-of-customer framing.",
+    stages: [
+      { label: "3s Hook Rate", value: "39%", pct: 78, note: "Real setting and spoken pain point—no stock polish" },
+      { label: "15s Hold Rate", value: "21%", pct: 58, note: "Tight jump-cut pacing keeps drop-off minimal" },
+      { label: "Outbound CTR", value: "2.2%", pct: 64, note: "Clear CTA tied to risk-reversal or starter offer" },
+      { label: "Post-Click CVR", value: "4.4%", pct: 72, note: "Customer review grid continues social proof seamlessly" },
+    ],
+    decisionRule: "Spin 3 new opening hooks every Monday before killing a proven middle/CTA body.",
+    landerPairing: "Review-led advertorial to checkout",
+  },
+];
+
+export const WEB_DESIGN_SYSTEMS = [
+  {
+    id: "offer-landers",
+    label: "Offer Landers",
+    title: "Message-matched landing systems built for paid clicks.",
+    summary:
+      "Each ad angle deserves a focused post-click page that continues the promise, removes menu distraction, and guides cold mobile visitors straight to purchase or qualified booking.",
+    stack: ["Next.js App Router", "Sub-second LCP", "A/B Test Variants", "Event Deduplication"],
+    outcomes: [
+      { label: "Target Mobile LCP", value: "< 1.1s" },
+      { label: "Typical CVR Lift", value: "+35–55%" },
+      { label: "Layout Stability", value: "0.00 CLS" },
+    ],
+  },
+  {
+    id: "flagship-sites",
+    label: "Flagship Sites",
+    title: "Editorial marketing websites that justify higher ticket pricing.",
+    summary:
+      "Designed for brands outgrowing cookie-cutter templates. Clean typography, restrained motion, structured case studies, and dual-theme clarity that convert founders and enterprise buyers.",
+    stack: ["TypeScript & Tailwind", "Custom 3D / WebGL", "Dark & Light Themes", "Technical SEO"],
+    outcomes: [
+      { label: "Lighthouse Perf", value: "95+" },
+      { label: "Design System", value: "Tokenized" },
+      { label: "Accessibility", value: "Keyboard-first" },
+    ],
+  },
+  {
+    id: "measurement-layer",
+    label: "Analytics & Speed",
+    title: "Clean instrumentation baked in from the first commit.",
+    summary:
+      "No bloated third-party tag soup slowing down checkout. We wire server-side conversion events, clean UTM capture, and webhook lead routing directly into the site architecture.",
+    stack: ["Server CAPI Hooks", "CRM Webhooks", "Geo-IP Routing", "Zero-FOUC Themes"],
+    outcomes: [
+      { label: "Script Bloat", value: "Minimal" },
+      { label: "Event Match", value: "9.0+ EMQ" },
+      { label: "Core Web Vitals", value: "Passing" },
+    ],
+  },
+] as const;
+
+export const WEB_DESIGN_CAPABILITIES = [
+  {
+    title: "Conversion Architecture",
+    description:
+      "Page hierarchy written around buyer objections, commercial proof, and single-action focus rather than decorative filler.",
+  },
+  {
+    title: "Sub-Second Speed",
+    description:
+      "Image optimization, static prerendering, and disciplined JavaScript budgets keep paid social clicks from bouncing on mobile.",
+  },
+  {
+    title: "Restrained Motion & 3D",
+    description:
+      "Purposeful interactive visuals and card feedback that communicate craftsmanship without stalling scroll or battery.",
+  },
+  {
+    title: "Built to Iterate Weekly",
+    description:
+      "Modular components and tokenized styling make launching new offer tests, landing angles, and sections fast and reliable.",
+  },
+] as const;
+
+export const WEB_DESIGN_PROCESS = [
+  {
+    step: "01",
+    phase: "Week 1",
+    title: "Positioning & Conversion Audit",
+    description:
+      "Review current funnel drop-offs, traffic sources, competitor hierarchy, and define the single commercial action per page.",
+  },
+  {
+    step: "02",
+    phase: "Week 2",
+    title: "Wireframe, Copy & System",
+    description:
+      "Establish typography, surface tokens, interactive states, and operator-grade copy across desktop and mobile flows.",
+  },
+  {
+    step: "03",
+    phase: "Weeks 3–4",
+    title: "Engineering & Motion",
+    description:
+      "Build in Next.js with accessible dialogs, clean forms, server-side event hooks, and tuned dark/light mode support.",
+  },
+  {
+    step: "04",
+    phase: "Launch",
+    title: "QA, Speed & Handover",
+    description:
+      "Cross-viewport QA, Core Web Vitals tuning, webhook testing, and ongoing sprint options for active acquisition clients.",
+  },
+] as const;
+
+export const WEB_DESIGN_FAQS = [
+  {
+    question: "Is Web Design open for standalone bookings right now?",
+    answer:
+      "We are opening the dedicated Web Design & Engineering cohort next. Join the waitlist via the review form below for priority scheduling; active Meta Ads clients already receive landing page builds inside their engagement.",
+  },
+  {
+    question: "What stack do you build on?",
+    answer:
+      "Most flagship marketing sites and custom landing systems are engineered with Next.js (App Router), TypeScript, Tailwind CSS, and Vercel edge routing—paired with clean analytics and webhook integrations.",
+  },
+  {
+    question: "Do you handle copywriting and UX structure as well as code?",
+    answer:
+      "Yes. Design without sharp positioning wastes speed. Every project includes conversion hierarchy, copywriting grounded in your real unit economics, and responsive QA across mobile and desktop.",
+  },
+  {
+    question: "How long does a typical build take?",
+    answer:
+      "Focused paid-traffic landing systems take one to two weeks. Multi-page flagship marketing websites typically ship in four to six weeks depending on interactive scope.",
+  },
+] as const;
