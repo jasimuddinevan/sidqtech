@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage: "home" | "meta-ads";
+  activePage?: "home" | "meta-ads";
   onBookAudit?: () => void;
 }
 
@@ -41,14 +41,14 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
           <div
             className={`flex items-center justify-between gap-4 rounded-lg px-4 py-2.5 transition-all duration-300 sm:px-5 ${
               scrolled
-                ? "border border-white/12 bg-[#090a12]/82 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl"
-                : "border border-white/8 bg-[#090a12]/48 backdrop-blur-md"
+                ? "border border-white/12 bg-[#0b0c0f]/86 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+                : "border border-white/8 bg-[#0b0c0f]/52 backdrop-blur-md"
             }`}
           >
             {/* Brand Logo */}
             <Link
               href={homeHref}
-              className="flex shrink-0 items-center gap-2.5 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+              className="flex shrink-0 items-center gap-2.5 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
             >
               <span
                 className="relative flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 to-orange-500"
@@ -106,7 +106,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 <button
                   type="button"
                   onClick={onBookAudit}
-                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
                   <span>Get free review</span>
                   <ArrowUpRight
@@ -116,8 +116,8 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 </button>
               ) : (
                 <a
-                  href="#book-audit"
-                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-indigo-100"
+                  href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
+                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
                   <span>Get free review</span>
                   <ArrowUpRight
@@ -148,7 +148,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
           {mobileOpen && (
             <div
               id="mobile-nav-panel"
-              className="mt-2 rounded-lg border border-white/12 bg-[#090a12]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
+              className="mt-2 rounded-lg border border-white/12 bg-[#0b0c0f]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
             >
               <nav aria-label="Mobile" className="flex flex-col gap-1">
                 <Link
@@ -192,21 +192,28 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </nav>
 
               <div className="mt-4 border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    if (onBookAudit) {
+                {onBookAudit ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
                       onBookAudit();
-                    } else {
-                      document.getElementById("book-audit")?.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
-                >
-                  Get free review
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
+                  >
+                    Get free review
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <Link
+                    href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
+                  >
+                    Get free review
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
           )}

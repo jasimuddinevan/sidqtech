@@ -13,7 +13,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
 
   return (
     <footer className="border-t border-white/10 bg-[#070709]">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-24 sm:px-6 md:pb-16 lg:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href={homeHref} className="inline-flex items-center gap-2.5 text-white">
@@ -117,9 +117,17 @@ export function SiteFooter({ region }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-7 text-xs text-[#a8a69e] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 text-xs text-[#a8a69e] sm:flex-row sm:items-center">
           <p>© {SITE.copyrightYear} {SITE.legalName}. All rights reserved.</p>
-          <p>{SITE.tagline}</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/privacy" className="transition hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition hover:text-white">
+              Terms of Service
+            </Link>
+            <span className="hidden text-[#a8a69e]/70 lg:inline">{SITE.shortTagline}</span>
+          </div>
         </div>
       </div>
     </footer>

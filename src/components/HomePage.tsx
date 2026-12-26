@@ -30,6 +30,7 @@ import {
 } from "@/components/HomeSections";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
+import { MobileStickyCta } from "@/components/MobileStickyCta";
 
 interface HomePageProps {
   region: RegionCode;
@@ -87,11 +88,11 @@ export function HomePage({ region }: HomePageProps) {
         <section
           id="hero"
           ref={heroRef}
-          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#080808] pt-20 pb-10 sm:pt-24 sm:pb-12"
+          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#080808] pt-[4.75rem] pb-8 sm:pt-20 sm:pb-10 lg:pb-8"
         >
           <motion.div
             style={{ scale: heroOrbScale }}
-            className="relative mx-auto h-[23rem] w-full max-w-6xl sm:h-[30rem] lg:h-[31rem]"
+            className="relative mx-auto h-[clamp(18.5rem,38svh,29rem)] w-full max-w-6xl lg:h-[clamp(20rem,44svh,30rem)]"
           >
             <ParticleGlobeCanvas />
           </motion.div>
@@ -149,7 +150,7 @@ export function HomePage({ region }: HomePageProps) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+              className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-4 sm:gap-4"
             >
               {HOME_STATS.map((stat, idx) => (
                 <InteractiveCard
@@ -512,6 +513,7 @@ export function HomePage({ region }: HomePageProps) {
       </main>
 
       <SiteFooter region={region} />
+      <MobileStickyCta onBookAudit={() => setAuditOpen(true)} />
 
       <CaseStudyModal
         study={selectedStudy}

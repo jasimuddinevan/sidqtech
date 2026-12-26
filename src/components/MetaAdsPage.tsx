@@ -28,6 +28,7 @@ import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
+import { MobileStickyCta } from "@/components/MobileStickyCta";
 
 interface MetaAdsPageProps {
   region: RegionCode;
@@ -130,14 +131,14 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                 <InteractiveCard className="liquid-glass-card rounded-xl border-white/12 bg-[#101115]/90 p-6 backdrop-blur-2xl sm:p-7">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-stone-400">
                         90-Day Account Record
                       </p>
                       <p className="mt-0.5 font-display text-base font-semibold text-white">
                         Solis Botanicals
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 font-mono text-[10px] font-medium text-amber-200">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-200">
                       <TrendingUp className="h-3 w-3" aria-hidden="true" />
                       +192% Rev
                     </span>
@@ -145,7 +146,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <div className="rounded-lg border border-white/8 bg-[#09090b]/85 p-4">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
                         Blended ROAS
                       </p>
                       <p className="mt-1 font-display text-3xl font-semibold text-white">
@@ -157,7 +158,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                       </p>
                     </div>
                     <div className="rounded-lg border border-white/8 bg-[#09090b]/85 p-4">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
                         New-Customer CPA
                       </p>
                       <p className="mt-1 font-display text-3xl font-semibold text-[#e8c97a]">
@@ -565,6 +566,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
       </main>
 
       <SiteFooter region={region} />
+      <MobileStickyCta onBookAudit={() => setAuditOpen(true)} label="Contribution-Margin Meta Ads" />
 
       <CaseStudyModal
         study={selectedStudy}

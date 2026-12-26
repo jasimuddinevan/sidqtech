@@ -142,7 +142,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
             {/* Key KPI Row */}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-3.5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-amber-200">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-amber-200">
                   {study.metricLabel}
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-white">
@@ -154,7 +154,7 @@ export function CaseStudyModal({ study, onClose, onBookAudit }: CaseStudyModalPr
                   key={m.label}
                   className="rounded-lg border border-white/8 bg-white/[0.03] p-3.5"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                     {m.label}
                   </p>
                   <p className="mt-1 font-display text-xl font-semibold text-white">{m.value}</p>

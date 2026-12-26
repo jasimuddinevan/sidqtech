@@ -10,12 +10,12 @@
   --text-primary: #faf9f6;
   --text-secondary: #d8d6ce;
   --text-muted: #a8a69e;
-  --accent-indigo: #6366f1;
-  --accent-violet: #8b5cf6;
-  --accent-cyan: #22d3ee;
-  --accent-emerald: #10b981;
   --accent-gold: #f3d587;
   --accent-bronze: #9a6b16;
+  --focus-ring: #f3d587;
+  --tooltip-bg: rgba(17, 18, 22, 0.94);
+  --tooltip-border: rgba(255, 255, 255, 0.14);
+  --tooltip-ink: #faf9f6;
 }
 
 @theme inline {
@@ -444,7 +444,7 @@ dialog.case-modal[open] {
 }
 
 .faq-accordion summary:focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
   border-radius: 0.625rem;
 }
@@ -482,7 +482,36 @@ input[type="range"].vx-slider::-moz-range-thumb {
 }
 
 input[type="range"].vx-slider:focus-visible {
-  box-shadow: 0 0 0 2px #818cf8;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+/* Theme-aware chapter rail tooltip & mobile sticky CTA bar */
+.chapter-tooltip {
+  background: var(--tooltip-bg);
+  border: 1px solid var(--tooltip-border);
+  color: var(--tooltip-ink);
+}
+
+.mobile-cta-bar {
+  background: rgba(11, 12, 15, 0.97);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #faf9f6;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+:root[data-theme="light"] .mobile-cta-bar {
+  background: rgba(245, 243, 238, 0.98);
+  border-top: 1px solid rgba(18, 19, 22, 0.14);
+  color: #0d0e11;
+  box-shadow: 0 -10px 28px -18px rgba(18, 19, 22, 0.22);
+}
+:root[data-theme="light"] .mobile-cta-bar button.bg-white {
+  background-color: #0d0e11;
+  color: #faf9f6;
+}
+:root[data-theme="light"] .mobile-cta-bar button.bg-white:hover {
+  background-color: #27292e;
 }
 
 /* Subtle horizontal marquee for proof logos */
@@ -526,15 +555,15 @@ input[type="range"].vx-slider:focus-visible {
     align-items: center;
     gap: 5px;
     white-space: nowrap;
-    padding: 2px 6px;
+    padding: 3px 7px;
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(8, 8, 10, 0.78);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.12em;
+    font-size: 11px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(254, 243, 199, 0.92);
     transition: opacity 0.25s ease;
@@ -558,6 +587,10 @@ input[type="range"].vx-slider:focus-visible {
   --text-primary: #0d0e11;
   --text-secondary: #34363c;
   --text-muted: #5a5c62;
+  --focus-ring: #9a6b16;
+  --tooltip-bg: rgba(255, 255, 255, 0.95);
+  --tooltip-border: rgba(18, 19, 22, 0.14);
+  --tooltip-ink: #121316;
 }
 
 :root[data-theme="light"] body,
@@ -632,7 +665,7 @@ input[type="range"].vx-slider:focus-visible {
 
 /* Header & Glass Pills in light mode */
 :root[data-theme="light"] header > div > div:first-child,
-:root[data-theme="light"] header [class*="bg-[#090a12]"] {
+:root[data-theme="light"] header [class*="bg-[#0b0c0f]"] {
   background-color: rgba(245, 243, 238, 0.92) !important;
   border-color: rgba(18, 19, 22, 0.12) !important;
   box-shadow: 0 10px 30px -18px rgba(18, 19, 22, 0.14) !important;

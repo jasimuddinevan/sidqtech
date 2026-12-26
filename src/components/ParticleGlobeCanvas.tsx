@@ -264,8 +264,8 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
           aria-label="Interactive 3D global client coverage globe"
         />
 
-        {/* Native CSS Anchor city labels synced automatically by cobe v2 */}
-        {HUB_CITIES.map((city) => (
+        {/* Native CSS Anchor city labels synced automatically by cobe v2 (skip LA pill to prevent NY overlap) */}
+        {HUB_CITIES.filter((city) => city.id !== "la").map((city) => (
           <div
             key={city.id}
             className="cobe-city-label pointer-events-none hidden sm:flex"
@@ -285,7 +285,7 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
       {/* Subtle corner controls */}
       {!reducedMotion && (
         <div className="pointer-events-auto absolute bottom-3 right-3 z-20 flex items-center gap-2 sm:bottom-4 sm:right-4">
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500 sm:inline-block">
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500 sm:inline-block">
             Drag Globe
           </span>
           <button
@@ -294,7 +294,7 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
               e.stopPropagation();
               setIsPaused((prev) => !prev);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0e0e10]/85 px-2.5 py-1 text-[10px] font-medium tracking-wide text-neutral-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0e0e10]/85 px-2.5 py-1 text-[11px] font-medium tracking-wide text-neutral-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             {isPaused ? (
               <>

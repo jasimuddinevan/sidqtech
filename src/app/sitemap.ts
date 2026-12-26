@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/bd", priority: 0.9 },
     { path: "/meta-ads", priority: 0.95 },
     { path: "/us/meta-ads", priority: 0.95 },
+    { path: "/privacy", priority: 0.3 },
+    { path: "/terms", priority: 0.3 },
   ];
 
   return routes.map((route) => ({

@@ -106,9 +106,9 @@ export function ChapterRail({ items }: { items: ChapterItem[] }) {
             key={item.id}
             href={`#${item.id}`}
             aria-label={`Jump to ${item.label}`}
-            className="group relative flex items-center gap-2 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="group relative flex items-center gap-2 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
-            <span className="pointer-events-none absolute right-4 whitespace-nowrap rounded-md border border-white/15 bg-[#070914]/92 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="chapter-tooltip pointer-events-none absolute right-4 whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100">
               0{idx + 1} · {item.label}
             </span>
             <span
@@ -249,7 +249,7 @@ export function ScrollyPillars() {
                   />
                   Pillar {pillar.number}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a8a69e]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#a8a69e]">
                   {pillar.number}
                 </span>
               </div>
@@ -286,7 +286,7 @@ export function ScrollyPillars() {
           />
 
           <div className="relative z-10 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-200/90">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-amber-200/90">
               <VisualIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{visual.tag}</span>
             </div>
@@ -298,7 +298,7 @@ export function ScrollyPillars() {
                   role="tab"
                   aria-selected={idx === activeIndex}
                   onClick={() => scrollToStep(idx)}
-                  className={`rounded-md px-2 py-1 font-mono text-[10px] font-medium transition ${
+                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition ${
                     idx === activeIndex
                       ? "bg-white text-[#050508]"
                       : "border border-white/10 bg-white/[0.04] text-slate-400 hover:text-white"
@@ -329,7 +329,7 @@ export function ScrollyPillars() {
               </h4>
 
               <div className="mt-6 rounded-lg border border-white/8 bg-[#0b0c0f]/90 p-5">
-                <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-stone-400">
+                <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-stone-400">
                   <span>Performance Trajectory</span>
                   <span className="text-amber-200/90">{visual.status}</span>
                 </div>

@@ -95,7 +95,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
               />
               <div
-                className={`mt-1.5 flex justify-between font-mono text-[10px] ${
+                className={`mt-1.5 flex justify-between font-mono text-[11px] ${
                   isLight ? "text-slate-500" : "text-slate-500"
                 }`}
               >
@@ -131,7 +131,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 onChange={(e) => setCurrentRoas(Number(e.target.value))}
                 className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
               />
-              <div className="mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+              <div className="mt-1.5 flex justify-between font-mono text-[11px] text-slate-500">
                 <span>1.2x</span>
                 <span>2.8x</span>
                 <span>4.5x</span>
@@ -164,7 +164,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
                 onChange={(e) => setGrossMargin(Number(e.target.value))}
                 className={`vx-slider w-full ${isLight ? "!bg-slate-900/15" : ""}`}
               />
-              <div className="mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+              <div className="mt-1.5 flex justify-between font-mono text-[11px] text-slate-500">
                 <span>30%</span>
                 <span>58%</span>
                 <span>85%</span>
@@ -187,7 +187,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
               </p>
             </div>
             <div className="rounded-md border border-amber-300/25 bg-amber-300/10 px-3.5 py-2 text-right">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-amber-200">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-amber-200">
                 Target ROAS
               </p>
               <p className="font-display text-2xl font-semibold text-white tabular-nums">
@@ -229,7 +229,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
 
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="rounded-md border border-white/10 bg-white/[0.04] p-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
                 Est. Gross Profit Lift / Mo
               </p>
               <p className="mt-1 font-display text-xl font-semibold text-[#b8cbb8] tabular-nums">
@@ -237,7 +237,7 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
               </p>
             </div>
             <div className="rounded-md border border-white/10 bg-white/[0.04] p-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 Annualized Impact
               </p>
               <p className="mt-1 font-display text-xl font-semibold text-white tabular-nums">

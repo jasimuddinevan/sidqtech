@@ -67,7 +67,7 @@ export function HookFrameworkSection() {
                       >
                         {pillar.step}
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#b5b2a8]">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
                         {pillar.metric}
                       </span>
                     </div>
@@ -210,7 +210,7 @@ export function ProblemSolutionSection() {
 
                     <div className="mt-7 grid gap-5 sm:grid-cols-2">
                       <div className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-5">
-                        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#b5b2a8]">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#b5b2a8]">
                           Root Cause
                         </p>
                         <p className="mt-2.5 text-sm leading-[1.68] text-[#dcdad2]">
@@ -219,7 +219,7 @@ export function ProblemSolutionSection() {
                       </div>
 
                       <div className="rounded-lg border border-amber-300/25 bg-[#151513] p-5">
-                        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#f3d587]">
                           How Sidq Tech Fixes It
                         </p>
                         <p className="mt-2.5 text-sm leading-[1.68] text-[#f2f0e8]">
@@ -231,7 +231,7 @@ export function ProblemSolutionSection() {
 
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#b5b2a8]">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
                         {current.metricLabel}
                       </p>
                       <p className="mt-0.5 font-display text-lg font-semibold text-[#f3d587]">
@@ -510,7 +510,7 @@ export function IndustriesSection() {
               className="flex h-full flex-col justify-between rounded-xl border border-white/12 bg-[#111216] p-6"
             >
               <div>
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-[#f3d587]">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#f3d587]">
                   {ind.primaryMetric}
                 </p>
                 <h3 className="mt-3.5 font-display text-xl font-semibold text-white">
