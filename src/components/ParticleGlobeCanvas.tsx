@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import createGlobe, { type Arc, type Marker } from "cobe";
+import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -430,63 +431,87 @@ export function ParticleGlobeCanvas({
             );
           })}
 
-        {/* Floating City Hub Detail Card (appears on hover or click) */}
-        {activeCity && (
-          <div
-            onPointerDown={(e) => e.stopPropagation()}
-            className={`cobe-detail-card pointer-events-auto absolute bottom-4 left-1/2 z-30 w-[min(92%,280px)] -translate-x-1/2 rounded-lg border p-4 shadow-2xl backdrop-blur-xl sm:bottom-6 ${
-              isLight
-                ? "border-stone-900/14 bg-white/95 text-[#0d0e11]"
-                : "border-white/16 bg-[#0d0e12]/92 text-white"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p
-                  className={`font-mono text-[11px] font-medium uppercase tracking-[0.12em] ${
-                    isLight ? "text-[#9a6b16]" : "text-[#f3d587]"
-                  }`}
-                >
-                  {activeCity.region}
-                </p>
-                <p className="mt-0.5 font-display text-base font-semibold">
-                  {activeCity.name}
-                </p>
-              </div>
-              {pinnedCityId === activeCity.id && (
-                <button
-                  type="button"
-                  onClick={() => setPinnedCityId(null)}
-                  aria-label="Close hub details"
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded border transition ${
-                    isLight
-                      ? "border-stone-900/12 text-stone-600 hover:bg-stone-100"
-                      : "border-white/12 text-stone-300 hover:bg-white/10"
-                  }`}
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            <p
-              className={`mt-2 text-xs leading-[1.55] ${
-                isLight ? "text-[#36383f]" : "text-[#dcdad2]"
-              }`}
-            >
-              {activeCity.focus}
-            </p>
-            <div
-              className={`mt-3 space-y-1 border-t pt-2.5 text-[11px] ${
+        {/* Floating City Hub Detail Card — soft animated glass panel */}
+        <AnimatePresence mode="wait">
+          {activeCity && (
+            <motion.div
+              key={activeCity.id}
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10, scale: 0.96, filter: "blur(6px)" }
+              }
+              animate={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+              }
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 6, scale: 0.97, filter: "blur(4px)" }
+              }
+              transition={{
+                duration: reducedMotion ? 0.12 : 0.34,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              className={`cobe-detail-card pointer-events-auto absolute bottom-4 left-1/2 z-30 w-[min(92%,288px)] -translate-x-1/2 rounded-2xl border p-4.5 backdrop-blur-2xl sm:bottom-6 ${
                 isLight
-                  ? "border-stone-900/10 text-[#5a5c62]"
-                  : "border-white/10 text-[#b5b2a8]"
+                  ? "border-stone-900/10 bg-white/88 text-[#16171b] shadow-[0_18px_46px_-18px_rgba(18,19,22,0.18)]"
+                  : "border-white/12 bg-[#0f1014]/82 text-[#faf9f6] shadow-[0_22px_54px_-18px_rgba(0,0,0,0.62)]"
               }`}
             >
-              <p className="font-mono font-medium">{activeCity.timezone}</p>
-              <p>{activeCity.overlap}</p>
-            </div>
-          </div>
-        )}
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p
+                    className={`font-sans text-[11px] font-medium tracking-[0.04em] ${
+                      isLight ? "text-[#9a6b16]/90" : "text-[#f0d99c]/90"
+                    }`}
+                  >
+                    {activeCity.region}
+                  </p>
+                  <p className="mt-0.5 font-display text-[17px] font-medium tracking-[-0.015em]">
+                    {activeCity.name}
+                  </p>
+                </div>
+                {pinnedCityId === activeCity.id && (
+                  <button
+                    type="button"
+                    onClick={() => setPinnedCityId(null)}
+                    aria-label="Close hub details"
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full border transition ${
+                      isLight
+                        ? "border-stone-900/10 text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+                        : "border-white/12 text-stone-300/80 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <p
+                className={`mt-2 font-sans text-[13px] font-normal leading-[1.6] ${
+                  isLight ? "text-[#42444c]" : "text-[#dbd9d1]/90"
+                }`}
+              >
+                {activeCity.focus}
+              </p>
+              <div
+                className={`mt-3 space-y-0.5 border-t pt-2.5 font-sans text-[11.5px] font-normal ${
+                  isLight
+                    ? "border-stone-900/8 text-[#63656d]"
+                    : "border-white/8 text-[#b5b2a8]/90"
+                }`}
+              >
+                <p className={isLight ? "text-[#3a3c43]" : "text-[#dcdad2]/90"}>
+                  {activeCity.timezone}
+                </p>
+                <p>{activeCity.overlap}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Subtle corner controls */}

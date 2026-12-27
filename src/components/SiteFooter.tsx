@@ -27,10 +27,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
                 {SITE.name}
               </span>
             </Link>
-            <p className="mt-3 text-sm font-medium text-[#f3d587]">
-              {SITE.shortTagline}
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-[1.68] text-[#b5b2a8]">
+            <p className="mt-4 max-w-sm text-sm leading-[1.68] text-[#b5b2a8]">
               {SITE.legalName} manages Meta Ads acquisition, server-side attribution, and
               conversion-focused web engineering for brands measured on net profit.
             </p>
@@ -125,7 +122,6 @@ export function SiteFooter({ region }: SiteFooterProps) {
             <Link href="/terms" className="transition hover:text-white">
               Terms of Service
             </Link>
-            <span className="hidden text-[#a8a69e]/70 lg:inline">{SITE.shortTagline}</span>
           </div>
         </div>
       </div>

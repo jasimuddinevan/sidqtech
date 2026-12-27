@@ -3,8 +3,7 @@ import type { RegionCode } from "@/lib/geo";
 export const SITE = {
   name: "Sidq Tech",
   legalName: "Sidq Technology",
-  tagline: "Sidq Technology — Nothing hidden. Everything earned.",
-  shortTagline: "Nothing hidden. Everything earned.",
+  tagline: "Sidq Technology",
   domain: "https://sidqtech.com",
   email: "hello@sidqtech.com",
   copyrightYear: 2026,
