@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 
 interface RoiCalculatorProps {
   onBookAudit: () => void;
@@ -313,10 +312,9 @@ export function RoiCalculator({ onBookAudit, tone = "dark" }: RoiCalculatorProps
           <button
             type="button"
             onClick={onBookAudit}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#050508] transition hover:bg-slate-200"
           >
-            <span>Get free review</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            Get free review
           </button>
           <p className="mt-2.5 text-center text-[11px] text-slate-400">
             Directional estimate based on historical attribution and conversion improvements.

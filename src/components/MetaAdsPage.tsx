@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, FileText, Play, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Check, FileText, Play, TrendingUp } from "lucide-react";
 import type { RegionCode } from "@/lib/geo";
 import {
   CASE_STUDIES,
@@ -155,7 +155,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                         <AnimatedCounter value={4.6} decimals={1} suffix="x" />
                       </p>
                       <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#b8cbb8]">
-                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                        <TrendingUp className="h-3 w-3" aria-hidden="true" />
                         From 2.4x baseline
                       </p>
                     </div>
@@ -420,7 +420,7 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
                             <span>{study.videoUrl ? study.videoLabel : "Read Breakdown"}</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>

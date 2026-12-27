@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Code2, Cpu, Gauge } from "lucide-react";
+import { ArrowRight, Check, Code2, Cpu, Gauge } from "lucide-react";
 import { SEO_ARCHITECTURE_LAYERS } from "@/lib/site-config";
 
 interface TriPracticeSystemProps {
@@ -390,10 +390,9 @@ export function TriPracticeSystem({
                       <button
                         type="button"
                         onClick={onRequestSeoReview}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                        className="inline-flex items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
                       >
-                        <span>Request Technical SEO Review</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        Request Technical SEO Review
                       </button>
                     </div>
                   </motion.div>

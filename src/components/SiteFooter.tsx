@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
 
@@ -102,10 +101,9 @@ export function SiteFooter({ region }: SiteFooterProps) {
                 <li>
                   <a
                     href={`mailto:${SITE.email}`}
-                    className="inline-flex items-center gap-1 transition hover:text-white"
+                    className="transition hover:text-white"
                   >
                     {SITE.email}
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#a8a69e]" aria-hidden="true" />
                   </a>
                 </li>
                 <li>

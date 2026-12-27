@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Code2, Cpu, Gauge } from "lucide-react";
+import { ArrowRight, Check, Code2, Cpu, Gauge } from "lucide-react";
 import { CLOSED_LOOP_NODES, SEO_ARCHITECTURE_LAYERS } from "@/lib/site-config";
 
 const LAYER_ICONS = {
@@ -48,13 +48,9 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
         <button
           type="button"
           onClick={onRequestReview}
-          className="group inline-flex shrink-0 items-center gap-2 rounded-md bg-[#0d0e11] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16]"
+          className="inline-flex shrink-0 items-center rounded-md bg-[#0d0e11] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16]"
         >
-          <span>Request Technical SEO Review</span>
-          <ArrowUpRight
-            className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
+          Request Technical SEO Review
         </button>
       </div>
 

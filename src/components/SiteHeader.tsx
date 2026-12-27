@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
 import { ScrollProgressBar } from "@/components/ScrollReveal";
@@ -63,11 +63,11 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
             </Link>
 
             {/* Desktop Navigation */}
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            <nav aria-label="Primary" className="font-nav hidden items-center gap-1 md:flex">
               <Link
                 href={homeHref}
                 aria-current={activePage === "home" ? "page" : undefined}
-                className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
+                className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
                   activePage === "home"
                     ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -78,7 +78,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               <Link
                 href={metaHref}
                 aria-current={activePage === "meta-ads" ? "page" : undefined}
-                className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
+                className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
                   activePage === "meta-ads"
                     ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -89,7 +89,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               <Link
                 href={webHref}
                 aria-current={activePage === "web-design" ? "page" : undefined}
-                className={`relative rounded-md px-3.5 py-2 text-sm font-medium transition ${
+                className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
                   activePage === "web-design"
                     ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -99,7 +99,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </Link>
               <a
                 href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
-                className="rounded-md px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+                className="rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
                 Work
               </a>
@@ -112,24 +112,16 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 <button
                   type="button"
                   onClick={onBookAudit}
-                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  className="font-nav inline-flex items-center rounded-md bg-white px-4 py-2 text-[13.5px] font-semibold tracking-[0.01em] text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
-                  <span>Get free review</span>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  Get free review
                 </button>
               ) : (
                 <a
                   href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
-                  className="group inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  className="font-nav inline-flex items-center rounded-md bg-white px-4 py-2 text-[13.5px] font-semibold tracking-[0.01em] text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
-                  <span>Get free review</span>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  Get free review
                 </a>
               )}
             </div>
@@ -156,7 +148,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               id="mobile-nav-panel"
               className="mt-2 rounded-lg border border-white/12 bg-[#0b0c0f]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
             >
-              <nav aria-label="Mobile" className="flex flex-col gap-1">
+              <nav aria-label="Mobile" className="font-nav flex flex-col gap-1">
                 <Link
                   href={homeHref}
                   onClick={() => setMobileOpen(false)}
@@ -210,19 +202,17 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                       setMobileOpen(false);
                       onBookAudit();
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
+                    className="font-nav inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
                   >
                     Get free review
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 ) : (
                   <Link
                     href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
+                    className="font-nav inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
                   >
                     Get free review
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 )}
               </div>

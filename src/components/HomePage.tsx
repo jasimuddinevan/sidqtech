@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ArrowUpRight, FileText, Play } from "lucide-react";
+import { ArrowRight, FileText, Play } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import {
   CASE_STUDIES,
@@ -140,10 +140,9 @@ export function HomePage({ region }: HomePageProps) {
                   </button>
                   <Link
                     href={metaHref}
-                    className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
+                    className="liquid-glass-pill inline-flex items-center justify-center rounded-md border-white/15 px-6 py-3 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
-                    <span>Meta Ads Practice</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
+                    Meta Ads Practice
                   </Link>
                 </div>
 
@@ -379,7 +378,7 @@ export function HomePage({ region }: HomePageProps) {
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f3d587] transition hover:text-white"
                           >
                             <span>{study.videoUrl ? study.videoLabel : "Read Breakdown"}</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
