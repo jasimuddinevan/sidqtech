@@ -170,7 +170,7 @@ export function ExecutiveConsole() {
   const activeBar = hoveredIdx !== null ? view.series[hoveredIdx] : view.series[view.series.length - 1];
 
   return (
-    <div className="console-shell relative overflow-hidden rounded-xl border border-white/12 bg-[#101114]/95 shadow-[0_28px_72px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+    <div className="console-shell relative overflow-hidden rounded-xl border border-white/12 bg-[#101114]/88 shadow-[0_28px_72px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl">
       {/* Subtle window chrome */}
       <div className="console-topbar flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
@@ -189,9 +189,9 @@ export function ExecutiveConsole() {
         </span>
       </div>
 
-      {/* Interactive Tabs */}
+      {/* Interactive Tabs (one-time subtle shimmer hint invites exploration) */}
       <div
-        className="console-tabs flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 sm:px-4"
+        className="console-tabs console-hint-shimmer relative flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 sm:px-4"
         role="tablist"
         aria-label="Acquisition dashboard views"
       >

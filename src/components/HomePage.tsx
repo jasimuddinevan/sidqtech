@@ -13,7 +13,10 @@ import {
   SITE,
   type CaseStudy,
 } from "@/lib/site-config";
+import { HomeFlowFieldCanvas } from "@/components/HomeFlowFieldCanvas";
+import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
 import { ExecutiveConsole } from "@/components/ExecutiveConsole";
+import { SeoArchitecturePreview } from "@/components/SeoArchitecturePreview";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
@@ -56,9 +59,18 @@ const HOME_CHAPTERS = [
   { id: "book-audit", label: "Contact" },
 ];
 
+const GLOBE_REGIONS = [
+  { id: "americas", label: "Americas", phi: -1.45 },
+  { id: "emea", label: "EMEA", phi: -0.25 },
+  { id: "apac", label: "APAC", phi: -3.2 },
+] as const;
+
 export function HomePage({ region }: HomePageProps) {
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [activeRegion, setActiveRegion] = useState<string>("americas");
+  const activeRegionObj =
+    GLOBE_REGIONS.find((r) => r.id === activeRegion) ?? GLOBE_REGIONS[0];
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroRef,
@@ -80,36 +92,34 @@ export function HomePage({ region }: HomePageProps) {
       <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
-        {/* ================= 1. HERO (Executive Acquisition Console) ================= */}
+        {/* ================= 1. HERO (3D Ribbons + Ambient Globe + Executive Console) ================= */}
         <section
           id="hero"
           ref={heroRef}
           className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28 sm:pb-10"
         >
-          <div aria-hidden="true" className="home-hero-bg absolute inset-0" />
-          <div className="hero-grid-overlay absolute inset-0 opacity-45" aria-hidden="true" />
-          <div className="noise-overlay absolute inset-0" aria-hidden="true" />
+          <HomeFlowFieldCanvas />
 
           <div className="relative z-10 mx-auto my-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
               {/* Left Editorial Positioning */}
               <motion.div
                 style={{ y: heroCopyY }}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-5"
+                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-20 lg:col-span-5"
               >
                 <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
                   {SITE.tagline}
                 </p>
-                <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.45rem]">
+                <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.4rem]">
                   Growth systems built for operators who read the{" "}
                   <span className="text-[#f3d587]">P&amp;L</span>.
                 </h1>
                 <p className="mt-5 text-[15px] leading-[1.68] text-[#dcdad2] sm:text-base">
-                  {SITE.name} runs Meta Ads acquisition, server-side attribution, and conversion
-                  web engineering for e-commerce, DTC, SaaS, and B2B teams.
+                  {SITE.name} unites Meta Ads acquisition, core software SEO, and conversion web
+                  engineering for brands measured on net contribution margin.
                 </p>
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -151,15 +161,53 @@ export function HomePage({ region }: HomePageProps) {
                 </div>
               </motion.div>
 
-              {/* Right Interactive Executive Operating Console */}
+              {/* Right Layered Stage: Stripe-style Ambient Globe behind ExecutiveConsole */}
               <motion.div
                 style={{ y: heroConsoleY }}
                 initial={{ opacity: 0, y: 20, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-7"
+                className="relative lg:col-span-7"
               >
-                <ExecutiveConsole />
+                {/* Ambient cobe Globe peeking behind upper-right rim (interactive drag + region focus) */}
+                <div
+                  aria-label="Global client coverage globe"
+                  className="pointer-events-auto relative mx-auto mb-[-3.5rem] h-[18rem] w-[18rem] opacity-90 sm:mb-[-5rem] sm:h-[22rem] sm:w-[22rem] lg:absolute lg:-right-20 lg:-top-24 lg:mb-0 lg:h-[26rem] lg:w-[26rem] lg:opacity-85"
+                >
+                  <ParticleGlobeCanvas
+                    ambient
+                    showControls={false}
+                    focusPhi={activeRegionObj.phi}
+                  />
+                </div>
+
+                {/* Compact Globe Region Switcher */}
+                <div className="relative z-20 mb-2.5 flex items-center justify-end gap-1.5">
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.1em] text-stone-400">
+                    Coverage
+                  </span>
+                  {GLOBE_REGIONS.map((item) => {
+                    const selected = item.id === activeRegion;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveRegion(item.id)}
+                        className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                          selected
+                            ? "border-amber-300/45 bg-amber-300/12 text-[#f3d587]"
+                            : "border-white/12 bg-[#0d0d10]/70 text-stone-300 hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative z-10">
+                  <ExecutiveConsole />
+                </div>
               </motion.div>
             </div>
           </div>
@@ -192,11 +240,11 @@ export function HomePage({ region }: HomePageProps) {
             <ChapterFrame>
               <ScrollReveal className="max-w-2xl">
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-[#0d0e11] sm:text-5xl">
-                  Two practices built around commercial outcomes.
+                  Three practices engineered as one revenue system.
                 </h2>
                 <p className="mt-4 text-base leading-[1.68] text-[#36383f]">
-                  We keep our scope narrow on purpose: profitable paid acquisition on Meta today,
-                  and a dedicated web engineering division opening next.
+                  Paid acquisition, core software SEO, and sub-second web engineering designed to
+                  compound together rather than compete for budget.
                 </p>
               </ScrollReveal>
 
@@ -301,6 +349,11 @@ export function HomePage({ region }: HomePageProps) {
                   </ScrollParallax>
                 </ScrollReveal>
               </div>
+
+              {/* 3rd Flagship Practice Preview: Advanced SEO in Core Software System */}
+              <ScrollReveal delay={0.06}>
+                <SeoArchitecturePreview onRequestReview={() => setAuditOpen(true)} />
+              </ScrollReveal>
             </ChapterFrame>
           </div>
         </section>

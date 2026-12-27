@@ -758,3 +758,106 @@ export const WEB_DESIGN_FAQS = [
       "Focused paid-traffic landing systems take one to two weeks. Multi-page flagship marketing websites typically ship in four to six weeks depending on interactive scope.",
   },
 ] as const;
+
+export interface SeoArchitectureLayer {
+  id: string;
+  index: string;
+  title: string;
+  tagline: string;
+  statusBadge: string;
+  summary: string;
+  deliverables: readonly string[];
+  telemetry: readonly { label: string; value: string }[];
+  specTitle: string;
+  specLines: readonly string[];
+}
+
+export const SEO_ARCHITECTURE_LAYERS: readonly SeoArchitectureLayer[] = [
+  {
+    id: "crawl-render",
+    index: "01",
+    title: "Render & Crawl Layer",
+    tagline: "Zero wasted crawl budget, clean SSR/RSC HTML.",
+    statusBadge: "HTTP 200 · Edge Cached · 0 Soft-404",
+    summary:
+      "Search engines see deterministic server-rendered HTML on the first byte—never empty client shells, broken canonicals, or redirect chains leaking authority across markets.",
+    deliverables: [
+      "SSR / React Server Component rendering budgets",
+      "Dynamic sitemap, robots & canonical governance",
+      "International hreflang & Geo-IP crawler pass-through",
+      "Server log-file crawl frequency diagnostics",
+    ],
+    telemetry: [
+      { label: "HTML First Byte", value: "< 180ms" },
+      { label: "Soft-404 Errors", value: "0" },
+      { label: "Crawl Waste Cut", value: "-42%" },
+    ],
+    specTitle: "crawl-policy.config.ts",
+    specLines: [
+      "renderMode: \"static-or-streaming-ssr\"",
+      "crawlers: \"canonical 200 (no geo redirect)\"",
+      "hreflang: [\"en-US\", \"x-default\"]",
+      "cacheControl: \"edge s-maxage=86400, swr\"",
+    ],
+  },
+  {
+    id: "entity-graph",
+    index: "02",
+    title: "Programmatic & Entity Graph",
+    tagline: "Structured scale without thin-page penalties.",
+    statusBadge: "JSON-LD Valid · Zero Duplicate Slugs",
+    summary:
+      "We turn product catalogs, regions, and high-intent comparison queries into clean, data-backed landing matrices connected by internal-link authority and Schema.org graphs.",
+    deliverables: [
+      "Programmatic landing templates with quality gates",
+      "Organization, Service, FAQ & Product JSON-LD graphs",
+      "Hub-and-spoke internal-link equity routing",
+      "Canonical slug normalization & duplicate pruning",
+    ],
+    telemetry: [
+      { label: "Schema Validation", value: "100%" },
+      { label: "Duplicate Slugs", value: "0" },
+      { label: "Index Ratio", value: "96%+" },
+    ],
+    specTitle: "entity-graph.schema.json",
+    specLines: [
+      "\"@type\": [\"Organization\", \"ProfessionalService\"]",
+      "\"sameAs\": [verifiedBrandProfiles]",
+      "\"hasOfferCatalog\": linkedServiceNodes",
+      "\"qualityGate\": \"minUniqueValueScore >= 0.85\"",
+    ],
+  },
+  {
+    id: "cwv-ci",
+    index: "03",
+    title: "Core Web Vitals & CI Gates",
+    tagline: "Performance enforced on every deploy, not once a year.",
+    statusBadge: "LCP 0.9s · CLS 0.00 · CI Pass",
+    summary:
+      "SEO regressions usually sneak in through code releases. We wire automated bundle, image, metadata, and Core Web Vitals checks straight into your deployment pipeline.",
+    deliverables: [
+      "Mobile LCP < 1.1s & zero-CLS layout architecture",
+      "INP < 120ms disciplined JavaScript & motion budgets",
+      "Automated metadata, OG & broken-link CI checks",
+      "Search Console index-coverage alerting",
+    ],
+    telemetry: [
+      { label: "Target Mobile LCP", value: "< 1.1s" },
+      { label: "Layout Shift", value: "0.00 CLS" },
+      { label: "Deploy Gate", value: "Automated" },
+    ],
+    specTitle: "release-gate.pipeline.yml",
+    specLines: [
+      "lcpBudgetMs: 1100  # Mobile 4G throttle",
+      "clsBudget:   0.00  # Reserved aspect boxes",
+      "inpBudgetMs: 120   # GPU-only transforms",
+      "seoCheck:    \"title, canonical, schema, 404\"",
+    ],
+  },
+];
+
+export const CLOSED_LOOP_NODES = [
+  { label: "Web Engineering", detail: "Builds sub-second conversion shell" },
+  { label: "Core Software SEO", detail: "Compounds free high-intent demand" },
+  { label: "Meta Ads", detail: "Scales proven offers on margin" },
+] as const;

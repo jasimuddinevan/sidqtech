@@ -44,60 +44,80 @@ export function OperatingModelSection() {
           </p>
         </ScrollReveal>
 
-        {/* Connected 3-card framework */}
+        {/* Connected 3-card framework with scroll-drawn connector & focus dimming */}
         <div className="relative mt-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 top-1/2 hidden h-px -translate-y-1/2 bg-white/10 lg:block"
-          />
+            className="pointer-events-none absolute left-0 right-0 top-1/2 hidden h-px -translate-y-1/2 overflow-hidden bg-white/10 lg:block"
+          >
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "left" }}
+              className="h-full w-full bg-gradient-to-r from-stone-500/40 via-[#f3d587]/80 to-stone-500/40"
+            />
+          </div>
           <div className="grid gap-5 lg:grid-cols-3">
             {HOME_HOOK_PILLARS.map((pillar, idx) => {
               const selected = pillar.id === active.id;
               return (
-                <InteractiveCard
-                  key={pillar.id}
-                  delay={idx * 0.06}
-                  ariaPressed={selected}
-                  onClick={() => setActiveId(pillar.id)}
-                  className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-colors sm:p-7 ${
-                    selected
-                      ? "border-amber-300/45 bg-[#151513]"
-                      : "border-white/12 bg-[#111216] hover:border-white/25"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`font-mono text-xs font-semibold tracking-[0.14em] ${
-                          selected ? "text-[#f3d587]" : "text-[#b5b2a8]"
-                        }`}
-                      >
-                        {pillar.step}
-                      </span>
-                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
-                        {pillar.metric}
-                      </span>
+                <div key={pillar.id} className="relative h-full">
+                  <InteractiveCard
+                    delay={idx * 0.06}
+                    ariaPressed={selected}
+                    onClick={() => setActiveId(pillar.id)}
+                    className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-all duration-200 sm:p-7 ${
+                      selected
+                        ? "border-amber-300/50 bg-[#151513] opacity-100"
+                        : "border-white/12 bg-[#111216] opacity-75 hover:border-white/25 hover:opacity-100"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`font-mono text-xs font-semibold tracking-[0.14em] ${
+                            selected ? "text-[#f3d587]" : "text-[#b5b2a8]"
+                          }`}
+                        >
+                          {pillar.step}
+                        </span>
+                        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
+                          {pillar.metric}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 font-display text-xl font-semibold text-white sm:text-2xl">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-[1.65] text-[#dcdad2]">
+                        {pillar.summary}
+                      </p>
                     </div>
-                    <h3 className="mt-4 font-display text-xl font-semibold text-white sm:text-2xl">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-[1.65] text-[#dcdad2]">
-                      {pillar.summary}
-                    </p>
-                  </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
-                    <span className={selected ? "font-medium text-[#f3d587]" : "text-[#b5b2a8]"}>
-                      {pillar.output}
-                    </span>
-                    <ArrowRight
-                      className={`h-3.5 w-3.5 transition-transform ${
-                        selected ? "translate-x-0.5 text-[#f3d587]" : "text-[#a8a69e]"
-                      }`}
+                    <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
+                      <span className={selected ? "font-medium text-[#f3d587]" : "text-[#b5b2a8]"}>
+                        {pillar.output}
+                      </span>
+                      <ArrowRight
+                        className={`h-3.5 w-3.5 transition-transform ${
+                          selected ? "translate-x-0.5 text-[#f3d587]" : "text-[#a8a69e]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </InteractiveCard>
+
+                  {/* Context bridge caret connecting active card straight to detail panel */}
+                  {selected && (
+                    <motion.span
+                      layoutId="framework-caret"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="pointer-events-none mx-auto hidden h-3 w-[2px] bg-[#f3d587] lg:block"
                       aria-hidden="true"
                     />
-                  </div>
-                </InteractiveCard>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -266,12 +286,20 @@ export function ProblemSolutionSection() {
                   aria-selected={active}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => setSelectedId(item.id)}
-                  className={`flex w-full items-start justify-between gap-4 rounded-xl border p-5 text-left transition-colors ${
+                  className={`relative flex w-full items-start justify-between gap-4 overflow-hidden rounded-xl border p-5 text-left transition-all ${
                     active
-                      ? "border-amber-300/45 bg-[#151513] text-white"
-                      : "border-white/10 bg-[#111216] text-[#dbd9d1] hover:border-white/25 hover:text-white"
+                      ? "border-amber-300/50 bg-[#151513] text-white opacity-100"
+                      : "border-white/10 bg-[#111216] text-[#dbd9d1] opacity-78 hover:border-white/25 hover:text-white hover:opacity-100"
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="problem-indicator"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-[#f3d587]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="flex items-start gap-3.5">
                     <span
                       className={`mt-0.5 font-mono text-xs font-semibold ${
@@ -521,26 +549,42 @@ export function ReportingContrastSection() {
                     role="tab"
                     aria-selected={view === "sidq"}
                     onClick={() => setView("sidq")}
-                    className={`rounded px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
                       view === "sidq"
-                        ? "bg-[#0d0e11] text-white"
+                        ? "text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
                     }`}
                   >
-                    Sidq Tech
+                    {view === "sidq" && (
+                      <motion.span
+                        layoutId="reporting-toggle-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded bg-[#0d0e11]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">Sidq Tech</span>
                   </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={view === "typical"}
                     onClick={() => setView("typical")}
-                    className={`rounded px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
                       view === "typical"
-                        ? "bg-[#0d0e11] text-white"
+                        ? "text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
                     }`}
                   >
-                    Typical Agency
+                    {view === "typical" && (
+                      <motion.span
+                        layoutId="reporting-toggle-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded bg-[#0d0e11]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">Typical Agency</span>
                   </button>
                 </div>
               </div>

@@ -76,14 +76,31 @@ function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
-export function ParticleGlobeCanvas({ className = "" }: { className?: string }) {
+interface ParticleGlobeCanvasProps {
+  className?: string;
+  ambient?: boolean;
+  showControls?: boolean;
+  focusPhi?: number | null;
+}
+
+export function ParticleGlobeCanvas({
+  className = "",
+  ambient = false,
+  showControls = true,
+  focusPhi = null,
+}: ParticleGlobeCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(false);
+  const focusPhiRef = useRef<number | null>(focusPhi);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const theme = useTheme();
   const isLight = theme === "light";
+
+  useEffect(() => {
+    focusPhiRef.current = focusPhi;
+  }, [focusPhi]);
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -210,7 +227,15 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
         if (!pausedRef.current && !reducedMotion) {
           elapsed += delta;
           if (!pointerDown) {
-            phi += 0.22 * delta + velPhi;
+            if (focusPhiRef.current !== null) {
+              const diff = focusPhiRef.current - phi;
+              phi += diff * Math.min(1, delta * 3.8);
+              if (Math.abs(diff) < 0.01) {
+                focusPhiRef.current = null;
+              }
+            } else {
+              phi += (ambient ? 0.14 : 0.22) * delta + velPhi;
+            }
             theta = Math.max(-0.42, Math.min(0.68, theta + velTheta));
             velPhi *= 0.93;
             velTheta *= 0.93;
@@ -238,26 +263,32 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
       document.removeEventListener("visibilitychange", onVisibility);
       globe.destroy();
     };
-  }, [reducedMotion, isLight]);
+  }, [reducedMotion, isLight, ambient]);
 
   return (
     <div
       ref={stageRef}
       className={`relative flex h-full w-full items-center justify-center select-none ${
-        isLight ? "bg-[#f5f3ee]" : "bg-[#080808]"
+        ambient ? "bg-transparent" : isLight ? "bg-[#f5f3ee]" : "bg-[#080808]"
       } ${isDragging ? "cursor-grabbing" : "cursor-grab"} ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          isLight
-            ? "bg-[radial-gradient(circle_at_50%_50%,rgba(154,107,22,0.06)_0%,transparent_64%)]"
-            : "bg-[radial-gradient(circle_at_50%_50%,rgba(217,164,65,0.09)_0%,rgba(120,84,28,0.04)_38%,transparent_68%)]"
-        }`}
-      />
+      {!ambient && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${
+            isLight
+              ? "bg-[radial-gradient(circle_at_50%_50%,rgba(154,107,22,0.06)_0%,transparent_64%)]"
+              : "bg-[radial-gradient(circle_at_50%_50%,rgba(217,164,65,0.09)_0%,rgba(120,84,28,0.04)_38%,transparent_68%)]"
+          }`}
+        />
+      )}
 
       {/* Built-in Vercel COBE v2 WebGL Globe */}
-      <div className="relative aspect-square w-[min(92vw,512px)] max-h-[512px] max-w-[512px]">
+      <div
+        className={`relative aspect-square ${
+          ambient ? "w-full max-w-[560px]" : "w-[min(92vw,512px)] max-h-[512px] max-w-[512px]"
+        }`}
+      >
         <canvas
           ref={canvasRef}
           className="block h-full w-full"
@@ -283,7 +314,7 @@ export function ParticleGlobeCanvas({ className = "" }: { className?: string }) 
       </div>
 
       {/* Subtle corner controls */}
-      {!reducedMotion && (
+      {showControls && !reducedMotion && (
         <div className="pointer-events-auto absolute bottom-3 right-3 z-20 flex items-center gap-2 sm:bottom-4 sm:right-4">
           <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500 sm:inline-block">
             Drag Globe
