@@ -663,7 +663,7 @@ export function OperatingTheatre() {
             <div className="relative lg:col-span-7">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(ellipse_at_28%_22%,rgba(243,213,135,0.16),rgba(200,208,225,0.06)_45%,transparent_72%)] blur-2xl"
+                className="glossy-aura pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(ellipse_at_28%_22%,rgba(243,213,135,0.16),rgba(200,208,225,0.06)_45%,transparent_72%)] blur-2xl"
               />
               <div className="theatre-stage dark-panel glossy-glass-stage glossy-soft-text relative overflow-hidden rounded-2xl p-6 sm:p-9">
                 <div className="relative lg:min-h-[19.5rem]">

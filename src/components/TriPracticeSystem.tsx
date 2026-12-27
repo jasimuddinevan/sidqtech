@@ -394,7 +394,7 @@ export function TriPracticeSystem({
           <div className="relative lg:col-span-7" role="tabpanel">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-5 rounded-full bg-[radial-gradient(ellipse_at_26%_20%,rgba(243,213,135,0.22),rgba(190,175,145,0.08)_46%,transparent_74%)] blur-2xl"
+              className="glossy-aura pointer-events-none absolute -inset-5 rounded-full bg-[radial-gradient(ellipse_at_26%_20%,rgba(243,213,135,0.22),rgba(190,175,145,0.08)_46%,transparent_74%)] blur-2xl"
             />
             <div className="dark-panel glossy-glass-stage glossy-soft-text flex flex-col overflow-hidden rounded-2xl p-6 text-white sm:p-7 lg:h-[32.5rem]">
               <div className="relative flex-1 font-sans">
