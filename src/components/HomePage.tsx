@@ -20,6 +20,8 @@ import { OperatingTheatre } from "@/components/OperatingTheatre";
 import { TriPracticeSystem } from "@/components/TriPracticeSystem";
 import { BeforeAfterStage } from "@/components/BeforeAfterStage";
 import { EditorialLedger } from "@/components/EditorialLedger";
+import { IndustriesMotionBand } from "@/components/IndustriesMotionBand";
+import { OperatorSlideStack } from "@/components/OperatorSlideStack";
 import { WhatHappensNextSection } from "@/components/WhatHappensNextSection";
 import { GuidedReviewForm } from "@/components/GuidedReviewForm";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -246,8 +248,14 @@ export function HomePage({ region }: HomePageProps) {
         {/* ================= 5. BEFORE <-> AFTER TRANSFORMATION SCRUBBER ================= */}
         <BeforeAfterStage />
 
-        {/* ================= 6. EDITORIAL HAIRLINE LEDGER + OPERATORS ================= */}
+        {/* ================= 6. EDITORIAL HAIRLINE LEDGER ================= */}
         <EditorialLedger />
+
+        {/* ================= 6b. WHO WE WORK WITH (Expanding Motion Panels) ================= */}
+        <IndustriesMotionBand />
+
+        {/* ================= 6c. OPERATOR BENCH (Pinned 3-Slide Sticky Stack) ================= */}
+        <OperatorSlideStack />
 
         {/* ================= 7. SELECTED WORK (Keynote Clip-Path Stacking Deck) ================= */}
         <section

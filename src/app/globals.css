@@ -952,6 +952,11 @@ input[type="range"].vx-slider:focus-visible {
   background-color: #111214 !important;
   color: #faf9f6 !important;
 }
+:root[data-theme="light"] .dark-panel h2,
+:root[data-theme="light"] .dark-panel h3,
+:root[data-theme="light"] .dark-panel h4 {
+  color: #faf9f6 !important;
+}
 :root[data-theme="light"] .dark-panel .text-white {
   color: #faf9f6 !important;
 }
