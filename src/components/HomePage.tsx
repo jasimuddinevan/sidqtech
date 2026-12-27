@@ -133,23 +133,6 @@ export function HomePage({ region }: HomePageProps) {
                     Meta Ads Practice
                   </Link>
                 </div>
-
-                {/* Compact 2x2 Key Performance Snapshot */}
-                <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-white/10 pt-6 sm:grid-cols-4 lg:grid-cols-2">
-                  {HOME_STATS.map((stat) => (
-                    <div key={stat.label}>
-                      <p className="font-display text-2xl font-semibold text-white tabular-nums sm:text-[1.7rem]">
-                        <AnimatedCounter
-                          value={stat.value}
-                          prefix={stat.prefix}
-                          suffix={stat.suffix}
-                          decimals={stat.decimals}
-                        />
-                      </p>
-                      <p className="mt-0.5 text-xs font-medium text-[#b5b2a8]">{stat.label}</p>
-                    </div>
-                  ))}
-                </div>
               </motion.div>
 
               {/* Right Open Globe Stage */}
@@ -203,8 +186,8 @@ export function HomePage({ region }: HomePageProps) {
           </div>
 
           {/* Partner Strip + Subtle Vertical Scroll Pull Cue */}
-          <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl px-5 sm:px-6 lg:mt-6 lg:px-8">
-            <div className="flex flex-col items-center gap-4 border-t border-white/10 pt-5">
+          <div className="relative z-10 mx-auto mt-14 w-full max-w-7xl px-5 sm:px-6 lg:mt-10 lg:px-8">
+            <div className="flex flex-col items-center gap-5 border-t border-white/10 pt-6">
               <div className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
                 <div className="animate-marquee flex w-max gap-12 whitespace-nowrap pr-12">
                   {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
@@ -219,8 +202,8 @@ export function HomePage({ region }: HomePageProps) {
               </div>
 
               <a
-                href="#statement"
-                aria-label="Scroll to thesis statement"
+                href="#track-record"
+                aria-label="Scroll to key metrics"
                 className="group hidden items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#a8a69e] transition hover:text-[#f3d587] sm:inline-flex"
               >
                 <span className="relative h-6 w-[1.5px] overflow-hidden rounded-full bg-white/15">
@@ -228,6 +211,36 @@ export function HomePage({ region }: HomePageProps) {
                 </span>
                 <span>Scroll to explore</span>
               </a>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 1b. CLEAN METRICS BAND (Moved below hero for breathing room) ================= */}
+        <section
+          id="track-record"
+          aria-label="Key performance track record"
+          className="chapter-indigo relative border-b border-white/10 py-14 sm:py-16"
+        >
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:gap-y-0">
+              {HOME_STATS.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="md:border-r md:border-white/10 md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+                >
+                  <p className="font-display text-3xl font-semibold tracking-[-0.028em] text-white tabular-nums sm:text-4xl lg:text-[2.65rem]">
+                    <AnimatedCounter
+                      value={stat.value}
+                      prefix={stat.prefix}
+                      suffix={stat.suffix}
+                      decimals={stat.decimals}
+                    />
+                  </p>
+                  <p className="mt-2 text-xs font-medium tracking-[0.02em] text-[#b5b2a8] sm:text-sm">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
