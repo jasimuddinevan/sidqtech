@@ -390,10 +390,14 @@ export function TriPracticeSystem({
             })}
           </div>
 
-          {/* Right Shared Architectural Stage — locked fixed height + scroll-scrubbed cross-glide */}
-          <div className="lg:col-span-7" role="tabpanel">
-            <div className="dark-panel flex flex-col overflow-hidden rounded-xl border border-stone-900/15 bg-[#111214] p-6 text-white shadow-[0_28px_68px_-24px_rgba(17,18,20,0.48)] sm:p-7 lg:h-[32.5rem]">
-              <div className="relative flex-1">
+          {/* Right Shared Architectural Stage — glossy glassmorphism + soft fonts + exact 520px height */}
+          <div className="relative lg:col-span-7" role="tabpanel">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-5 rounded-full bg-[radial-gradient(ellipse_at_26%_20%,rgba(243,213,135,0.22),rgba(190,175,145,0.08)_46%,transparent_74%)] blur-2xl"
+            />
+            <div className="dark-panel glossy-glass-stage glossy-soft-text flex flex-col overflow-hidden rounded-2xl p-6 text-white sm:p-7 lg:h-[32.5rem]">
+              <div className="relative flex-1 font-sans">
                 <div
                   ref={(el) => {
                     slideRefs.current[0] = el;
@@ -404,17 +408,17 @@ export function TriPracticeSystem({
                   } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                    <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
                       Active Practice
                     </p>
-                    <span className="font-mono text-[11px] text-stone-400">
+                    <span className="font-sans text-[11.5px] font-normal text-stone-300/85">
                       $10K–$250K+/mo Spend
                     </span>
                   </div>
-                  <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
+                  <h3 className="mt-1.5 font-display text-2xl font-medium tracking-[-0.015em] text-white sm:text-[1.75rem]">
                     Meta Ads Management
                   </h3>
-                  <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
+                  <p className="mt-2.5 text-[14px] font-normal leading-[1.64] text-[#e3e1da]">
                     Built for brands investing $10K–$250K+/mo that need repeatable creative
                     testing, server-side CAPI recovery, and daily margin guardrails.
                   </p>
@@ -428,29 +432,29 @@ export function TriPracticeSystem({
                     ].map((bullet) => (
                       <div
                         key={bullet}
-                        className="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4 text-xs leading-relaxed text-[#f2f0e8]"
+                        className="glossy-inner-well flex items-start gap-2.5 rounded-xl px-4 py-4 text-[12.5px] font-normal leading-relaxed text-[#f2f0e8]"
                       >
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f3d587]" aria-hidden="true" />
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f2dca2]" aria-hidden="true" />
                         <span>{bullet}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
                     <div className="flex items-center gap-6">
                       <div>
-                        <p className="font-display text-2xl font-semibold text-white">4.2x</p>
-                        <p className="text-[11px] text-stone-400">Blended ROAS</p>
+                        <p className="font-display text-2xl font-medium text-white">4.2x</p>
+                        <p className="font-sans text-[11.5px] text-stone-300/80">Blended ROAS</p>
                       </div>
                       <div className="h-8 w-px bg-white/12" aria-hidden="true" />
                       <div>
-                        <p className="font-display text-2xl font-semibold text-[#f3d587]">-38%</p>
-                        <p className="text-[11px] text-stone-400">Median nCAC</p>
+                        <p className="font-display text-2xl font-medium text-[#f2dca2]">-38%</p>
+                        <p className="font-sans text-[11.5px] text-stone-300/80">Median nCAC</p>
                       </div>
                     </div>
                     <Link
                       href={metaHref}
-                      className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                      className="inline-flex items-center gap-2 rounded-lg bg-white/95 px-5 py-2.5 font-sans text-sm font-medium text-[#050508] shadow-sm transition hover:bg-amber-200"
                     >
                       <span>View Practice</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -468,14 +472,14 @@ export function TriPracticeSystem({
                   } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                    <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
                       Core Software SEO Preview
                     </p>
-                    <span className="font-mono text-[11px] text-stone-400">
+                    <span className="font-sans text-[11.5px] font-normal text-stone-300/85">
                       Codebase-Level Architecture
                     </span>
                   </div>
-                  <h3 className="mt-1.5 font-display text-2xl font-semibold leading-[1.15] text-white sm:text-[1.75rem]">
+                  <h3 className="mt-1.5 font-display text-2xl font-medium leading-[1.15] tracking-[-0.015em] text-white sm:text-[1.75rem]">
                     SEO inside the core software system.
                   </h3>
 
@@ -492,10 +496,10 @@ export function TriPracticeSystem({
                           title={layer.title}
                           aria-label={layer.title}
                           onClick={() => setSeoLayerId(layer.id)}
-                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 font-mono text-[11px] transition ${
+                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 font-sans text-[11.5px] font-medium transition backdrop-blur-sm ${
                             selected
-                              ? "border-[#f3d587]/60 bg-[#f3d587]/12 text-[#f3d587]"
-                              : "border-white/12 bg-white/[0.03] text-stone-300 hover:border-white/25"
+                              ? "border-[#f2dca2]/55 bg-[#f2dca2]/14 text-[#f2dca2]"
+                              : "border-white/12 bg-white/[0.05] text-stone-200/85 hover:border-white/25 hover:bg-white/[0.09]"
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -505,21 +509,21 @@ export function TriPracticeSystem({
                     })}
                   </div>
 
-                  <div className="mt-4 rounded-lg border border-white/10 bg-[#09090b] p-4">
+                  <div className="glossy-inner-well mt-4 rounded-xl p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                      <span className="whitespace-nowrap font-mono text-[11px] text-[#f3d587]">
+                      <span className="whitespace-nowrap font-sans text-[12px] font-medium text-[#f2dca2]">
                         {activeSeoLayer.specTitle}
                       </span>
-                      <span className="font-mono text-[11px] text-[#b8d4be]">
+                      <span className="font-sans text-[11.5px] font-normal text-[#cbe1d0]">
                         {activeSeoLayer.statusBadge}
                       </span>
                     </div>
 
-                    <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.58] text-[#dcdad2]">
+                    <p className="mt-2.5 line-clamp-2 font-sans text-[13px] font-normal leading-[1.58] text-[#e3e1da]">
                       {activeSeoLayer.summary}
                     </p>
 
-                    <div className="mt-3 space-y-0.5 rounded-md border border-white/8 bg-white/[0.025] px-3 py-2 font-mono text-[11px] leading-[1.5] text-stone-200">
+                    <div className="mt-3 space-y-0.5 rounded-lg border border-white/10 bg-black/28 px-3 py-2 font-mono text-[11px] leading-[1.5] text-stone-200/95">
                       {activeSeoLayer.specLines.map((line) => (
                         <p key={line}>{line}</p>
                       ))}
@@ -528,23 +532,23 @@ export function TriPracticeSystem({
                     <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/10 pt-2.5">
                       {activeSeoLayer.telemetry.map((t) => (
                         <div key={t.label}>
-                          <p className="whitespace-nowrap font-display text-[15px] font-semibold text-white tabular-nums">
+                          <p className="whitespace-nowrap font-display text-[15px] font-medium text-white tabular-nums">
                             {t.value}
                           </p>
-                          <p className="text-[11px] text-stone-400">{t.label}</p>
+                          <p className="font-sans text-[11px] text-stone-300/80">{t.label}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                    <p className="text-xs text-stone-300">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                    <p className="font-sans text-[12px] text-stone-300/85">
                       Dedicated SEO practice page launching next.
                     </p>
                     <button
                       type="button"
                       onClick={onRequestSeoReview}
-                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg bg-white/95 px-5 py-2.5 font-sans text-sm font-medium text-[#050508] shadow-sm transition hover:bg-amber-200"
                     >
                       Request SEO Review
                     </button>
@@ -561,44 +565,44 @@ export function TriPracticeSystem({
                   } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                    <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
                       Opening Next
                     </p>
-                    <span className="font-mono text-[11px] text-stone-400">
+                    <span className="font-sans text-[11.5px] font-normal text-stone-300/85">
                       Next.js · App Router
                     </span>
                   </div>
-                  <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
+                  <h3 className="mt-1.5 font-display text-2xl font-medium tracking-[-0.015em] text-white sm:text-[1.75rem]">
                     Web Design &amp; Engineering
                   </h3>
-                  <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
+                  <p className="mt-2.5 text-[14px] font-normal leading-[1.64] text-[#e3e1da]">
                     Fast Next.js marketing sites and landing architectures built for paid social
                     conversion, editorial positioning, and zero-bloat Core Web Vitals.
                   </p>
 
-                  <div className="mt-6 divide-y divide-white/10 rounded-lg border border-white/10 bg-[#09090b] px-5">
+                  <div className="glossy-inner-well mt-6 divide-y divide-white/10 rounded-xl px-5">
                     {[
                       { label: "Mobile LCP", val: "0.9s – 1.1s" },
                       { label: "Layout Stability (CLS)", val: "0.00" },
                       { label: "Event Tracking", val: "Server CAPI + Webhooks" },
                       { label: "Theme & Accessibility", val: "Dual-theme · Keyboard-first" },
                     ].map((row) => (
-                      <div key={row.label} className="flex items-center justify-between py-4 text-sm">
-                        <span className="text-stone-300">{row.label}</span>
-                        <span className="font-mono text-xs font-semibold text-[#f3d587]">
+                      <div key={row.label} className="flex items-center justify-between py-4 text-[13.5px]">
+                        <span className="font-sans text-stone-200/90">{row.label}</span>
+                        <span className="font-sans text-[12.5px] font-medium text-[#f2dca2]">
                           {row.val}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                    <p className="text-xs text-stone-300">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                    <p className="font-sans text-[12px] text-stone-300/85">
                       Active Meta clients receive landing builds included.
                     </p>
                     <Link
                       href={webHref}
-                      className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                      className="inline-flex items-center gap-2 rounded-lg bg-white/95 px-5 py-2.5 font-sans text-sm font-medium text-[#050508] shadow-sm transition hover:bg-amber-200"
                     >
                       <span>Explore Web Design</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1144,6 +1144,150 @@ input[type="range"].vx-slider:focus-visible {
   border-color: rgba(18, 19, 22, 0.1) !important;
 }
 
+/* Glossy Glassmorphism Surface for OperatingTheatre & TriPracticeSystem cards */
+.glossy-glass-stage {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(24, 25, 31, 0.62) 38%,
+    rgba(13, 14, 18, 0.78) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
+    0 34px 84px -26px rgba(0, 0, 0, 0.78),
+    0 10px 30px -14px rgba(243, 213, 135, 0.12) !important;
+}
+
+.glossy-glass-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    transparent 48%
+  );
+}
+
+.glossy-glass-stage > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme="light"] .glossy-glass-stage {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 44, 52, 0.88) 0%,
+    rgba(20, 21, 26, 0.86) 44%,
+    rgba(12, 13, 17, 0.92) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 32px 72px -24px rgba(17, 18, 22, 0.42),
+    0 8px 22px -10px rgba(154, 107, 22, 0.18) !important;
+}
+
+.glossy-inner-well {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(9, 9, 12, 0.56) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(8, 8, 11, 0.62) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  color: #faf9f6 !important;
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well p {
+  color: #e4e2da !important;
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well .font-display {
+  color: #faf9f6 !important;
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well .text-\[\#f3d587\],
+:root[data-theme="light"] .dark-panel .glossy-inner-well .text-\[\#f2dca2\] {
+  color: #f2dca2 !important;
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well .text-\[\#b8d4be\] {
+  color: #b8d4be !important;
+}
+
+:root[data-theme="light"] .dark-panel .glossy-inner-well .text-stone-400 {
+  color: #b6b3aa !important;
+}
+
+/* Soft typography inside glossy glass instrument cards */
+.glossy-soft-text h3,
+.glossy-soft-text h4 {
+  font-weight: 500 !important;
+  letter-spacing: -0.015em !important;
+}
+
+:root[data-theme="light"] .glossy-glass-stage .text-white,
+:root[data-theme="light"] .glossy-glass-stage .text-white\/95 {
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#e3e1da\],
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#ebe9e2\],
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#f2f0e8\],
+:root[data-theme="light"] .glossy-glass-stage .text-stone-200\/90,
+:root[data-theme="light"] .glossy-glass-stage .text-stone-200\/85,
+:root[data-theme="light"] .glossy-glass-stage .text-stone-200\/95 {
+  color: #e6e4dd !important;
+}
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#c4c1b8\],
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#c2bfb6\],
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#b0aea6\],
+:root[data-theme="light"] .glossy-glass-stage .text-stone-300\/85,
+:root[data-theme="light"] .glossy-glass-stage .text-stone-300\/80 {
+  color: #c2bfb6 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#f2dca2\] {
+  color: #f2dca2 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#cbe1d0\] {
+  color: #cbe1d0 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#e5b3ac\],
+:root[data-theme="light"] .glossy-glass-stage .text-\[\#f2dbd7\] {
+  color: #f0cfc9 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage a.bg-white\/95,
+:root[data-theme="light"] .glossy-glass-stage button.bg-white\/95 {
+  background-color: rgba(250, 249, 246, 0.96) !important;
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] .glossy-glass-stage a.bg-white\/95:hover,
+:root[data-theme="light"] .glossy-glass-stage button.bg-white\/95:hover {
+  background-color: #fde68a !important;
+}
+
 /* Preserve dark obsidian polarity inside interactive instrument stages in light mode */
 :root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] {
   background-color: #09090b !important;

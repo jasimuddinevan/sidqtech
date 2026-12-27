@@ -51,19 +51,19 @@ const COMPOUND_CURVE_PATH =
 
 function StageVisual({ stageIndex }: { stageIndex: number }) {
   if (stageIndex === 0) {
-    // 01 Diagnose — Tracking Health & Spend Leak Map
+    // Diagnose — Tracking Health & Spend Leak Map
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="space-y-6 font-sans">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+            <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
               Audit Diagnostic
             </p>
-            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+            <h4 className="mt-1 font-display text-[21px] font-medium tracking-[-0.015em] text-white/95">
               Signal Loss &amp; Waste Baseline
             </h4>
           </div>
-          <span className="rounded-md border border-[#dca59e]/35 bg-[#9c4a42]/15 px-2.5 py-1 font-mono text-[11px] text-[#f0d3cf]">
+          <span className="rounded-full border border-[#dca59e]/30 bg-[#9c4a42]/18 px-3 py-1 font-sans text-[11.5px] font-medium text-[#f2dbd7] backdrop-blur-sm">
             EMQ 5.8 → 9.4 Target
           </span>
         </div>
@@ -76,24 +76,24 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
             { label: "Margin Headroom Recovered", pct: 86, val: "Identified", bad: false },
           ].map((row, idx) => (
             <div key={row.label}>
-              <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
-                <span className="font-medium text-[#e5e3db]">{row.label}</span>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12.5px]">
+                <span className="font-normal text-[#ebe9e2]">{row.label}</span>
                 <span
-                  className={`font-mono font-semibold tabular-nums ${
-                    row.bad ? "text-[#dca59e]" : "text-[#f3d587]"
+                  className={`font-sans font-medium tabular-nums ${
+                    row.bad ? "text-[#e5b3ac]" : "text-[#f2dca2]"
                   }`}
                 >
                   {row.val}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.11]">
                 <motion.div
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.55, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
                   style={{ width: `${row.pct}%`, transformOrigin: "left" }}
                   className={`h-full rounded-full ${
-                    row.bad ? "bg-[#c87d74]" : "bg-gradient-to-r from-amber-500 to-[#f3d587]"
+                    row.bad ? "bg-[#c87d74]" : "bg-gradient-to-r from-amber-400/90 to-[#f3d587]"
                   }`}
                 />
               </div>
@@ -107,17 +107,17 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
   if (stageIndex === 1) {
     // Build — Continuous Live SVG Pipeline Diagram
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="space-y-6 font-sans">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+            <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
               System Architecture
             </p>
-            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+            <h4 className="mt-1 font-display text-[21px] font-medium tracking-[-0.015em] text-white/95">
               Linked Acquisition Pipeline
             </h4>
           </div>
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#b8d4be]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#b8d4be]/25 bg-[#b8d4be]/10 px-3 py-1 font-sans text-[11.5px] font-medium text-[#cbe1d0]">
             <span
               aria-hidden="true"
               className="svg-live-dot h-1.5 w-1.5 rounded-full bg-[#b8d4be]"
@@ -244,21 +244,21 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
             ))}
           </g>
 
-          {/* Nodes */}
+          {/* Soft translucent glass nodes */}
           <g>
             <rect
               x="8"
               y="34"
               width="142"
               height="56"
-              rx="8"
-              fill="#17181c"
-              stroke="rgba(255,255,255,0.16)"
+              rx="10"
+              fill="rgba(255,255,255,0.06)"
+              stroke="rgba(255,255,255,0.18)"
             />
-            <text x="24" y="57" fill="#f3d587" fontSize="11" fontFamily="monospace">
-              CREATIVE
+            <text x="24" y="57" fill="#f2dca2" fontSize="11" fontWeight="500" fontFamily="var(--font-sans)">
+              Creative
             </text>
-            <text x="24" y="75" fill="#faf9f6" fontSize="12" fontWeight="600">
+            <text x="24" y="75" fill="#faf9f6" fontSize="12" fontWeight="500" fontFamily="var(--font-sans)">
               Weekly Sprint Matrix
             </text>
           </g>
@@ -268,14 +268,14 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
               y="120"
               width="142"
               height="56"
-              rx="8"
-              fill="#17181c"
-              stroke="rgba(255,255,255,0.16)"
+              rx="10"
+              fill="rgba(255,255,255,0.06)"
+              stroke="rgba(255,255,255,0.18)"
             />
-            <text x="24" y="143" fill="#f3d587" fontSize="11" fontFamily="monospace">
-              LANDERS
+            <text x="24" y="143" fill="#f2dca2" fontSize="11" fontWeight="500" fontFamily="var(--font-sans)">
+              Landers
             </text>
-            <text x="24" y="161" fill="#faf9f6" fontSize="12" fontWeight="600">
+            <text x="24" y="161" fill="#faf9f6" fontSize="12" fontWeight="500" fontFamily="var(--font-sans)">
               0.9s Offer Pages
             </text>
           </g>
@@ -285,15 +285,15 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
               y="73"
               width="130"
               height="64"
-              rx="8"
-              fill="#1e1b14"
-              stroke="rgba(243,213,135,0.6)"
+              rx="10"
+              fill="rgba(243,213,135,0.1)"
+              stroke="rgba(243,213,135,0.52)"
             />
             <circle cx="340" cy="87" r="2.6" fill="#f3d587" className="svg-live-dot" />
-            <text x="241" y="99" fill="#f3d587" fontSize="11" fontFamily="monospace">
-              CORE SIGNAL
+            <text x="241" y="99" fill="#f2dca2" fontSize="11" fontWeight="500" fontFamily="var(--font-sans)">
+              Core Signal
             </text>
-            <text x="241" y="119" fill="#ffffff" fontSize="13" fontWeight="600">
+            <text x="241" y="119" fill="#ffffff" fontSize="13" fontWeight="500" fontFamily="var(--font-sans)">
               Server CAPI
             </text>
           </g>
@@ -303,15 +303,15 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
               y="73"
               width="146"
               height="64"
-              rx="8"
-              fill="#17181c"
-              stroke="rgba(184,212,190,0.5)"
+              rx="10"
+              fill="rgba(184,212,190,0.08)"
+              stroke="rgba(184,212,190,0.45)"
             />
             <circle cx="536" cy="87" r="2.6" fill="#b8d4be" className="svg-live-dot" />
-            <text x="421" y="99" fill="#b8d4be" fontSize="11" fontFamily="monospace">
-              OUTPUT
+            <text x="421" y="99" fill="#cbe1d0" fontSize="11" fontWeight="500" fontFamily="var(--font-sans)">
+              Output
             </text>
-            <text x="421" y="119" fill="#ffffff" fontSize="13" fontWeight="600">
+            <text x="421" y="119" fill="#ffffff" fontSize="13" fontWeight="500" fontFamily="var(--font-sans)">
               Clean Bidding
             </text>
           </g>
@@ -321,19 +321,21 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
   }
 
   if (stageIndex === 2) {
-    // 03 Report — Platform Vanity ROAS vs Real P&L Reconciliation
+    // Report — Platform Vanity ROAS vs Real P&L Reconciliation
     return (
-      <div className="space-y-5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="space-y-5 font-sans">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+            <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
               Monday Reconciliation
             </p>
-            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+            <h4 className="mt-1 font-display text-[21px] font-medium tracking-[-0.015em] text-white/95">
               Truth vs. Platform Claims
             </h4>
           </div>
-          <span className="font-mono text-[11px] text-[#b5b2a8]">Illustrative P&amp;L</span>
+          <span className="font-sans text-[11.5px] font-normal text-[#c2bfb6]">
+            Illustrative P&amp;L
+          </span>
         </div>
 
         <div className="divide-y divide-white/10">
@@ -347,11 +349,13 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
               key={row.metric}
               className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:items-center sm:gap-3"
             >
-              <span className="text-xs font-semibold text-white sm:col-span-4">{row.metric}</span>
-              <span className="font-mono text-xs text-[#a8a69e] line-through sm:col-span-4">
+              <span className="text-[12.5px] font-medium text-white/95 sm:col-span-4">
+                {row.metric}
+              </span>
+              <span className="font-sans text-[12px] text-[#b0aea6] line-through sm:col-span-4">
                 {row.claim}
               </span>
-              <span className="font-mono text-xs font-semibold text-[#f3d587] sm:col-span-4 sm:text-right">
+              <span className="font-sans text-[12.5px] font-medium text-[#f2dca2] tabular-nums sm:col-span-4 sm:text-right">
                 {row.truth}
               </span>
             </div>
@@ -361,19 +365,19 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
     );
   }
 
-  // 04 Compound — Scale Curve SVG
+  // Compound — Scale Curve SVG
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
+    <div className="space-y-5 font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+          <p className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#f2dca2]">
             Margin-Protected Scale
           </p>
-          <h4 className="mt-1 font-display text-xl font-semibold text-white">
+          <h4 className="mt-1 font-display text-[21px] font-medium tracking-[-0.015em] text-white/95">
             90-Day Spend &amp; Profit Ramp
           </h4>
         </div>
-        <span className="rounded-md border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 font-mono text-[11px] text-[#f3d587]">
+        <span className="rounded-full border border-amber-200/30 bg-amber-200/12 px-3 py-1 font-sans text-[11.5px] font-medium text-[#f2dca2]">
           Guardrails Active
         </span>
       </div>
@@ -423,23 +427,23 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
             <animateMotion dur="3.4s" repeatCount="indefinite" path={COMPOUND_CURVE_PATH} />
           </circle>
         </g>
-        <text x="8" y="144" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 1</text>
-        <text x="235" y="114" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 45</text>
-        <text x="458" y="16" fill="#f3d587" fontSize="11" fontFamily="monospace">Day 90+</text>
+        <text x="8" y="144" fill="#b8b5ac" fontSize="11" fontFamily="var(--font-sans)">Day 1</text>
+        <text x="235" y="114" fill="#b8b5ac" fontSize="11" fontFamily="var(--font-sans)">Day 45</text>
+        <text x="458" y="16" fill="#f2dca2" fontSize="11" fontWeight="500" fontFamily="var(--font-sans)">Day 90+</text>
       </svg>
 
       <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-center">
         <div>
-          <p className="font-display text-lg font-semibold text-white">Weekly</p>
-          <p className="text-[11px] text-[#b5b2a8]">Hook refresh</p>
+          <p className="font-display text-lg font-medium text-white">Weekly</p>
+          <p className="font-sans text-[11.5px] text-[#c2bfb6]">Hook refresh</p>
         </div>
         <div>
-          <p className="font-display text-lg font-semibold text-[#f3d587]">Daily</p>
-          <p className="text-[11px] text-[#b5b2a8]">MER guardrails</p>
+          <p className="font-display text-lg font-medium text-[#f2dca2]">Daily</p>
+          <p className="font-sans text-[11.5px] text-[#c2bfb6]">MER guardrails</p>
         </div>
         <div>
-          <p className="font-display text-lg font-semibold text-[#b8d4be]">94%</p>
-          <p className="text-[11px] text-[#b5b2a8]">12-mo retention</p>
+          <p className="font-display text-lg font-medium text-[#cbe1d0]">94%</p>
+          <p className="font-sans text-[11.5px] text-[#c2bfb6]">12-mo retention</p>
         </div>
       </div>
     </div>
@@ -655,9 +659,13 @@ export function OperatingTheatre() {
               </div>
             </div>
 
-            {/* Right Shared Scroll-Scrubbed Cross-Glide Stage */}
-            <div className="lg:col-span-7">
-              <div className="theatre-stage dark-panel relative overflow-hidden rounded-xl border border-white/14 bg-[#121318] p-6 shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)] sm:p-9">
+            {/* Right Shared Scroll-Scrubbed Glossy Glass Stage */}
+            <div className="relative lg:col-span-7">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(ellipse_at_28%_22%,rgba(243,213,135,0.16),rgba(200,208,225,0.06)_45%,transparent_72%)] blur-2xl"
+              />
+              <div className="theatre-stage dark-panel glossy-glass-stage glossy-soft-text relative overflow-hidden rounded-2xl p-6 sm:p-9">
                 <div className="relative lg:min-h-[19.5rem]">
                   {STAGES.map((stage, idx) => (
                     <div
@@ -676,10 +684,10 @@ export function OperatingTheatre() {
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
-                    {current.label} · Output: <strong className="text-white">{current.output}</strong>
+                  <span className="font-sans text-[12px] text-[#c4c1b8]">
+                    {current.label} · Output: <strong className="font-medium text-white/95">{current.output}</strong>
                   </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[#f3d587]">
+                  <span className="inline-flex items-center gap-1 font-sans font-medium text-[#f2dca2]">
                     <span>{activeIndex < 3 ? "Keep scrolling" : "Next: Three Practices"}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
