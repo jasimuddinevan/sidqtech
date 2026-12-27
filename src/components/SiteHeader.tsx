@@ -17,9 +17,7 @@ interface SiteHeaderProps {
 
 interface MegaLinkItem {
   label: string;
-  desc: string;
   href: string;
-  badge?: string;
 }
 
 interface MegaColumn {
@@ -85,120 +83,59 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const megaColumns: readonly MegaColumn[] = [
     {
       heading: "Menu",
-      rowOneTitle: "Core Pages",
+      rowOneTitle: "Pages",
       rowOne: [
-        {
-          label: "Home Overview",
-          desc: "Growth architecture & live P&L thesis",
-          href: homeHref,
-        },
-        {
-          label: "Meta Ads Practice",
-          desc: "Creative sprints & CAPI attribution",
-          href: metaHref,
-        },
+        { label: "Home", href: homeHref },
+        { label: "Meta Ads", href: metaHref },
+        { label: "Web Design", href: webHref },
       ],
-      rowTwoTitle: "Explore",
+      rowTwoTitle: "Company",
       rowTwo: [
-        {
-          label: "Web Design & Engineering",
-          desc: "Sub-second Next.js landing systems",
-          href: webHref,
-        },
-        {
-          label: "Client Case Studies",
-          desc: "Verified revenue & nCAC outcomes",
-          href: `${homeHref}#case-studies`,
-        },
+        { label: "Client Work", href: `${homeHref}#case-studies` },
+        { label: "Operating System", href: `${homeHref}#what-we-do` },
+        { label: "Why Sidq Tech", href: `${homeHref}#why-us` },
       ],
     },
     {
       heading: "Products",
-      rowOneTitle: "Acquisition & Search",
+      rowOneTitle: "Core",
       rowOne: [
-        {
-          label: "Meta Ads",
-          desc: "Margin-governed paid social systems",
-          href: metaHref,
-          badge: "Active",
-        },
-        {
-          label: "Architectural SEO",
-          desc: "SSR crawl budgets & JSON-LD graphs",
-          href: `${homeHref}#software-seo`,
-        },
+        { label: "Meta Ads", href: metaHref },
+        { label: "Architectural SEO", href: `${homeHref}#software-seo` },
       ],
-      rowTwoTitle: "Engineering & Security",
+      rowTwoTitle: "Systems",
       rowTwo: [
-        {
-          label: "Web Engineering",
-          desc: "Sub-second Next.js landing systems",
-          href: webHref,
-        },
-        {
-          label: "AAS - AI-Proof Application Security",
-          desc: "Adversarial sandbox & live hardening",
-          href: `${homeHref}#book-audit`,
-          badge: "Next",
-        },
+        { label: "Web Engineering", href: webHref },
+        { label: "AAS - AI-Proof Application Security", href: `${homeHref}#book-audit` },
       ],
     },
     {
       heading: "Resources",
-      rowOneTitle: "Interactive Tools",
+      rowOneTitle: "Diagnostics",
       rowOne: [
-        {
-          label: "ROI & Margin Calculator",
-          desc: "Model allowable CAC & MER targets",
-          href: `${metaHref}#calculator`,
-        },
-        {
-          label: "Leak → Margin Diagnostic",
-          desc: "Compare common bottlenecks side by side",
-          href: `${homeHref}#problems`,
-        },
+        { label: "ROI Calculator", href: `${metaHref}#calculator` },
+        { label: "Before / After Leaks", href: `${homeHref}#problems` },
+        { label: "First 90 Days", href: `${metaHref}#process` },
       ],
-      rowTwoTitle: "Execution Playbooks",
+      rowTwoTitle: "Playbooks",
       rowTwo: [
-        {
-          label: "Creative Funnel Telemetry",
-          desc: "Hook, hold & post-click benchmarks",
-          href: `${metaHref}#creative-funnel`,
-        },
-        {
-          label: "First 90 Days Roadmap",
-          desc: "Week-by-week audit through scale",
-          href: `${metaHref}#process`,
-        },
+        { label: "Creative Funnel", href: `${metaHref}#creative-funnel` },
+        { label: "Industries", href: `${homeHref}#industries` },
       ],
     },
     {
       heading: "Docs (Blog)",
-      rowOneTitle: "Architecture Notes",
+      rowOneTitle: "Architecture",
       rowOne: [
-        {
-          label: "MER vs. Platform ROAS",
-          desc: "Reconciling spend against real profit",
-          href: `${homeHref}#why-us`,
-        },
-        {
-          label: "Server-Side CAPI & EMQ 9.0+",
-          desc: "Recovering missed checkout events",
-          href: `${metaHref}#engine`,
-        },
+        { label: "MER vs. Platform ROAS", href: `${homeHref}#why-us` },
+        { label: "Server-Side CAPI", href: `${metaHref}#engine` },
+        { label: "Core Web Vitals CI Gates", href: `${homeHref}#services` },
       ],
-      rowTwoTitle: "Guides & Answers",
+      rowTwoTitle: "Reference",
       rowTwo: [
-        {
-          label: "Core Web Vitals CI Gates",
-          desc: "Automated LCP & CLS deploy checks",
-          href: `${homeHref}#services`,
-        },
-        {
-          label: "Operator FAQ",
-          desc: "Engagement terms, timelines & scope",
-          href: `${homeHref}#faq`,
-        },
+        { label: "Operator FAQ", href: `${homeHref}#faq` },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
       ],
     },
   ];
@@ -253,10 +190,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </Link>
 
               {/* Product Hover Mega-Menu Trigger */}
-              <div
-                onMouseEnter={openMegaMenu}
-                className="relative"
-              >
+              <div onMouseEnter={openMegaMenu} className="relative">
                 <button
                   type="button"
                   aria-expanded={productOpen}
@@ -349,7 +283,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
             </div>
           </div>
 
-          {/* Desktop Product Hover Mega Menu (4 Columns x 2 Rows) */}
+          {/* Desktop Product Hover Mega Menu — Large Airy 4-Column x 2-Row Architecture */}
           <AnimatePresence>
             {productOpen && (
               <motion.div
@@ -358,88 +292,85 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 aria-label="Product, resources, and documentation navigation"
                 onMouseEnter={openMegaMenu}
                 onMouseLeave={scheduleCloseMegaMenu}
-                initial={{ opacity: 0, y: -6, scale: 0.992 }}
+                initial={{ opacity: 0, y: -6, scale: 0.994 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.995 }}
+                exit={{ opacity: 0, y: -4, scale: 0.996 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="hidden pt-2 md:block"
               >
-                <div className="mega-menu-panel rounded-xl border border-white/12 bg-[#0b0c10]/96 p-6 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.88)] backdrop-blur-2xl">
-                  <div className="grid grid-cols-4 gap-6 divide-x divide-white/8">
-                    {megaColumns.map((col, colIdx) => (
-                      <div
+                <div className="mega-menu-panel rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] backdrop-blur-2xl lg:px-11 lg:py-10">
+                  {/* Column Titles */}
+                  <div className="grid grid-cols-4 gap-8">
+                    {megaColumns.map((col) => (
+                      <p
                         key={col.heading}
-                        className={colIdx > 0 ? "pl-6" : ""}
+                        className="mega-col-title font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-white/95"
                       >
-                        <p className="font-display text-[13px] font-semibold tracking-[-0.01em] text-[#f3d587]">
-                          {col.heading}
+                        {col.heading}
+                      </p>
+                    ))}
+                  </div>
+
+                  {/* Row 1 across all 4 columns */}
+                  <div className="mega-divider mt-5 grid grid-cols-4 gap-8 border-b border-white/[0.07] pb-8">
+                    {megaColumns.map((col) => (
+                      <div key={`${col.heading}-r1`}>
+                        <p className="mega-row-label font-sans text-[11px] font-medium text-[#7e7d78]">
+                          {col.rowOneTitle}
                         </p>
-
-                        {/* Row 1 */}
-                        <div className="mt-3.5">
-                          <p className="mega-desc px-2 font-sans text-[11px] font-medium tracking-[0.02em] text-[#a8a69e]">
-                            {col.rowOneTitle}
-                          </p>
-                          <ul className="mt-1.5 space-y-1">
-                            {col.rowOne.map((item) => (
-                              <li key={item.label}>
-                                <Link
-                                  href={item.href}
-                                  onClick={() => setProductOpen(false)}
-                                  className="mega-item block rounded-lg px-2 py-2 transition hover:bg-white/[0.06]"
-                                >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <span className="font-nav text-[13.5px] font-medium leading-[1.3] tracking-[-0.01em] text-white">
-                                      {item.label}
-                                    </span>
-                                    {item.badge && (
-                                      <span className="mega-badge shrink-0 rounded-full border border-amber-300/35 bg-amber-300/12 px-2 py-[1px] font-sans text-[10.5px] font-medium leading-[1.2] text-[#f3d587]">
-                                        {item.badge}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="mega-desc mt-0.5 font-sans text-[11.5px] leading-[1.45] text-[#b5b2a8]">
-                                    {item.desc}
-                                  </p>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Row 2 */}
-                        <div className="mega-divider mt-4 border-t border-white/8 pt-3.5">
-                          <p className="mega-desc px-2 font-sans text-[11px] font-medium tracking-[0.02em] text-[#a8a69e]">
-                            {col.rowTwoTitle}
-                          </p>
-                          <ul className="mt-1.5 space-y-1">
-                            {col.rowTwo.map((item) => (
-                              <li key={item.label}>
-                                <Link
-                                  href={item.href}
-                                  onClick={() => setProductOpen(false)}
-                                  className="mega-item block rounded-lg px-2 py-2 transition hover:bg-white/[0.06]"
-                                >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <span className="font-nav text-[13.5px] font-medium leading-[1.3] tracking-[-0.01em] text-white">
-                                      {item.label}
-                                    </span>
-                                    {item.badge && (
-                                      <span className="mega-badge shrink-0 rounded-full border border-amber-300/35 bg-amber-300/12 px-2 py-[1px] font-sans text-[10.5px] font-medium leading-[1.2] text-[#f3d587]">
-                                        {item.badge}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="mega-desc mt-0.5 font-sans text-[11.5px] leading-[1.45] text-[#b5b2a8]">
-                                    {item.desc}
-                                  </p>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                        <ul className="mt-3 space-y-1">
+                          {col.rowOne.map((item) => (
+                            <li key={item.label}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setProductOpen(false)}
+                                className="mega-link font-nav block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-normal tracking-[-0.005em] text-[#d8d6cf] transition hover:bg-white/[0.045] hover:text-white"
+                              >
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     ))}
+                  </div>
+
+                  {/* Row 2 across all 4 columns */}
+                  <div className="grid grid-cols-4 gap-8 pt-8">
+                    {megaColumns.map((col) => (
+                      <div key={`${col.heading}-r2`}>
+                        <p className="mega-row-label font-sans text-[11px] font-medium text-[#7e7d78]">
+                          {col.rowTwoTitle}
+                        </p>
+                        <ul className="mt-3 space-y-1">
+                          {col.rowTwo.map((item) => (
+                            <li key={item.label}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setProductOpen(false)}
+                                className="mega-link font-nav block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-normal leading-[1.35] tracking-[-0.005em] text-[#d8d6cf] transition hover:bg-white/[0.045] hover:text-white"
+                              >
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Subtle architectural bottom hairline */}
+                  <div className="mega-divider mt-9 flex items-center justify-between border-t border-white/[0.07] pt-5 text-[11.5px]">
+                    <span className="mega-muted font-sans text-[#8a8880]">
+                      {SITE.legalName} · Direct Operator Architecture
+                    </span>
+                    <a
+                      href={`mailto:${SITE.email}`}
+                      onClick={() => setProductOpen(false)}
+                      className="mega-link font-nav text-[#c8c5bc] transition hover:text-white"
+                    >
+                      {SITE.email}
+                    </a>
                   </div>
                 </div>
               </motion.div>
@@ -486,7 +417,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                       {megaColumns.slice(1).map((col) => (
                         <div key={col.heading}>
-                          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f3d587]">
+                          <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
                             {col.heading}
                           </p>
                           <div className="mt-1.5 flex flex-col gap-1">
@@ -495,7 +426,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                                 key={item.label}
                                 href={item.href}
                                 onClick={() => setMobileOpen(false)}
-                                className="rounded px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/5"
+                                className="rounded px-2 py-1.5 text-xs text-slate-200 hover:bg-white/5"
                               >
                                 {item.label}
                               </Link>
