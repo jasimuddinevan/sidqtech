@@ -7,9 +7,7 @@ import { ArrowDownRight, ArrowRight, Check, FileText, Play, TrendingUp } from "l
 import type { RegionCode } from "@/lib/geo";
 import {
   CASE_STUDIES,
-  CLIENT_REVIEWS,
   META_FAQS,
-  ROADMAP_PHASES,
   type CaseStudy,
 } from "@/lib/site-config";
 import { MetaSignalCanvas } from "@/components/MetaSignalCanvas";
@@ -19,7 +17,6 @@ import {
   AnimatedCounter,
   ScrollParallax,
   ScrollReveal,
-  ScrollRoadmapTrack,
 } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
 import { ChapterFrame, ChapterRail, ScrollyPillars } from "@/components/ScrollyEngine";
@@ -30,6 +27,7 @@ import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { MetaCreativeFunnel } from "@/components/MetaCreativeFunnel";
+import { ClientReferencesSticky, RoadmapStickyBand } from "@/components/MetaStickySections";
 
 interface MetaAdsPageProps {
   region: RegionCode;
@@ -432,89 +430,11 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
           </div>
         </section>
 
-        {/* ================= CLIENT REFERENCES ================= */}
-        <section className="chapter-slate relative overflow-hidden py-24 sm:py-28">
-          <SectionBackdrop theme="slate" texture="diag" />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <ScrollReveal className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-                Client references.
-              </h2>
-            </ScrollReveal>
+        {/* ================= CLIENT REFERENCES (Sticky Slide Stack) ================= */}
+        <ClientReferencesSticky />
 
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {CLIENT_REVIEWS.map((review, idx) => (
-                <InteractiveCard
-                  key={review.author}
-                  delay={idx * 0.06}
-                  className="liquid-glass-card flex h-full flex-col rounded-xl border-white/12 bg-[#13151a]"
-                >
-                  <blockquote className="flex h-full flex-col justify-between p-7">
-                    <div>
-                      <p className="font-mono text-xs font-medium text-[#f3d587]">
-                        {review.result}
-                      </p>
-                      <p className="mt-4 text-[15px] leading-[1.68] text-[#ebe9e1]">
-                        &ldquo;{review.quote}&rdquo;
-                      </p>
-                    </div>
-                    <footer className="mt-7 border-t border-white/12 pt-5">
-                      <p className="text-sm font-semibold text-white">{review.author}</p>
-                      <p className="text-xs text-[#b5b2a8]">{review.role}</p>
-                    </footer>
-                  </blockquote>
-                </InteractiveCard>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 90-DAY EXECUTION TIMELINE (Platinum Light Chapter) ================= */}
-        <section
-          id="process"
-          className="chapter-platinum relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
-        >
-          <SectionBackdrop theme="platinum" texture="dot-light" />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <ScrollReveal className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-[#0d0e11] sm:text-5xl">
-                First 90 days.
-              </h2>
-            </ScrollReveal>
-
-            <ScrollRoadmapTrack tone="light" className="mt-12">
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                {ROADMAP_PHASES.map((step, idx) => (
-                  <InteractiveCard
-                    key={step.phase}
-                    delay={idx * 0.06}
-                    tone="light"
-                    className="light-surface-card flex h-full flex-col justify-between rounded-xl p-6"
-                  >
-                    <div>
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a6b16]">
-                        {step.phase}
-                      </p>
-                      <h3 className="mt-3 font-display text-xl font-semibold text-[#0d0e11]">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-[1.65] text-[#36383f]">
-                        {step.description}
-                      </p>
-                    </div>
-                    <ul className="mt-6 space-y-2 border-t border-stone-900/10 pt-4">
-                      {step.deliverables.map((item) => (
-                        <li key={item} className="text-xs font-semibold text-[#1e2024]">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </InteractiveCard>
-                ))}
-              </div>
-            </ScrollRoadmapTrack>
-          </div>
-        </section>
+        {/* ================= 90-DAY EXECUTION TIMELINE (Sticky Scrubbed Focus) ================= */}
+        <RoadmapStickyBand />
 
         {/* ================= FAQ ================= */}
         <section id="faq" className="chapter-indigo relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
