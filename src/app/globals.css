@@ -1062,9 +1062,25 @@ input[type="range"].vx-slider:focus-visible {
   );
 }
 :root[data-theme="light"] .cobe-city-label {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(18, 19, 22, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(18, 19, 22, 0.16);
   color: #1a1b1f;
+}
+.cobe-city-label:hover,
+.cobe-city-label-active {
+  border-color: rgba(243, 213, 135, 0.72) !important;
+  background: rgba(14, 15, 20, 0.94) !important;
+  color: #ffffff !important;
+}
+:root[data-theme="light"] .cobe-city-label:hover,
+:root[data-theme="light"] .cobe-city-label-active {
+  border-color: rgba(154, 107, 22, 0.65) !important;
+  background: #ffffff !important;
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] .cobe-city-label > span.bg-white {
+  background-color: #34363c !important;
+  box-shadow: none !important;
 }
 
 /* ---------- New Motion Architecture Styles (Scroll Cue, Spine, Kinetic Statement, Hairline FAQ) ---------- */

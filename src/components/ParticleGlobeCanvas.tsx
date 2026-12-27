@@ -2,25 +2,110 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import createGlobe, { type Arc, type Marker } from "cobe";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 interface HubCity {
   id: string;
   name: string;
+  region: string;
+  timezone: string;
+  focus: string;
+  overlap: string;
+  phi: number;
   location: [number, number];
   size: number;
 }
 
 const HUB_CITIES: readonly HubCity[] = [
-  { id: "ny", name: "New York", location: [40.7128, -74.006], size: 0.058 },
-  { id: "la", name: "Los Angeles", location: [34.0522, -118.2437], size: 0.044 },
-  { id: "lon", name: "London", location: [51.5074, -0.1278], size: 0.06 },
-  { id: "dxb", name: "Dubai", location: [25.2048, 55.2708], size: 0.054 },
-  { id: "dac", name: "Dhaka", location: [23.8103, 90.4125], size: 0.054 },
-  { id: "sin", name: "Singapore", location: [1.3521, 103.8198], size: 0.048 },
-  { id: "tyo", name: "Tokyo", location: [35.6762, 139.6503], size: 0.052 },
-  { id: "syd", name: "Sydney", location: [-33.8688, 151.2093], size: 0.044 },
+  {
+    id: "ny",
+    name: "New York",
+    region: "Americas Hub",
+    timezone: "UTC-5 · EST/EDT",
+    focus: "DTC, SaaS & B2B paid acquisition pacing",
+    overlap: "Daily North America review window",
+    phi: -1.35,
+    location: [40.7128, -74.006],
+    size: 0.058,
+  },
+  {
+    id: "la",
+    name: "Los Angeles",
+    region: "West Coast",
+    timezone: "UTC-8 · PST/PDT",
+    focus: "Creator-led UGC & brand creative testing",
+    overlap: "Pacific afternoon briefing support",
+    phi: -2.05,
+    location: [34.0522, -118.2437],
+    size: 0.044,
+  },
+  {
+    id: "lon",
+    name: "London",
+    region: "Europe Hub",
+    timezone: "UTC+0 · GMT/BST",
+    focus: "Cross-border Meta scale & technical SEO",
+    overlap: "UK & EU full business-day overlap",
+    phi: -0.05,
+    location: [51.5074, -0.1278],
+    size: 0.06,
+  },
+  {
+    id: "dxb",
+    name: "Dubai",
+    region: "MENA Hub",
+    timezone: "UTC+4 · GST",
+    focus: "High-AOV regional e-commerce scaling",
+    overlap: "MENA & South Asia bridge hours",
+    phi: 0.95,
+    location: [25.2048, 55.2708],
+    size: 0.054,
+  },
+  {
+    id: "dac",
+    name: "Dhaka",
+    region: "Engineering Hub",
+    timezone: "UTC+6 · BST",
+    focus: "Core software SEO, Next.js & CAPI engineering",
+    overlap: "Dedicated build & QA sprint desk",
+    phi: 1.55,
+    location: [23.8103, 90.4125],
+    size: 0.054,
+  },
+  {
+    id: "sin",
+    name: "Singapore",
+    region: "SEA Hub",
+    timezone: "UTC+8 · SGT",
+    focus: "Multi-market SaaS attribution & analytics",
+    overlap: "APAC morning reporting window",
+    phi: 1.82,
+    location: [1.3521, 103.8198],
+    size: 0.048,
+  },
+  {
+    id: "tyo",
+    name: "Tokyo",
+    region: "East Asia Hub",
+    timezone: "UTC+9 · JST",
+    focus: "Landing conversion speed & creative sprints",
+    overlap: "APAC mid-day performance checks",
+    phi: 2.42,
+    location: [35.6762, 139.6503],
+    size: 0.052,
+  },
+  {
+    id: "syd",
+    name: "Sydney",
+    region: "Oceania Hub",
+    timezone: "UTC+10 · AEST",
+    focus: "E-commerce lifecycle & margin retention",
+    overlap: "ANZ launch & weekly pacing reviews",
+    phi: 2.65,
+    location: [-33.8688, 151.2093],
+    size: 0.044,
+  },
 ];
 
 const BASE_MARKERS: Marker[] = HUB_CITIES.map((city) => ({
@@ -97,8 +182,17 @@ export function ParticleGlobeCanvas({
   const focusPhiRef = useRef<number | null>(focusPhi);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [hoveredCityId, setHoveredCityId] = useState<string | null>(null);
+  const [pinnedCityId, setPinnedCityId] = useState<string | null>(null);
   const theme = useTheme();
   const isLight = theme === "light";
+
+  const activeCityId = pinnedCityId ?? hoveredCityId;
+  const activeCity = HUB_CITIES.find((c) => c.id === activeCityId) ?? null;
+
+  useEffect(() => {
+    pausedRef.current = isPaused || Boolean(activeCityId);
+  }, [isPaused, activeCityId]);
 
   useEffect(() => {
     focusPhiRef.current = focusPhi;
@@ -109,10 +203,6 @@ export function ParticleGlobeCanvas({
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot
   );
-
-  useEffect(() => {
-    pausedRef.current = isPaused;
-  }, [isPaused]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -148,14 +238,14 @@ export function ParticleGlobeCanvas({
       dark: isLight ? 0 : 1,
       diffuse: isLight ? 1.0 : 1.45,
       mapSamples: size < 380 ? 14000 : 22000,
-      mapBrightness: isLight ? 3.2 : 7.2,
-      mapBaseBrightness: isLight ? 0 : 0.08,
-      baseColor: isLight ? [0.95, 0.94, 0.90] : [0.22, 0.19, 0.13],
-      mapColor: isLight ? [0.34, 0.28, 0.18] : undefined,
+      mapBrightness: isLight ? 3.2 : 9.0,
+      mapBaseBrightness: isLight ? 0 : 0.1,
+      baseColor: isLight ? [0.95, 0.94, 0.90] : [0.16, 0.17, 0.2],
+      mapColor: isLight ? [0.28, 0.3, 0.34] : [1.0, 1.0, 1.0],
       mapFade: isLight ? 0.18 : 0,
-      markerColor: isLight ? [0.68, 0.45, 0.08] : [0.98, 0.80, 0.34],
-      glowColor: isLight ? [0.92, 0.89, 0.82] : [0.46, 0.35, 0.17],
-      arcColor: isLight ? [0.68, 0.45, 0.08] : [0.96, 0.78, 0.36],
+      markerColor: isLight ? [0.68, 0.45, 0.08] : [1.0, 1.0, 1.0],
+      glowColor: isLight ? [0.92, 0.89, 0.82] : [0.52, 0.55, 0.62],
+      arcColor: isLight ? [0.68, 0.45, 0.08] : [0.96, 0.82, 0.46],
       arcWidth: 0.48,
       arcHeight: 0.28,
       markerElevation: 0.025,
@@ -270,6 +360,7 @@ export function ParticleGlobeCanvas({
   return (
     <div
       ref={stageRef}
+      onClick={() => setPinnedCityId(null)}
       className={`relative flex h-full w-full items-center justify-center select-none ${
         ambient ? "bg-transparent" : isLight ? "bg-[#f5f3ee]" : "bg-[#080808]"
       } ${isDragging ? "cursor-grabbing" : "cursor-grab"} ${className}`}
@@ -297,23 +388,105 @@ export function ParticleGlobeCanvas({
           aria-label="Interactive 3D global client coverage globe"
         />
 
-        {/* Native CSS Anchor city labels synced automatically by cobe v2 */}
+        {/* Interactive CSS Anchor city label buttons synced automatically by cobe v2 */}
         {showLabels &&
-          HUB_CITIES.filter((city) => city.id !== "la").map((city) => (
+          HUB_CITIES.filter((city) => city.id !== "la").map((city) => {
+            const isSelected = activeCityId === city.id;
+            return (
+              <button
+                key={city.id}
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onMouseEnter={() => setHoveredCityId(city.id)}
+                onMouseLeave={() => setHoveredCityId((prev) => (prev === city.id ? null : prev))}
+                onFocus={() => setHoveredCityId(city.id)}
+                onBlur={() => setHoveredCityId((prev) => (prev === city.id ? null : prev))}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPinnedCityId((prev) => (prev === city.id ? null : city.id));
+                  focusPhiRef.current = city.phi;
+                }}
+                aria-expanded={isSelected}
+                aria-label={`${city.name} hub details`}
+                className={`cobe-city-label pointer-events-auto hidden cursor-pointer transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:flex ${
+                  isSelected ? "cobe-city-label-active" : ""
+                }`}
+                style={
+                  {
+                    positionAnchor: `--cobe-${city.id}`,
+                    opacity: `var(--cobe-visible-${city.id}, 0)`,
+                  } as React.CSSProperties
+                }
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isSelected
+                      ? "bg-[#f3d587] shadow-[0_0_8px_rgba(243,213,135,0.95)]"
+                      : "bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                  }`}
+                />
+                <span>{city.name}</span>
+              </button>
+            );
+          })}
+
+        {/* Floating City Hub Detail Card (appears on hover or click) */}
+        {activeCity && (
           <div
-            key={city.id}
-            className="cobe-city-label pointer-events-none hidden sm:flex"
-            style={
-              {
-                positionAnchor: `--cobe-${city.id}`,
-                opacity: `var(--cobe-visible-${city.id}, 0)`,
-              } as React.CSSProperties
-            }
+            onPointerDown={(e) => e.stopPropagation()}
+            className={`cobe-detail-card pointer-events-auto absolute bottom-4 left-1/2 z-30 w-[min(92%,280px)] -translate-x-1/2 rounded-lg border p-4 shadow-2xl backdrop-blur-xl sm:bottom-6 ${
+              isLight
+                ? "border-stone-900/14 bg-white/95 text-[#0d0e11]"
+                : "border-white/16 bg-[#0d0e12]/92 text-white"
+            }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.9)]" />
-            <span>{city.name}</span>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p
+                  className={`font-mono text-[11px] font-medium uppercase tracking-[0.12em] ${
+                    isLight ? "text-[#9a6b16]" : "text-[#f3d587]"
+                  }`}
+                >
+                  {activeCity.region}
+                </p>
+                <p className="mt-0.5 font-display text-base font-semibold">
+                  {activeCity.name}
+                </p>
+              </div>
+              {pinnedCityId === activeCity.id && (
+                <button
+                  type="button"
+                  onClick={() => setPinnedCityId(null)}
+                  aria-label="Close hub details"
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded border transition ${
+                    isLight
+                      ? "border-stone-900/12 text-stone-600 hover:bg-stone-100"
+                      : "border-white/12 text-stone-300 hover:bg-white/10"
+                  }`}
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <p
+              className={`mt-2 text-xs leading-[1.55] ${
+                isLight ? "text-[#36383f]" : "text-[#dcdad2]"
+              }`}
+            >
+              {activeCity.focus}
+            </p>
+            <div
+              className={`mt-3 space-y-1 border-t pt-2.5 text-[11px] ${
+                isLight
+                  ? "border-stone-900/10 text-[#5a5c62]"
+                  : "border-white/10 text-[#b5b2a8]"
+              }`}
+            >
+              <p className="font-mono font-medium">{activeCity.timezone}</p>
+              <p>{activeCity.overlap}</p>
+            </div>
           </div>
-        ))}
+        )}
       </div>
 
       {/* Subtle corner controls */}

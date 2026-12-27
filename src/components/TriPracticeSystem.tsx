@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Check, Code2, Cpu, Gauge } from "lucide-react";
 import { SEO_ARCHITECTURE_LAYERS } from "@/lib/site-config";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface TriPracticeSystemProps {
   metaHref: string;
@@ -60,8 +64,48 @@ export function TriPracticeSystem({
   webHref,
   onRequestSeoReview,
 }: TriPracticeSystemProps) {
-  const [activePractice, setActivePractice] = useState<PracticeId>("software-seo");
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [seoLayerId, setSeoLayerId] = useState<string>(SEO_ARCHITECTURE_LAYERS[0].id);
+
+  const activePractice: PracticeId = PRACTICES[activeIndex]?.id ?? "meta-ads";
+
+  const setActivePractice = (id: PracticeId) => {
+    const found = PRACTICES.findIndex((p) => p.id === id);
+    if (found >= 0) setActiveIndex(found);
+  };
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const pinEl = pinRef.current;
+    if (!section || !pinEl) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: pinEl,
+        start: "top top",
+        end: "+=1650",
+        pin: true,
+        scrub: 0.4,
+        onUpdate: (self) => {
+          const p = self.progress;
+          const idx = Math.min(PRACTICES.length - 1, Math.floor(p * PRACTICES.length));
+          setActiveIndex(idx);
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleY(${p})`;
+          }
+        },
+      });
+
+      return () => trigger.kill();
+    });
+
+    return () => mm.revert();
+  }, []);
 
   const activeSeoLayer =
     SEO_ARCHITECTURE_LAYERS.find((l) => l.id === seoLayerId) ?? SEO_ARCHITECTURE_LAYERS[0];
@@ -71,18 +115,23 @@ export function TriPracticeSystem({
   return (
     <section
       id="services"
-      className="chapter-platinum relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
+      ref={sectionRef}
+      className="chapter-platinum relative scroll-mt-16 overflow-x-clip"
     >
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
-              Closed-Loop Revenue System
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0d0e11] sm:text-5xl">
-              Three disciplines feeding one profit engine.
-            </h2>
-          </div>
+      <div
+        ref={pinRef}
+        className="flex min-h-[100svh] items-center py-20 lg:pt-24 lg:pb-10"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-6">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
+                Closed-Loop System · 0{activeIndex + 1} / 0{PRACTICES.length}
+              </p>
+              <h2 className="mt-2.5 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0d0e11] sm:text-4xl lg:text-[2.65rem]">
+                Three disciplines feeding one profit engine.
+              </h2>
+            </div>
 
           {/* Animated SVG Closed-Loop Circuit */}
           <div className="lg:col-span-6">
@@ -186,12 +235,32 @@ export function TriPracticeSystem({
           </div>
         </div>
 
-        {/* Hairline Index Rows (NO boxy grid!) + Shared Morphing Architectural Stage */}
+        {/* Hairline Index Rows (with vertical pinned scroll bar) + Shared Morphing Stage */}
         <div
           id="software-seo"
-          className="mt-14 grid scroll-mt-24 gap-10 border-t border-stone-900/14 pt-10 lg:grid-cols-12 lg:items-start"
+          className="mt-10 grid scroll-mt-24 gap-8 border-t border-stone-900/14 pt-8 lg:grid-cols-12 lg:items-start lg:gap-10"
         >
-          <div id="web-design" className="lg:col-span-5" role="tablist" aria-label="Core practices">
+          <div
+            id="web-design"
+            className="relative pl-5 lg:col-span-5"
+            role="tablist"
+            aria-label="Core practices"
+          >
+            {/* Vertical sticky scroll progress track matching OperatingTheatre */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-4 left-0 top-4 w-[2px] rounded-full bg-stone-900/12"
+            >
+              <div
+                ref={progressBarRef}
+                style={{
+                  transform: `scaleY(${(activeIndex + 1) / PRACTICES.length})`,
+                  transformOrigin: "top",
+                }}
+                className="h-full w-full rounded-full bg-[#9a6b16] transition-transform duration-150 lg:transition-none"
+              />
+            </div>
+
             {PRACTICES.map((item) => {
               const active = activePractice === item.id;
               return (
@@ -447,6 +516,7 @@ export function TriPracticeSystem({
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

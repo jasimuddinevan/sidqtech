@@ -346,7 +346,7 @@ export function OperatingTheatre() {
         ref={pinRef}
         className="flex min-h-[100svh] items-center border-y border-white/10 py-20 lg:py-0"
       >
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
             {/* Left Pinned Narrative Stepper */}
             <div className="lg:col-span-5">

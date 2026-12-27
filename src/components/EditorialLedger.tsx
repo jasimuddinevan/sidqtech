@@ -22,7 +22,7 @@ export function EditorialLedger() {
       id="why-us"
       className="chapter-platinum relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
     >
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">

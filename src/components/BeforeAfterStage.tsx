@@ -122,7 +122,7 @@ export function BeforeAfterStage() {
       id="problems"
       className="chapter-teal relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
     >
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">

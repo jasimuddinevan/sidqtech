@@ -15,7 +15,6 @@ import {
 } from "@/lib/site-config";
 import { HomeFlowFieldCanvas } from "@/components/HomeFlowFieldCanvas";
 import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
-import { MarginSpine, type SpineMilestone } from "@/components/MarginSpine";
 import { KineticStatement } from "@/components/KineticStatement";
 import { OperatingTheatre } from "@/components/OperatingTheatre";
 import { TriPracticeSystem } from "@/components/TriPracticeSystem";
@@ -45,18 +44,6 @@ const PARTNER_LOGOS = [
   "NORTHSTAR HEALTH",
   "MONOLITH CO",
   "PULSE COMMERCE",
-];
-
-const SPINE_MILESTONES: readonly SpineMilestone[] = [
-  { id: "hero", index: "01", label: "Overview" },
-  { id: "statement", index: "02", label: "Thesis" },
-  { id: "what-we-do", index: "03", label: "System" },
-  { id: "services", index: "04", label: "Practices" },
-  { id: "problems", index: "05", label: "Diagnostic" },
-  { id: "why-us", index: "06", label: "Ledger" },
-  { id: "case-studies", index: "07", label: "Proof" },
-  { id: "faq", index: "08", label: "FAQ" },
-  { id: "book-audit", index: "09", label: "Review" },
 ];
 
 const GLOBE_REGIONS = [
@@ -93,8 +80,6 @@ export function HomePage({ region }: HomePageProps) {
         activePage="home"
         onBookAudit={() => setAuditOpen(true)}
       />
-      <MarginSpine milestones={SPINE_MILESTONES} />
-
       <main>
         {/* ================= 1. HERO (Open Globe + 3D Ribbons + Scroll Handoff) ================= */}
         <section
@@ -269,7 +254,7 @@ export function HomePage({ region }: HomePageProps) {
           className="chapter-violet relative scroll-mt-24 py-24 sm:py-32"
         >
           <SectionBackdrop theme="violet" texture="rings" />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <ScrollReveal className="max-w-2xl">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
@@ -395,7 +380,7 @@ export function HomePage({ region }: HomePageProps) {
           id="faq"
           className="chapter-indigo relative scroll-mt-16 py-24 sm:py-32"
         >
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
               <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
@@ -443,7 +428,7 @@ export function HomePage({ region }: HomePageProps) {
           className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-32"
         >
           <SectionBackdrop theme="teal" texture="dot-dark" />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <GuidedReviewForm />
           </div>
         </section>
