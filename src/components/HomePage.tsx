@@ -15,7 +15,6 @@ import {
 } from "@/lib/site-config";
 import { HomeFlowFieldCanvas } from "@/components/HomeFlowFieldCanvas";
 import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
-import { ExecutiveConsole } from "@/components/ExecutiveConsole";
 import { SeoArchitecturePreview } from "@/components/SeoArchitecturePreview";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -77,7 +76,7 @@ export function HomePage({ region }: HomePageProps) {
     offset: ["start start", "end start"],
   });
   const heroCopyY = useTransform(heroProgress, [0, 1], [0, -10]);
-  const heroConsoleY = useTransform(heroProgress, [0, 1], [0, 8]);
+  const heroGlobeY = useTransform(heroProgress, [0, 1], [0, 10]);
 
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
@@ -92,7 +91,7 @@ export function HomePage({ region }: HomePageProps) {
       <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
-        {/* ================= 1. HERO (3D Ribbons + Ambient Globe + Executive Console) ================= */}
+        {/* ================= 1. HERO (3D Ribbons + Interactive Global Coverage Globe) ================= */}
         <section
           id="hero"
           ref={heroRef}
@@ -161,30 +160,29 @@ export function HomePage({ region }: HomePageProps) {
                 </div>
               </motion.div>
 
-              {/* Right Layered Stage: Stripe-style Ambient Globe behind ExecutiveConsole */}
+              {/* Right Monumental Stage: Seamless cobe Globe over 3D ribbons & particle stream */}
               <motion.div
-                style={{ y: heroConsoleY }}
-                initial={{ opacity: 0.01, y: 12, scale: 0.99 }}
+                style={{ y: heroGlobeY }}
+                initial={{ opacity: 0.01, y: 12, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-                className="relative lg:col-span-7"
+                transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                className="relative flex flex-col items-center lg:col-span-7"
               >
-                {/* Ambient cobe Globe peeking cleanly behind upper-right rim (pins + arcs, no colliding text pills) */}
                 <div
                   aria-label="Global client coverage globe"
-                  className="pointer-events-auto relative mx-auto mb-[-3.5rem] h-[17rem] w-[17rem] opacity-90 sm:mb-[-4.5rem] sm:h-[21rem] sm:w-[21rem] lg:absolute lg:-right-14 lg:-top-16 lg:mb-0 lg:h-[26rem] lg:w-[26rem] lg:opacity-90"
+                  className="relative mx-auto h-[19rem] w-[19rem] sm:h-[25rem] sm:w-[25rem] lg:h-[clamp(24rem,58vh,32rem)] lg:w-[clamp(24rem,58vh,32rem)]"
                 >
                   <ParticleGlobeCanvas
                     ambient
                     showControls={false}
-                    showLabels={false}
+                    showLabels
                     focusPhi={activeRegionObj.phi}
                   />
                 </div>
 
-                {/* Compact Globe Region Switcher (positioned cleanly left, clear of globe silhouette) */}
-                <div className="relative z-20 mb-2.5 flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
-                  <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.1em] text-stone-400">
+                {/* Compact Globe Region Switcher tucked cleanly below the globe with subtle frosted pill */}
+                <div className="relative z-20 mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0b0c0f]/72 px-3 py-1.5 backdrop-blur-md">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-stone-400">
                     Coverage
                   </span>
                   {GLOBE_REGIONS.map((item) => {
@@ -195,7 +193,7 @@ export function HomePage({ region }: HomePageProps) {
                         type="button"
                         title={item.hubs}
                         onClick={() => setActiveRegion(item.id)}
-                        className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                        className={`rounded-md border px-3 py-1 font-mono text-[11px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                           selected
                             ? "border-amber-300/45 bg-amber-300/12 text-[#f3d587]"
                             : "border-white/12 bg-[#0d0d10]/75 text-stone-300 hover:border-white/25 hover:text-white"
@@ -205,13 +203,9 @@ export function HomePage({ region }: HomePageProps) {
                       </button>
                     );
                   })}
-                  <span className="ml-1 hidden font-mono text-[11px] text-stone-400 xl:inline">
+                  <span className="hidden font-mono text-[11px] text-stone-400 sm:inline">
                     {activeRegionObj.hubs}
                   </span>
-                </div>
-
-                <div className="relative z-10">
-                  <ExecutiveConsole />
                 </div>
               </motion.div>
             </div>
