@@ -20,6 +20,7 @@ import { OperatingTheatre } from "@/components/OperatingTheatre";
 import { TriPracticeSystem } from "@/components/TriPracticeSystem";
 import { BeforeAfterStage } from "@/components/BeforeAfterStage";
 import { EditorialLedger } from "@/components/EditorialLedger";
+import { WhatHappensNextSection } from "@/components/WhatHappensNextSection";
 import { GuidedReviewForm } from "@/components/GuidedReviewForm";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -422,10 +423,13 @@ export function HomePage({ region }: HomePageProps) {
           </div>
         </section>
 
-        {/* ================= 9. CONVERSION FINALE (2-Step Guided Form + 24h Rail) ================= */}
+        {/* ================= 9. WHAT HAPPENS NEXT (Scroll-Scrubbed 3-Step Timeline) ================= */}
+        <WhatHappensNextSection />
+
+        {/* ================= 10. FREE REVIEW BOX (Clean Standalone Form) ================= */}
         <section
           id="book-audit"
-          className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-32"
+          className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
         >
           <SectionBackdrop theme="teal" texture="dot-dark" />
           <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
