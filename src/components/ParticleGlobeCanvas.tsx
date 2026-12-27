@@ -124,14 +124,14 @@ interface RouteDef {
 }
 
 const GLOBAL_ROUTES: readonly RouteDef[] = [
-  { from: [40.7128, -74.006], to: [51.5074, -0.1278], speed: 0.22, offset: 0.0 },
-  { from: [51.5074, -0.1278], to: [25.2048, 55.2708], speed: 0.19, offset: 0.25 },
-  { from: [25.2048, 55.2708], to: [23.8103, 90.4125], speed: 0.26, offset: 0.45 },
-  { from: [23.8103, 90.4125], to: [1.3521, 103.8198], speed: 0.24, offset: 0.15 },
-  { from: [1.3521, 103.8198], to: [35.6762, 139.6503], speed: 0.21, offset: 0.6 },
-  { from: [1.3521, 103.8198], to: [-33.8688, 151.2093], speed: 0.18, offset: 0.78 },
-  { from: [34.0522, -118.2437], to: [40.7128, -74.006], speed: 0.25, offset: 0.35 },
-  { from: [25.7617, -80.1918], to: [51.5074, -0.1278], speed: 0.17, offset: 0.5 },
+  { from: [40.7128, -74.006], to: [51.5074, -0.1278], speed: 0.16, offset: 0.0 },
+  { from: [51.5074, -0.1278], to: [25.2048, 55.2708], speed: 0.14, offset: 0.25 },
+  { from: [25.2048, 55.2708], to: [23.8103, 90.4125], speed: 0.18, offset: 0.45 },
+  { from: [23.8103, 90.4125], to: [1.3521, 103.8198], speed: 0.17, offset: 0.15 },
+  { from: [1.3521, 103.8198], to: [35.6762, 139.6503], speed: 0.15, offset: 0.6 },
+  { from: [1.3521, 103.8198], to: [-33.8688, 151.2093], speed: 0.13, offset: 0.78 },
+  { from: [34.0522, -118.2437], to: [40.7128, -74.006], speed: 0.18, offset: 0.35 },
+  { from: [25.7617, -80.1918], to: [51.5074, -0.1278], speed: 0.13, offset: 0.5 },
 ];
 
 const GLOBE_RADIUS = 0.8;
@@ -357,13 +357,13 @@ export function ParticleGlobeCanvas({
       dark: isLight ? 0 : 1,
       diffuse: isLight ? 1.0 : 1.45,
       mapSamples: size < 380 ? 11000 : 16000,
-      mapBrightness: isLight ? 3.2 : 9.0,
-      mapBaseBrightness: isLight ? 0 : 0.1,
-      baseColor: isLight ? [0.95, 0.94, 0.90] : [0.16, 0.17, 0.2],
-      mapColor: isLight ? [0.28, 0.3, 0.34] : [1.0, 1.0, 1.0],
+      mapBrightness: isLight ? 3.2 : 4.8,
+      mapBaseBrightness: isLight ? 0 : 0.06,
+      baseColor: isLight ? [0.95, 0.94, 0.90] : [0.14, 0.15, 0.18],
+      mapColor: isLight ? [0.28, 0.3, 0.34] : [0.68, 0.7, 0.74],
       mapFade: isLight ? 0.18 : 0,
-      markerColor: isLight ? [0.68, 0.45, 0.08] : [1.0, 1.0, 1.0],
-      glowColor: isLight ? [0.92, 0.89, 0.82] : [0.52, 0.55, 0.62],
+      markerColor: isLight ? [0.68, 0.45, 0.08] : [0.92, 0.9, 0.85],
+      glowColor: isLight ? [0.92, 0.89, 0.82] : [0.4, 0.42, 0.48],
       arcColor: isLight ? [0.68, 0.45, 0.08] : [0.96, 0.82, 0.46],
       arcWidth: 0.48,
       arcHeight: 0.28,
@@ -449,7 +449,7 @@ export function ParticleGlobeCanvas({
                 focusPhiRef.current = null;
               }
             } else {
-              phi += (ambient ? 0.14 : 0.22) * delta + velPhi;
+              phi += (ambient ? 0.1 : 0.17) * delta + velPhi;
             }
             theta = Math.max(-0.42, Math.min(0.68, theta + velTheta));
             velPhi *= 0.93;
