@@ -323,7 +323,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
       const ribbonIdx = i % ribbonCount;
       pR[i] = ribbonIdx / Math.max(1, ribbonCount - 1);
       pOff[i] = ((i * 173 + 19) % 997) / 997;
-      pSpd[i] = 0.042 + (((i * 59) % 101) / 101) * 0.078;
+      pSpd[i] = 0.034 + (((i * 59) % 101) / 101) * 0.058;
       pSize[i] = 1.6 + (((i * 37) % 89) / 89) * 2.2;
     }
 
@@ -469,10 +469,10 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
       lastTs = ts;
       if (inView && tabVisible) {
         if (!pausedRef.current) {
-          elapsed += delta;
+          elapsed += delta * 0.65;
         }
-        mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.055;
-        mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.055;
+        mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.04;
+        mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.04;
         drawFrame();
       }
       rafId = requestAnimationFrame(loop);
