@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeftRight, Check, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, X } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,27 +109,35 @@ const SCENARIOS: readonly Scenario[] = [
 ];
 
 /**
- * Interactive Draggable Before ↔ After Visual Transformation Stage.
- * Users literally drag the vertical gold/bronze divider across one frame to scrub
- * between broken chaos and consolidated architecture — instant visual context.
+ * Effortless Zero-Drag Sticky Scroll Before -> After Transformation Theatre.
+ * Desktop (lg+): pins softly while scrolling steps continuously across all 4 scenarios.
+ * Side-by-side layout keeps BOTH Before & After readable in a single glance—no dragging
+ * required, zero clipped overlapping text.
+ * Mobile (< lg): chip selector + vertical stacked Before -> After card flow.
  */
 export function BeforeAfterStage() {
   const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const [scenarioId, setScenarioId] = useState<string>(SCENARIOS[0].id);
-  const [split, setSplit] = useState<number>(48);
-  const [mobileView, setMobileView] = useState<"before" | "after">("after");
-
-  const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const bridgeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const afterRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const lastIdxRef = useRef(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const pinEl = pinRef.current;
     const enterEl = enterRef.current;
-    if (!section || !enterEl) return;
+    if (!section || !pinEl || !enterEl) return;
 
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const tween = gsap.fromTo(
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      // Soft scroll-linked entrance glide before pinning begins
+      const enterTween = gsap.fromTo(
         enterEl,
         { opacity: 0.25, y: 34, scale: 0.985 },
         {
@@ -140,16 +147,126 @@ export function BeforeAfterStage() {
           ease: "none",
           scrollTrigger: {
             trigger: section,
-            start: "top 86%",
-            end: "top 24%",
+            start: "top 88%",
+            end: "top 16%",
             scrub: 0.5,
           },
         }
       );
 
+      const slides = slideRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+      const bridges = bridgeRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+      const afters = afterRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+
+      slides.forEach((el, i) => {
+        gsap.set(el, {
+          opacity: i === 0 ? 1 : 0,
+          y: i === 0 ? 0 : 30,
+          scale: i === 0 ? 1 : 0.98,
+        });
+      });
+      bridges.forEach((el, i) => {
+        gsap.set(el, { scaleX: i === 0 ? 1 : 0, transformOrigin: "left" });
+      });
+      afters.forEach((el, i) => {
+        gsap.set(el, { opacity: i === 0 ? 1 : 0.45, y: i === 0 ? 0 : 10 });
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      const stops = [
+        { from: 0, to: 1, start: 0.17, dur: 0.12 },
+        { from: 1, to: 2, start: 0.44, dur: 0.12 },
+        { from: 2, to: 3, start: 0.71, dur: 0.12 },
+      ];
+
+      stops.forEach(({ from, to, start, dur }) => {
+        if (slides[from]) {
+          tl.to(
+            slides[from],
+            { opacity: 0, y: -26, scale: 0.98, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+        if (slides[to]) {
+          tl.fromTo(
+            slides[to],
+            { opacity: 0, y: 30, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+        if (bridges[to]) {
+          tl.fromTo(
+            bridges[to],
+            { scaleX: 0 },
+            { scaleX: 1, duration: dur * 0.95, ease: "power2.out" },
+            start + dur * 0.28
+          );
+        }
+        if (afters[to]) {
+          tl.fromTo(
+            afters[to],
+            { opacity: 0.42, y: 10 },
+            { opacity: 1, y: 0, duration: dur * 0.9, ease: "power2.out" },
+            start + dur * 0.35
+          );
+        }
+      });
+      tl.to({}, { duration: 0.17 }); // calm end hold on Vanity ROAS
+
+      const trigger = ScrollTrigger.create({
+        trigger: pinEl,
+        start: "top top",
+        end: "+=2350",
+        pin: true,
+        scrub: 0.55,
+        animation: tl,
+        onUpdate: (self) => {
+          const p = self.progress;
+          const idx = p < 0.23 ? 0 : p < 0.5 ? 1 : p < 0.77 ? 2 : 3;
+          if (idx !== lastIdxRef.current) {
+            lastIdxRef.current = idx;
+            setActiveIndex(idx);
+          }
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${p})`;
+          }
+        },
+      });
+      triggerRef.current = trigger;
+
       return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
+        triggerRef.current = null;
+        trigger.kill();
+        tl.kill();
+        enterTween.scrollTrigger?.kill();
+        enterTween.kill();
+        slides.forEach((el) => gsap.set(el, { clearProps: "opacity,transform" }));
+        bridges.forEach((el) => gsap.set(el, { clearProps: "transform" }));
+        afters.forEach((el) => gsap.set(el, { clearProps: "opacity,transform" }));
+        gsap.set(enterEl, { clearProps: "opacity,transform" });
+      };
+    });
+
+    mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+      const enterTween = gsap.fromTo(
+        enterEl,
+        { opacity: 0.3, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 88%",
+            end: "top 35%",
+            scrub: 0.4,
+          },
+        }
+      );
+      return () => {
+        enterTween.scrollTrigger?.kill();
+        enterTween.kill();
         gsap.set(enterEl, { clearProps: "opacity,transform" });
       };
     });
@@ -157,249 +274,209 @@ export function BeforeAfterStage() {
     return () => mm.revert();
   }, []);
 
+  const handleSelect = (idx: number) => {
+    const tr = triggerRef.current;
+    if (tr && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      const stopFractions = [0.05, 0.36, 0.63, 0.92];
+      const targetY = tr.start + (stopFractions[idx] ?? 0) * (tr.end - tr.start);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+      return;
+    }
+    lastIdxRef.current = idx;
+    setActiveIndex(idx);
+  };
+
   return (
     <section
       id="problems"
       ref={sectionRef}
-      className="chapter-teal relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
+      className="chapter-teal relative scroll-mt-16 overflow-x-clip"
     >
       <div
-        ref={enterRef}
-        className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+        ref={pinRef}
+        className="flex min-h-[100svh] items-center py-20 lg:py-0"
       >
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
-              Before ↔ After Diagnostic
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-              Drag to see how we turn leaks into margin.
-            </h2>
+        <div
+          ref={enterRef}
+          className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+        >
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                Before → After Diagnostic
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                How we turn hidden leaks into net margin.
+              </h2>
+            </div>
+
+            {/* 4 Effortless Scenario Pills (click to jump, or simply scroll) */}
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Growth leak scenarios"
+            >
+              {SCENARIOS.map((item, idx) => {
+                const active = idx === activeIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelect(idx)}
+                    className={`rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                      active
+                        ? "preserve-light border-[#f3d587]/65 bg-[#f3d587]/15 text-[#f3d587]"
+                        : "border-white/12 bg-white/[0.03] text-[#dbd9d1] hover:border-white/28 hover:text-white"
+                    }`}
+                  >
+                    {item.chip}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* 4 Diagnostic Chips */}
+          {/* Continuous Horizontal Scroll Progress Rail */}
           <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Growth leak scenarios"
+            aria-hidden="true"
+            className="mt-7 hidden h-[2px] w-full overflow-hidden rounded-full bg-white/10 lg:block"
           >
-            {SCENARIOS.map((item) => {
-              const active = item.id === scenario.id;
+            <div
+              ref={progressBarRef}
+              style={{
+                transform: `scaleX(${(activeIndex + 1) / SCENARIOS.length})`,
+                transformOrigin: "left",
+              }}
+              className="h-full w-full rounded-full bg-[#f3d587]"
+            />
+          </div>
+
+          {/* Unified Zero-Drag Side-by-Side Stage (desktop scrub-stacked, mobile clean vertical) */}
+          <div className="relative mt-6 lg:min-h-[24.5rem]">
+            {SCENARIOS.map((scenario, idx) => {
+              const isActive = idx === activeIndex;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setScenarioId(item.id);
-                    setSplit(46);
+                <div
+                  key={scenario.id}
+                  ref={(el) => {
+                    slideRefs.current[idx] = el;
                   }}
-                  className={`relative rounded-md border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                    active
-                      ? "preserve-light border-[#f3d587]/60 bg-[#f3d587]/15 text-[#f3d587]"
-                      : "border-white/12 bg-white/[0.03] text-[#dbd9d1] hover:border-white/28 hover:text-white"
-                  }`}
+                  aria-hidden={!isActive}
+                  className={`${
+                    isActive ? "block" : "hidden lg:block pointer-events-none"
+                  } will-change-[opacity,transform] lg:absolute lg:inset-0`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="ba-chip-ring"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-[#f3d587]/50"
+                  <p className="mb-5 max-w-2xl text-sm text-[#dbd9d1] sm:text-base">
+                    {scenario.headline}
+                  </p>
+
+                  <div className="dark-panel grid overflow-hidden rounded-xl border border-white/14 bg-[#101116] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)] lg:grid-cols-[1fr_auto_1fr]">
+                    {/* BEFORE Column */}
+                    <div className="flex flex-col justify-between bg-[#151112] p-6 sm:p-8 lg:p-9">
+                      <div>
+                        <span className="inline-flex rounded-md border border-[#dca59e]/40 bg-[#9c4a42]/18 px-2.5 py-1 font-mono text-[11px] font-medium text-[#f0d3cf]">
+                          {scenario.beforeTag}
+                        </span>
+                        <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                          <p className="font-display text-4xl font-semibold text-[#dca59e] tabular-nums sm:text-5xl lg:text-6xl">
+                            {scenario.beforeStat}
+                          </p>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#b5b2a8]">
+                            {scenario.beforeMetricLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-[#dcdad2]">
+                        {scenario.beforeBullets.map((line) => (
+                          <li key={line} className="flex items-start gap-2.5">
+                            <X
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#dca59e]"
+                              aria-hidden="true"
+                            />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Center Transformation Bridge (animated arrow beam driven by scroll) */}
+                    <div
                       aria-hidden="true"
-                    />
-                  )}
-                  <span>{item.chip}</span>
-                </button>
+                      className="relative flex items-center justify-center border-y border-white/10 bg-[#0d0e12] px-4 py-3 lg:w-20 lg:flex-col lg:border-x lg:border-y-0 lg:px-0 lg:py-0"
+                    >
+                      <div className="hidden h-[2px] w-full overflow-hidden bg-white/10 lg:block">
+                        <div
+                          ref={(el) => {
+                            bridgeRefs.current[idx] = el;
+                          }}
+                          className="h-full w-full bg-gradient-to-r from-[#dca59e] to-[#f3d587]"
+                        />
+                      </div>
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f3d587]/45 bg-[#12110d] text-[#f3d587] lg:absolute">
+                        <ArrowRight className="hidden h-4 w-4 lg:block" />
+                        <ArrowDown className="h-4 w-4 lg:hidden" />
+                      </span>
+                    </div>
+
+                    {/* AFTER Column */}
+                    <div
+                      ref={(el) => {
+                        afterRefs.current[idx] = el;
+                      }}
+                      className="relative flex flex-col justify-between bg-[#14130f] p-6 sm:p-8 lg:p-9 will-change-[opacity,transform]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-500/70 to-[#f3d587]"
+                      />
+                      <div>
+                        <span className="inline-flex rounded-md border border-amber-300/35 bg-amber-300/12 px-2.5 py-1 font-mono text-[11px] font-medium text-[#f3d587]">
+                          {scenario.afterTag}
+                        </span>
+                        <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                          <p className="font-display text-4xl font-semibold text-[#f3d587] tabular-nums sm:text-5xl lg:text-6xl">
+                            {scenario.afterStat}
+                          </p>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#b5b2a8]">
+                            {scenario.afterMetricLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-[#f2f0e8]">
+                        {scenario.afterBullets.map((line) => (
+                          <li key={line} className="flex items-start gap-2.5">
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
+                              aria-hidden="true"
+                            />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
-        </div>
 
-        <p className="mt-6 max-w-2xl text-sm text-[#dbd9d1] sm:text-base">{scenario.headline}</p>
-
-        {/* Mobile clean Before / After toggle (< 640px — zero clipped overlapping words) */}
-        <div className="mt-6 sm:hidden">
-          <div
-            className="mb-4 inline-flex rounded-md border border-white/12 bg-white/[0.04] p-1"
-            role="tablist"
-            aria-label="Compare before and after"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === "before"}
-              onClick={() => setMobileView("before")}
-              className={`rounded px-3.5 py-1.5 text-xs font-semibold transition ${
-                mobileView === "before"
-                  ? "bg-[#9c4a42] text-white"
-                  : "text-[#dbd9d1]"
-              }`}
-            >
-              Before
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === "after"}
-              onClick={() => setMobileView("after")}
-              className={`rounded px-3.5 py-1.5 text-xs font-semibold transition ${
-                mobileView === "after"
-                  ? "bg-[#f3d587] text-[#0b0c0f]"
-                  : "text-[#dbd9d1]"
-              }`}
-            >
-              After
-            </button>
-          </div>
-
-          <div
-            className={`dark-panel rounded-xl border border-white/14 p-6 shadow-xl ${
-              mobileView === "before" ? "bg-[#161213]" : "bg-[#14130f]"
-            }`}
-          >
-            <span
-              className={`inline-flex rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium ${
-                mobileView === "before"
-                  ? "border-[#dca59e]/40 bg-[#9c4a42]/18 text-[#f0d3cf]"
-                  : "border-amber-300/35 bg-amber-300/12 text-[#f3d587]"
-              }`}
-            >
-              {mobileView === "before" ? scenario.beforeTag : scenario.afterTag}
+          <div className="mt-5 hidden items-center justify-between text-xs text-[#b5b2a8] lg:flex">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+              Scroll naturally to inspect each fix
             </span>
-            <p
-              className={`mt-4 font-display text-5xl font-semibold tabular-nums ${
-                mobileView === "before" ? "text-[#dca59e]" : "text-[#f3d587]"
-              }`}
-            >
-              {mobileView === "before" ? scenario.beforeStat : scenario.afterStat}
-            </p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#b5b2a8]">
-              {mobileView === "before"
-                ? scenario.beforeMetricLabel
-                : scenario.afterMetricLabel}
-            </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-[#e8e6de]">
-              {(mobileView === "before" ? scenario.beforeBullets : scenario.afterBullets).map(
-                (line) => (
-                  <li key={line} className="flex items-start gap-2.5">
-                    {mobileView === "before" ? (
-                      <X className="mt-0.5 h-4 w-4 shrink-0 text-[#dca59e]" aria-hidden="true" />
-                    ) : (
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>{line}</span>
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-        </div>
-
-        {/* Tablet & Desktop Unified Draggable Split Stage (sm+) */}
-        <div className="ba-stage dark-panel relative mt-7 hidden min-h-[21.5rem] overflow-hidden rounded-xl border border-white/14 bg-[#101116] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)] select-none sm:block">
-          {/* Base Layer (AFTER — Sidq Tech Architecture) */}
-          <div className="ba-after flex h-full min-h-[24rem] flex-col justify-between bg-[#14130f] p-7 sm:min-h-[21.5rem] sm:p-10">
-            <div className="ml-auto w-full max-w-lg sm:text-right">
-              <span className="inline-flex rounded-md border border-amber-300/35 bg-amber-300/12 px-2.5 py-1 font-mono text-[11px] font-medium text-[#f3d587]">
-                {scenario.afterTag}
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#f3d587]">
+              <span>
+                {activeIndex < SCENARIOS.length - 1
+                  ? `Next: ${SCENARIOS[activeIndex + 1]?.chip}`
+                  : "Next: Operating Standard"}
               </span>
-              <p className="mt-4 font-display text-5xl font-semibold text-[#f3d587] tabular-nums sm:text-6xl">
-                {scenario.afterStat}
-              </p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#b5b2a8]">
-                {scenario.afterMetricLabel}
-              </p>
-
-              <ul className="mt-6 space-y-2.5 text-sm text-[#f2f0e8]">
-                {scenario.afterBullets.map((line) => (
-                  <li
-                    key={line}
-                    className="flex items-start gap-2.5 sm:flex-row-reverse sm:text-right"
-                  >
-                    <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
-                      aria-hidden="true"
-                    />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-
-          {/* Clipped Overlay Layer (BEFORE — Leaking Account) */}
-          <div
-            className="ba-before pointer-events-none absolute inset-0 flex flex-col justify-between bg-[#161213] p-7 sm:p-10"
-            style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
-          >
-            <div className="w-full max-w-lg">
-              <span className="inline-flex rounded-md border border-[#dca59e]/40 bg-[#9c4a42]/18 px-2.5 py-1 font-mono text-[11px] font-medium text-[#f0d3cf]">
-                {scenario.beforeTag}
-              </span>
-              <p className="mt-4 font-display text-5xl font-semibold text-[#dca59e] tabular-nums sm:text-6xl">
-                {scenario.beforeStat}
-              </p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#b5b2a8]">
-                {scenario.beforeMetricLabel}
-              </p>
-
-              <ul className="mt-6 space-y-2.5 text-sm text-[#dcdad2]">
-                {scenario.beforeBullets.map((line) => (
-                  <li key={line} className="flex items-start gap-2.5">
-                    <X className="mt-0.5 h-4 w-4 shrink-0 text-[#dca59e]" aria-hidden="true" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Vertical Draggable Divider Handle */}
-          <div
-            aria-hidden="true"
-            style={{ left: `${split}%` }}
-            className="pointer-events-none absolute inset-y-0 z-20 w-[2px] -translate-x-1/2 bg-[#f3d587] shadow-[0_0_20px_rgba(243,213,135,0.65)]"
-          >
-            <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#f3d587] bg-[#0d0e11] text-[#f3d587] shadow-lg">
-              <ArrowLeftRight className="h-4 w-4" />
-            </div>
-          </div>
-
-          {/* Accessible range slider spanning entire frame for smooth mouse, touch & keyboard control */}
-          <input
-            type="range"
-            min={12}
-            max={88}
-            value={split}
-            onChange={(e) => setSplit(Number(e.target.value))}
-            aria-label={`Drag to compare Before and After for ${scenario.chip}`}
-            className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
-          />
-        </div>
-
-        {/* Quick-jump buttons for accessibility & effortless reading (sm+) */}
-        <div className="mt-4 hidden items-center justify-between text-xs text-[#b5b2a8] sm:flex">
-          <button
-            type="button"
-            onClick={() => setSplit(82)}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] transition hover:text-[#f0d3cf]"
-          >
-            Inspect Before
-          </button>
-          <span className="hidden font-mono text-[11px] sm:inline">
-            Drag divider horizontally ({split}%)
-          </span>
-          <button
-            type="button"
-            onClick={() => setSplit(18)}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] transition hover:text-[#f3d587]"
-          >
-            Inspect After
-          </button>
         </div>
       </div>
     </section>
