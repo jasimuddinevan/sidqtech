@@ -551,7 +551,7 @@ export function ReportingContrastSection() {
                     onClick={() => setView("sidq")}
                     className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
                       view === "sidq"
-                        ? "text-white"
+                        ? "preserve-light text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
                     }`}
                   >
@@ -563,7 +563,7 @@ export function ReportingContrastSection() {
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10">Sidq Tech</span>
+                    <span className="preserve-light relative z-10">Sidq Tech</span>
                   </button>
                   <button
                     type="button"
@@ -572,7 +572,7 @@ export function ReportingContrastSection() {
                     onClick={() => setView("typical")}
                     className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
                       view === "typical"
-                        ? "text-white"
+                        ? "preserve-light text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
                     }`}
                   >
@@ -584,7 +584,7 @@ export function ReportingContrastSection() {
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10">Typical Agency</span>
+                    <span className="preserve-light relative z-10">Typical Agency</span>
                   </button>
                 </div>
               </div>

@@ -80,6 +80,7 @@ interface ParticleGlobeCanvasProps {
   className?: string;
   ambient?: boolean;
   showControls?: boolean;
+  showLabels?: boolean;
   focusPhi?: number | null;
 }
 
@@ -87,6 +88,7 @@ export function ParticleGlobeCanvas({
   className = "",
   ambient = false,
   showControls = true,
+  showLabels = true,
   focusPhi = null,
 }: ParticleGlobeCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -295,8 +297,9 @@ export function ParticleGlobeCanvas({
           aria-label="Interactive 3D global client coverage globe"
         />
 
-        {/* Native CSS Anchor city labels synced automatically by cobe v2 (skip LA pill to prevent NY overlap) */}
-        {HUB_CITIES.filter((city) => city.id !== "la").map((city) => (
+        {/* Native CSS Anchor city labels synced automatically by cobe v2 */}
+        {showLabels &&
+          HUB_CITIES.filter((city) => city.id !== "la").map((city) => (
           <div
             key={city.id}
             className="cobe-city-label pointer-events-none hidden sm:flex"

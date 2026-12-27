@@ -189,40 +189,42 @@ export function ExecutiveConsole() {
         </span>
       </div>
 
-      {/* Interactive Tabs (one-time subtle shimmer hint invites exploration) */}
-      <div
-        className="console-tabs console-hint-shimmer relative flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 sm:px-4"
-        role="tablist"
-        aria-label="Acquisition dashboard views"
-      >
-        {CONSOLE_VIEWS.map((item) => {
-          const isActive = item.id === view.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => {
-                setActiveId(item.id);
-                setHoveredIdx(null);
-              }}
-              className={`console-tab relative shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                isActive ? "console-tab-active text-white" : "text-stone-400 hover:text-white"
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="console-active-tab"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="console-tab-pill absolute inset-0 rounded-md bg-white/[0.08] ring-1 ring-amber-300/35"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="relative z-10">{item.tab}</span>
-            </button>
-          );
-        })}
+      {/* Interactive Tabs (overflow-hidden wrapper prevents shimmer from spawning native scrollbar) */}
+      <div className="console-hint-shimmer relative overflow-hidden border-b border-white/10">
+        <div
+          className="console-tabs no-scrollbar flex gap-1 overflow-x-auto px-3 py-2 sm:px-4"
+          role="tablist"
+          aria-label="Acquisition dashboard views"
+        >
+          {CONSOLE_VIEWS.map((item) => {
+            const isActive = item.id === view.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveId(item.id);
+                  setHoveredIdx(null);
+                }}
+                className={`console-tab relative shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                  isActive ? "console-tab-active text-white" : "text-stone-400 hover:text-white"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="console-active-tab"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="console-tab-pill absolute inset-0 rounded-md bg-white/[0.08] ring-1 ring-amber-300/35"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{item.tab}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Animated Dashboard Body */}

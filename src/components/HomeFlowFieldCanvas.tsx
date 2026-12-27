@@ -23,20 +23,20 @@ const RIBBON_VERTEX_SHADER = `
     float t = a_uv.x;
     float r = a_uv.y; // 0..1 across stacked ribbons
 
-    float spread = (r - 0.5) * 2.15;
-    float x = (t - 0.45) * 4.4;
+    float spread = (r - 0.5) * 2.35;
+    float x = (t - 0.5) * 4.9;
 
-    // Sweeping architectural S-ribbon flowing left-to-right behind the ExecutiveConsole + Globe
-    float arch = sin(t * 3.14159 * 1.15 - 0.25) * 0.62;
-    float twist = sin(t * 5.2 - u_time * 0.68 + r * 3.8 + a_ribbonSeed * 4.0) * (0.14 + 0.08 * sin(u_time * 0.4 + r * 6.0));
-    float yBase = spread * (0.42 + 0.34 * sin(t * 2.8 + 0.4)) + arch * 0.52 + twist - 0.12;
-    float zBase = cos(t * 3.6 + r * 2.9 + u_time * 0.32) * 0.55 + (r - 0.5) * 0.72;
+    // Sweeping architectural S-ribbon flowing visibly across left headline -> console focal ridge
+    float arch = sin(t * 3.14159 * 1.2 - 0.15) * 0.68;
+    float twist = sin(t * 5.0 - u_time * 0.68 + r * 3.8 + a_ribbonSeed * 4.0) * (0.16 + 0.08 * sin(u_time * 0.4 + r * 6.0));
+    float yBase = spread * (0.44 + 0.36 * sin(t * 2.7 + 0.35)) + arch * 0.52 + twist - 0.08;
+    float zBase = cos(t * 3.5 + r * 2.9 + u_time * 0.32) * 0.52 + (r - 0.5) * 0.68;
 
     // Cursor acts as a subtle gravitational lens bending nearby ribbons
     vec2 screenApprox = vec2(x * 0.44, yBase * 0.62);
     vec2 mousePos = (u_mouse - vec2(0.5)) * vec2(1.85, 1.35);
     float dMouse = length(screenApprox - mousePos);
-    float lens = exp(-(dMouse * dMouse) * 3.4) * 0.24;
+    float lens = exp(-(dMouse * dMouse) * 3.4) * 0.28;
     yBase += (screenApprox.y >= mousePos.y ? 1.0 : -1.0) * lens * (0.55 + 0.45 * sin(t * 8.0 - u_time * 2.2));
 
     // Meridian echo pulse triggered by hero click
@@ -44,8 +44,8 @@ const RIBBON_VERTEX_SHADER = `
     float echo = (u_pulseTime < 2.2 && u_pulseTime > 0.0) ? exp(-(echoDist * echoDist) * 42.0) * (1.0 - u_pulseTime / 2.2) : 0.0;
 
     // Subtle 3D perspective camera shift tracking pointer
-    float yaw = -0.14 + (u_mouse.x - 0.5) * 0.22;
-    float pitch = 0.22 + (u_mouse.y - 0.5) * 0.14;
+    float yaw = -0.10 + (u_mouse.x - 0.5) * 0.22;
+    float pitch = 0.20 + (u_mouse.y - 0.5) * 0.14;
 
     float cy = cos(yaw), sy = sin(yaw);
     float rx = cy * x + sy * zBase;
@@ -53,19 +53,19 @@ const RIBBON_VERTEX_SHADER = `
 
     float cp = cos(pitch), sp = sin(pitch);
     float ry = cp * yBase - sp * rz;
-    float rz2 = sp * yBase + cp * rz + 2.95;
+    float rz2 = sp * yBase + cp * rz + 2.75;
 
-    float persp = 1.65 / max(0.5, rz2);
-    vec2 ndc = vec2((rx * persp) / u_aspect + 0.18, ry * persp + 0.04);
+    float persp = 1.68 / max(0.5, rz2);
+    vec2 ndc = vec2((rx * persp) / u_aspect + 0.02, ry * persp + 0.02);
     gl_Position = vec4(ndc, 0.0, 1.0);
 
-    float edgeFade = smoothstep(0.0, 0.14, t) * smoothstep(1.0, 0.84, t);
-    float ridge = smoothstep(0.32, 0.92, t) * exp(-pow(abs(r - 0.52) * 2.3, 2.0));
+    float edgeFade = smoothstep(0.0, 0.09, t) * smoothstep(1.0, 0.88, t);
+    float ridge = smoothstep(0.18, 0.88, t) * exp(-pow(abs(r - 0.5) * 2.0, 2.0));
     float energy = clamp(ridge * 0.95 + echo * 1.15 + lens * 1.6, 0.0, 1.0);
 
     v_t = t;
     v_energy = energy;
-    v_alpha = edgeFade * mix(0.24 + energy * 0.56, 0.30 + energy * 0.58, u_isLight);
+    v_alpha = edgeFade * mix(0.46 + energy * 0.52, 0.52 + energy * 0.46, u_isLight);
   }
 `;
 
@@ -79,21 +79,21 @@ const RIBBON_FRAGMENT_SHADER = `
   varying float v_alpha;
 
   void main() {
-    // Dark mode: cool graphite slate -> warm champagne gold -> ivory caustic ridge
-    vec3 dBase = vec3(0.32, 0.35, 0.42);
-    vec3 dGold = vec3(0.95, 0.82, 0.49);
+    // Dark mode: crisp graphite slate -> luminous champagne gold -> warm ivory crest
+    vec3 dBase = vec3(0.46, 0.48, 0.54);
+    vec3 dGold = vec3(0.96, 0.83, 0.49);
     vec3 dPeak = vec3(0.99, 0.96, 0.89);
-    vec3 dCol = mix(dBase, dGold, smoothstep(0.18, 0.78, v_energy + v_t * 0.25));
-    dCol = mix(dCol, dPeak, smoothstep(0.72, 1.0, v_energy) * 0.45);
+    vec3 dCol = mix(dBase, dGold, smoothstep(0.14, 0.72, v_energy + v_t * 0.28));
+    dCol = mix(dCol, dPeak, smoothstep(0.68, 1.0, v_energy) * 0.5);
 
-    // Light mode: crisp architectural charcoal-ink -> rich burnished bronze
-    vec3 lInk = vec3(0.16, 0.16, 0.18);
-    vec3 lBronze = vec3(0.56, 0.33, 0.05);
-    vec3 lCol = mix(lInk, lBronze, smoothstep(0.24, 0.85, v_energy * 0.9 + v_t * 0.2));
+    // Light mode: sharp architectural charcoal-ink -> rich dark burnished bronze
+    vec3 lInk = vec3(0.11, 0.11, 0.13);
+    vec3 lBronze = vec3(0.62, 0.34, 0.03);
+    vec3 lCol = mix(lInk, lBronze, smoothstep(0.20, 0.80, v_energy * 0.9 + v_t * 0.22));
 
     vec3 col = mix(dCol, lCol, u_isLight);
-    float alpha = mix(v_alpha * 0.78, v_alpha * 0.62, u_isLight);
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85));
+    float alpha = mix(v_alpha * 0.92, v_alpha * 0.78, u_isLight);
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
   }
 `;
 
@@ -116,25 +116,25 @@ const PARTICLE_VERTEX_SHADER = `
   void main() {
     float t = fract(a_offset + u_time * a_speed);
     float r = a_r;
-    float spread = (r - 0.5) * 2.15;
-    float x = (t - 0.45) * 4.4;
+    float spread = (r - 0.5) * 2.35;
+    float x = (t - 0.5) * 4.9;
 
-    float arch = sin(t * 3.14159 * 1.15 - 0.25) * 0.62;
-    float twist = sin(t * 5.2 - u_time * 0.68 + r * 3.8 + a_offset * 4.0) * (0.14 + 0.08 * sin(u_time * 0.4 + r * 6.0));
-    float yBase = spread * (0.42 + 0.34 * sin(t * 2.8 + 0.4)) + arch * 0.52 + twist - 0.12;
-    float zBase = cos(t * 3.6 + r * 2.9 + u_time * 0.32) * 0.55 + (r - 0.5) * 0.72;
+    float arch = sin(t * 3.14159 * 1.2 - 0.15) * 0.68;
+    float twist = sin(t * 5.0 - u_time * 0.68 + r * 3.8 + a_offset * 4.0) * (0.16 + 0.08 * sin(u_time * 0.4 + r * 6.0));
+    float yBase = spread * (0.44 + 0.36 * sin(t * 2.7 + 0.35)) + arch * 0.52 + twist - 0.08;
+    float zBase = cos(t * 3.5 + r * 2.9 + u_time * 0.32) * 0.52 + (r - 0.5) * 0.68;
 
     vec2 screenApprox = vec2(x * 0.44, yBase * 0.62);
     vec2 mousePos = (u_mouse - vec2(0.5)) * vec2(1.85, 1.35);
     float dMouse = length(screenApprox - mousePos);
-    float lens = exp(-(dMouse * dMouse) * 3.4) * 0.24;
+    float lens = exp(-(dMouse * dMouse) * 3.4) * 0.28;
     yBase += (screenApprox.y >= mousePos.y ? 1.0 : -1.0) * lens * (0.55 + 0.45 * sin(t * 8.0 - u_time * 2.2));
 
     float echoDist = t - mod(u_pulseTime * 0.95, 1.6);
     float echo = (u_pulseTime < 2.2 && u_pulseTime > 0.0) ? exp(-(echoDist * echoDist) * 42.0) * (1.0 - u_pulseTime / 2.2) : 0.0;
 
-    float yaw = -0.14 + (u_mouse.x - 0.5) * 0.22;
-    float pitch = 0.22 + (u_mouse.y - 0.5) * 0.14;
+    float yaw = -0.10 + (u_mouse.x - 0.5) * 0.22;
+    float pitch = 0.20 + (u_mouse.y - 0.5) * 0.14;
 
     float cy = cos(yaw), sy = sin(yaw);
     float rx = cy * x + sy * zBase;
@@ -142,20 +142,20 @@ const PARTICLE_VERTEX_SHADER = `
 
     float cp = cos(pitch), sp = sin(pitch);
     float ry = cp * yBase - sp * rz;
-    float rz2 = sp * yBase + cp * rz + 2.95;
+    float rz2 = sp * yBase + cp * rz + 2.75;
 
-    float persp = 1.65 / max(0.5, rz2);
-    vec2 ndc = vec2((rx * persp) / u_aspect + 0.18, ry * persp + 0.04);
+    float persp = 1.68 / max(0.5, rz2);
+    vec2 ndc = vec2((rx * persp) / u_aspect + 0.02, ry * persp + 0.02);
     gl_Position = vec4(ndc, 0.0, 1.0);
 
-    float edgeFade = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.88, t);
-    float energy = clamp(smoothstep(0.35, 0.9, t) * 0.75 + echo * 1.1 + lens * 1.5, 0.0, 1.0);
+    float edgeFade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.9, t);
+    float energy = clamp(smoothstep(0.2, 0.85, t) * 0.78 + echo * 1.1 + lens * 1.5, 0.0, 1.0);
 
     v_energy = energy;
-    v_alpha = edgeFade * clamp(0.42 + energy * 0.55, 0.0, 1.0);
+    v_alpha = edgeFade * clamp(0.58 + energy * 0.42, 0.0, 1.0);
 
-    float baseSize = (a_size + energy * 2.1) * persp * 2.0 * u_dpr * mix(1.0, 1.15, u_isLight);
-    gl_PointSize = clamp(baseSize, 2.0 * u_dpr, 11.0 * u_dpr);
+    float baseSize = (a_size + energy * 2.4) * persp * 2.15 * u_dpr * mix(1.0, 1.18, u_isLight);
+    gl_PointSize = clamp(baseSize, 2.4 * u_dpr, 11.5 * u_dpr);
   }
 `;
 
@@ -281,7 +281,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
     gl.blendFunc(gl.SRC_ALPHA, isLight ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
 
     const isMobile = window.innerWidth < 768;
-    const ribbonCount = isMobile ? 20 : 34;
+    const ribbonCount = isMobile ? 24 : 42;
     const segs = isMobile ? 56 : 84;
     const lineVertices = ribbonCount * segs * 2;
 
@@ -314,7 +314,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
     gl.bufferData(gl.ARRAY_BUFFER, ribbonSeed, gl.STATIC_DRAW);
 
     // Data-flow particle stream riding along the exact same streamlines
-    const particleCount = isMobile ? 160 : 340;
+    const particleCount = isMobile ? 200 : 460;
     const pR = new Float32Array(particleCount);
     const pOff = new Float32Array(particleCount);
     const pSpd = new Float32Array(particleCount);
@@ -521,7 +521,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
         <button
           type="button"
           onClick={() => setIsPaused((prev) => !prev)}
-          className="pointer-events-auto absolute bottom-5 right-5 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d10]/80 px-3 py-1.5 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 md:right-8"
+          className="pointer-events-auto absolute top-20 right-4 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d10]/80 px-2.5 py-1.5 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:top-auto sm:bottom-5 sm:right-8 sm:px-3"
         >
           {isPaused ? (
             <>

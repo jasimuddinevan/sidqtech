@@ -39,12 +39,10 @@ export function StickyStackCard({
     offset: ["start start", "end start"],
   });
 
-  // Guide attention toward the front card with gentle scale recession & subtle dimming
+  // Keep stacked cards 100% opaque so text from underlying cards never bleeds through
   const isLast = index === total - 1;
-  const targetScale = isLast ? 1 : 0.96 + index * 0.012;
-  const targetOpacity = isLast ? 1 : 0.8 + index * 0.07;
+  const targetScale = isLast ? 1 : 0.964 + index * 0.012;
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, targetOpacity]);
   const topOffset = 94 + index * 18;
 
   return (
@@ -53,7 +51,7 @@ export function StickyStackCard({
       style={{ top: `${topOffset}px`, zIndex: index + 1 }}
       className="sticky"
     >
-      <motion.div style={{ scale, opacity, transformOrigin: "50% 0%" }} className={className}>
+      <motion.div style={{ scale, transformOrigin: "50% 0%" }} className={className}>
         {children}
       </motion.div>
     </div>

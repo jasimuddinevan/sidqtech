@@ -60,9 +60,9 @@ const HOME_CHAPTERS = [
 ];
 
 const GLOBE_REGIONS = [
-  { id: "americas", label: "Americas", phi: -1.45 },
-  { id: "emea", label: "EMEA", phi: -0.25 },
-  { id: "apac", label: "APAC", phi: -3.2 },
+  { id: "americas", label: "Americas", hubs: "New York · Los Angeles", phi: -1.45 },
+  { id: "emea", label: "EMEA", hubs: "London · Dubai", phi: -0.25 },
+  { id: "apac", label: "APAC", hubs: "Dhaka · Singapore · Tokyo", phi: -3.2 },
 ] as const;
 
 export function HomePage({ region }: HomePageProps) {
@@ -96,7 +96,7 @@ export function HomePage({ region }: HomePageProps) {
         <section
           id="hero"
           ref={heroRef}
-          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28 sm:pb-10"
+          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-[7.5rem] pb-8 sm:pt-28 sm:pb-10"
         >
           <HomeFlowFieldCanvas />
 
@@ -105,9 +105,9 @@ export function HomePage({ region }: HomePageProps) {
               {/* Left Editorial Positioning */}
               <motion.div
                 style={{ y: heroCopyY }}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0.01, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                 className="relative z-20 lg:col-span-5"
               >
                 <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
@@ -164,25 +164,26 @@ export function HomePage({ region }: HomePageProps) {
               {/* Right Layered Stage: Stripe-style Ambient Globe behind ExecutiveConsole */}
               <motion.div
                 style={{ y: heroConsoleY }}
-                initial={{ opacity: 0, y: 20, scale: 0.985 }}
+                initial={{ opacity: 0.01, y: 12, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
                 className="relative lg:col-span-7"
               >
-                {/* Ambient cobe Globe peeking behind upper-right rim (interactive drag + region focus) */}
+                {/* Ambient cobe Globe peeking cleanly behind upper-right rim (pins + arcs, no colliding text pills) */}
                 <div
                   aria-label="Global client coverage globe"
-                  className="pointer-events-auto relative mx-auto mb-[-3.5rem] h-[18rem] w-[18rem] opacity-90 sm:mb-[-5rem] sm:h-[22rem] sm:w-[22rem] lg:absolute lg:-right-20 lg:-top-24 lg:mb-0 lg:h-[26rem] lg:w-[26rem] lg:opacity-85"
+                  className="pointer-events-auto relative mx-auto mb-[-3.5rem] h-[17rem] w-[17rem] opacity-90 sm:mb-[-4.5rem] sm:h-[21rem] sm:w-[21rem] lg:absolute lg:-right-14 lg:-top-16 lg:mb-0 lg:h-[26rem] lg:w-[26rem] lg:opacity-90"
                 >
                   <ParticleGlobeCanvas
                     ambient
                     showControls={false}
+                    showLabels={false}
                     focusPhi={activeRegionObj.phi}
                   />
                 </div>
 
-                {/* Compact Globe Region Switcher */}
-                <div className="relative z-20 mb-2.5 flex items-center justify-end gap-1.5">
+                {/* Compact Globe Region Switcher (positioned cleanly left, clear of globe silhouette) */}
+                <div className="relative z-20 mb-2.5 flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
                   <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.1em] text-stone-400">
                     Coverage
                   </span>
@@ -192,17 +193,21 @@ export function HomePage({ region }: HomePageProps) {
                       <button
                         key={item.id}
                         type="button"
+                        title={item.hubs}
                         onClick={() => setActiveRegion(item.id)}
                         className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                           selected
                             ? "border-amber-300/45 bg-amber-300/12 text-[#f3d587]"
-                            : "border-white/12 bg-[#0d0d10]/70 text-stone-300 hover:border-white/25 hover:text-white"
+                            : "border-white/12 bg-[#0d0d10]/75 text-stone-300 hover:border-white/25 hover:text-white"
                         }`}
                       >
                         {item.label}
                       </button>
                     );
                   })}
+                  <span className="ml-1 hidden font-mono text-[11px] text-stone-400 xl:inline">
+                    {activeRegionObj.hubs}
+                  </span>
                 </div>
 
                 <div className="relative z-10">

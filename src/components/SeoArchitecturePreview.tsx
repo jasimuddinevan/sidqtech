@@ -160,9 +160,13 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
 
             {/* Right Dark Code/Telemetry Spec Panel (preserved dark contrast inside light card) */}
             <div className="dark-panel rounded-lg border border-stone-900/15 bg-[#111214] p-5 text-white lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="font-mono text-[11px] text-[#f3d587]">{active.specTitle}</span>
-                <span className="font-mono text-[11px] text-stone-400">System Spec</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <span className="whitespace-nowrap font-mono text-[11px] text-[#f3d587]">
+                  {active.specTitle}
+                </span>
+                <span className="whitespace-nowrap font-mono text-[11px] text-stone-400">
+                  System Spec
+                </span>
               </div>
 
               <div className="mt-3.5 space-y-1.5 font-mono text-xs leading-[1.6] text-stone-200">
@@ -176,7 +180,7 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
                 {active.telemetry.map((metric) => (
                   <div key={metric.label}>
-                    <p className="font-display text-base font-semibold text-white tabular-nums sm:text-lg">
+                    <p className="whitespace-nowrap font-display text-base font-semibold text-white tabular-nums sm:text-lg">
                       {metric.value}
                     </p>
                     <p className="mt-0.5 text-[11px] leading-tight text-stone-400">
@@ -198,7 +202,7 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
           {CLOSED_LOOP_NODES.map((node, idx) => (
             <div key={node.label} className="flex items-center gap-2.5">
-              <span className="rounded-md border border-stone-900/12 bg-white px-2.5 py-1 text-xs font-semibold text-[#0d0e11]">
+              <span className="whitespace-nowrap rounded-md border border-stone-900/12 bg-white px-2.5 py-1 text-xs font-semibold text-[#0d0e11]">
                 {node.label}
               </span>
               <span className="hidden text-[11px] text-[#5a5c62] xl:inline">{node.detail}</span>

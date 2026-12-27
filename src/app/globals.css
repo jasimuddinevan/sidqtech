@@ -148,9 +148,9 @@ h4 {
 .home-hero-veil {
   background: linear-gradient(
     90deg,
-    rgba(8, 8, 10, 0.72) 0%,
-    rgba(8, 8, 10, 0.34) 42%,
-    rgba(8, 8, 10, 0.06) 76%
+    rgba(8, 8, 10, 0.56) 0%,
+    rgba(8, 8, 10, 0.22) 38%,
+    rgba(8, 8, 10, 0.02) 68%
   );
 }
 .home-hero-fade {
@@ -164,9 +164,9 @@ h4 {
 :root[data-theme="light"] .home-hero-veil {
   background: linear-gradient(
     90deg,
-    rgba(245, 243, 238, 0.72) 0%,
-    rgba(245, 243, 238, 0.28) 36%,
-    rgba(245, 243, 238, 0) 62%
+    rgba(245, 243, 238, 0.54) 0%,
+    rgba(245, 243, 238, 0.16) 36%,
+    rgba(245, 243, 238, 0) 60%
   );
 }
 :root[data-theme="light"] .home-hero-fade {
@@ -385,12 +385,29 @@ h4 {
 }
 
 /* Crisp heading elevation separating typography distinctly from card surfaces */
-.interactive-depth-card h2,
-.interactive-depth-card h3,
-.interactive-depth-card h4 {
+.interactive-depth-card:not(.light-surface-card) h2,
+.interactive-depth-card:not(.light-surface-card) h3,
+.interactive-depth-card:not(.light-surface-card) h4 {
   color: #ffffff;
   font-weight: 600;
   letter-spacing: -0.024em;
+}
+
+.light-surface-card h2,
+.light-surface-card h3,
+.light-surface-card h4 {
+  color: #0d0e11;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+}
+
+/* Hide native scrollbars on swipeable horizontal tab strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 :root[data-theme="light"] .interactive-depth-card h2,
