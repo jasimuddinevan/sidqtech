@@ -24,7 +24,7 @@ interface MegaColumn {
   heading: string;
   rowOneTitle: string;
   rowOne: readonly MegaLinkItem[];
-  rowTwoTitle: string;
+  rowTwoTitle?: string;
   rowTwo: readonly MegaLinkItem[];
 }
 
@@ -98,16 +98,14 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     },
     {
       heading: "Products",
-      rowOneTitle: "Core",
+      rowOneTitle: "All Products",
       rowOne: [
         { label: "Meta Ads", href: metaHref },
         { label: "Architectural SEO", href: `${homeHref}#software-seo` },
-      ],
-      rowTwoTitle: "Systems",
-      rowTwo: [
         { label: "Web Engineering", href: webHref },
         { label: "AAS - AI-Proof Application Security", href: `${homeHref}#book-audit` },
       ],
+      rowTwo: [],
     },
     {
       heading: "Resources",
@@ -298,13 +296,13 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="hidden pt-2 md:block"
               >
-                <div className="mega-menu-panel rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] backdrop-blur-2xl lg:px-11 lg:py-10">
+                <div className="mega-menu-panel font-mega rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 backdrop-blur-2xl lg:px-11 lg:py-10">
                   {/* Column Titles */}
                   <div className="grid grid-cols-4 gap-8">
                     {megaColumns.map((col) => (
                       <p
                         key={col.heading}
-                        className="mega-col-title font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-white/95"
+                        className="mega-col-title text-[11px] font-semibold uppercase tracking-[0.12em] text-white/95"
                       >
                         {col.heading}
                       </p>
@@ -315,7 +313,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   <div className="mega-divider mt-5 grid grid-cols-4 gap-8 border-b border-white/[0.07] pb-8">
                     {megaColumns.map((col) => (
                       <div key={`${col.heading}-r1`}>
-                        <p className="mega-row-label font-sans text-[11px] font-medium text-[#7e7d78]">
+                        <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
                           {col.rowOneTitle}
                         </p>
                         <ul className="mt-3 space-y-1">
@@ -324,7 +322,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                               <Link
                                 href={item.href}
                                 onClick={() => setProductOpen(false)}
-                                className="mega-link font-nav block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-normal tracking-[-0.005em] text-[#d8d6cf] transition hover:bg-white/[0.045] hover:text-white"
+                                className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
                               >
                                 {item.label}
                               </Link>
@@ -339,35 +337,39 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   <div className="grid grid-cols-4 gap-8 pt-8">
                     {megaColumns.map((col) => (
                       <div key={`${col.heading}-r2`}>
-                        <p className="mega-row-label font-sans text-[11px] font-medium text-[#7e7d78]">
-                          {col.rowTwoTitle}
-                        </p>
-                        <ul className="mt-3 space-y-1">
-                          {col.rowTwo.map((item) => (
-                            <li key={item.label}>
-                              <Link
-                                href={item.href}
-                                onClick={() => setProductOpen(false)}
-                                className="mega-link font-nav block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-normal leading-[1.35] tracking-[-0.005em] text-[#d8d6cf] transition hover:bg-white/[0.045] hover:text-white"
-                              >
-                                {item.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
+                        {col.rowTwoTitle && col.rowTwo.length > 0 && (
+                          <>
+                            <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
+                              {col.rowTwoTitle}
+                            </p>
+                            <ul className="mt-3 space-y-1">
+                              {col.rowTwo.map((item) => (
+                                <li key={item.label}>
+                                  <Link
+                                    href={item.href}
+                                    onClick={() => setProductOpen(false)}
+                                    className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
+                                  >
+                                    {item.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>
 
                   {/* Subtle architectural bottom hairline */}
                   <div className="mega-divider mt-9 flex items-center justify-between border-t border-white/[0.07] pt-5 text-[11.5px]">
-                    <span className="mega-muted font-sans text-[#8a8880]">
+                    <span className="mega-muted text-[#8a8880]">
                       {SITE.legalName} · Direct Operator Architecture
                     </span>
                     <a
                       href={`mailto:${SITE.email}`}
                       onClick={() => setProductOpen(false)}
-                      className="mega-link font-nav text-[#c8c5bc] transition hover:text-white"
+                      className="mega-link -mx-2 rounded-md px-2 py-1 text-[#c8c5bc] hover:text-white"
                     >
                       {SITE.email}
                     </a>
