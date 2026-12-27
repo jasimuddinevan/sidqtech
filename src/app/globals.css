@@ -1065,6 +1065,150 @@ input[type="range"].vx-slider:focus-visible {
   border-color: rgba(18, 19, 22, 0.14);
   color: #1a1b1f;
 }
+
+/* ---------- New Motion Architecture Styles (Scroll Cue, Spine, Kinetic Statement, Hairline FAQ) ---------- */
+@keyframes scroll-cue-slide {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(240%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue-dot {
+    animation: scroll-cue-slide 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+.kinetic-section {
+  background: linear-gradient(180deg, #0b0c0f 0%, #09090c 50%, #0c0d11 100%);
+}
+:root[data-theme="light"] .kinetic-section {
+  background: linear-gradient(180deg, #ece9e1 0%, #f5f3ee 50%, #ece9e1 100%);
+}
+:root[data-theme="light"] .theatre-section {
+  background-color: #ece9e1 !important;
+}
+:root[data-theme="light"] .theatre-section > div {
+  border-color: rgba(18, 19, 22, 0.1) !important;
+}
+
+/* Preserve dark obsidian polarity inside interactive instrument stages in light mode */
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] {
+  background-color: #09090b !important;
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] .text-white,
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] p {
+  color: #e4e2da !important;
+}
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] .text-\[\#f3d587\] {
+  color: #f3d587 !important;
+}
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] .text-\[\#b8d4be\] {
+  color: #b8d4be !important;
+}
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] .text-stone-400 {
+  color: #a8a69e !important;
+}
+:root[data-theme="light"] .dark-panel [class*="bg-[#09090b]"] .font-display {
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] .dark-panel .text-\[\#dcdad2\],
+:root[data-theme="light"] .dark-panel .text-\[\#dbd9d1\],
+:root[data-theme="light"] .dark-panel .text-\[\#f2f0e8\],
+:root[data-theme="light"] .dark-panel .text-\[\#e5e3db\] {
+  color: #e4e2da !important;
+}
+:root[data-theme="light"] .dark-panel .text-\[\#b5b2a8\],
+:root[data-theme="light"] .dark-panel .text-\[\#a8a69e\] {
+  color: #a8a69e !important;
+}
+:root[data-theme="light"] .dark-panel .text-\[\#b8d4be\] {
+  color: #b8d4be !important;
+}
+:root[data-theme="light"] .dark-panel .text-\[\#dca59e\],
+:root[data-theme="light"] .dark-panel .text-\[\#f0d3cf\] {
+  color: #eab7b0 !important;
+}
+:root[data-theme="light"] .dark-panel .border-white\/10,
+:root[data-theme="light"] .dark-panel .border-white\/12,
+:root[data-theme="light"] .dark-panel .border-white\/8 {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+:root[data-theme="light"] .dark-panel a.bg-white,
+:root[data-theme="light"] .dark-panel button.bg-white {
+  background-color: #faf9f6 !important;
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] .dark-panel a.bg-white:hover,
+:root[data-theme="light"] .dark-panel button.bg-white:hover {
+  background-color: #fde68a !important;
+}
+
+/* Margin Spine light-mode tokens */
+:root[data-theme="light"] .spine-track {
+  background-color: rgba(18, 19, 22, 0.14) !important;
+}
+:root[data-theme="light"] .spine-fill,
+:root[data-theme="light"] .spine-pulse {
+  background-color: #9a6b16 !important;
+  box-shadow: 0 0 10px rgba(154, 107, 22, 0.55) !important;
+}
+:root[data-theme="light"] .spine-chip {
+  color: #9a6b16 !important;
+}
+:root[data-theme="light"] .spine-label {
+  color: #5a5c62 !important;
+}
+
+/* Borderless hairline FAQ variant (no boxy cards) */
+.faq-accordion.faq-hairline details {
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  background: transparent;
+}
+.faq-accordion.faq-hairline details[open] {
+  border-bottom-color: rgba(243, 213, 135, 0.4);
+  background: transparent;
+}
+.faq-accordion.faq-hairline summary {
+  padding-inline: 0;
+}
+:root[data-theme="light"] .faq-accordion.faq-hairline details {
+  background: transparent !important;
+  border-bottom-color: rgba(18, 19, 22, 0.12) !important;
+}
+:root[data-theme="light"] .faq-accordion.faq-hairline details[open] {
+  border-bottom-color: rgba(154, 107, 22, 0.48) !important;
+}
+
+/* Ensure GuidedReviewForm selected spend chip keeps high contrast in light mode */
+:root[data-theme="light"] #book-audit button.preserve-light {
+  background-color: #0d0e11 !important;
+  border-color: #0d0e11 !important;
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] #problems button.preserve-light {
+  background-color: #0d0e11 !important;
+  border-color: #0d0e11 !important;
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] #book-audit .border-l {
+  border-color: rgba(18, 19, 22, 0.14) !important;
+}
+:root[data-theme="light"] #book-audit .border-l span.rounded-full {
+  background-color: #f5f3ee !important;
+  border-color: #9a6b16 !important;
+}
 :root[data-theme="light"] input[type="text"],
 :root[data-theme="light"] input[type="email"],
 :root[data-theme="light"] input[type="url"],

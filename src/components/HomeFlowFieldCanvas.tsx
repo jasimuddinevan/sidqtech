@@ -520,18 +520,19 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
       {!reducedMotion && webglReady && (
         <button
           type="button"
+          aria-label={isPaused ? "Play 3D animation" : "Pause 3D animation"}
           onClick={() => setIsPaused((prev) => !prev)}
-          className="pointer-events-auto absolute top-20 right-4 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d10]/80 px-2.5 py-1.5 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:top-auto sm:bottom-5 sm:right-8 sm:px-3"
+          className="pointer-events-auto absolute top-[4.65rem] right-4 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d10]/80 p-2 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-md transition hover:border-amber-300/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:top-auto sm:bottom-5 sm:right-8 sm:px-3 sm:py-1.5"
         >
           {isPaused ? (
             <>
               <Play className="h-3 w-3 text-amber-300" aria-hidden="true" />
-              <span>Play 3D</span>
+              <span className="hidden sm:inline">Play 3D</span>
             </>
           ) : (
             <>
               <Pause className="h-3 w-3 text-amber-300" aria-hidden="true" />
-              <span>Pause 3D</span>
+              <span className="hidden sm:inline">Pause 3D</span>
             </>
           )}
         </button>

@@ -3,6 +3,10 @@
 import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -12,14 +16,23 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.14,
+      lerp: 0.12,
       smoothWheel: true,
       wheelMultiplier: 1.0,
       touchMultiplier: 1.25,
-      autoRaf: true,
+      autoRaf: false,
     });
 
-    // Ensure native in-page anchor links (#case-studies, #calculator, etc.) glide smoothly
+    // Unify Lenis and GSAP ScrollTrigger on a single RAF clock so pins never jitter
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Ensure native in-page anchor links glide smoothly via Lenis
     const onDocumentClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -29,14 +42,20 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       const el = document.querySelector(hash);
       if (el instanceof HTMLElement) {
         e.preventDefault();
-        lenis.scrollTo(el, { offset: -64, duration: 1.1 });
+        lenis.scrollTo(el, { offset: -64, duration: 1.05 });
       }
     };
 
     document.addEventListener("click", onDocumentClick);
 
+    // Refresh trigger positions once fonts settle
+    document.fonts?.ready?.then(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
       document.removeEventListener("click", onDocumentClick);
+      gsap.ticker.remove(onTick);
       lenis.destroy();
     };
   }, []);

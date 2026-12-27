@@ -1,0 +1,439 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const STAGES = [
+  {
+    id: "diagnose",
+    num: "01",
+    label: "Weeks 1–2",
+    title: "Diagnose the real constraint.",
+    summary:
+      "Before changing bids, we audit pixel event loss, overlapping auctions, cohort payback, and post-click bounce rates.",
+    output: "Breakeven & Constraint Map",
+  },
+  {
+    id: "build",
+    num: "02",
+    label: "Weeks 2–4",
+    title: "Build the acquisition pipeline.",
+    summary:
+      "We wire server-side CAPI, launch structured weekly creative sprints, and route cold clicks to fast offer-matched pages.",
+    output: "CAPI + Creative + Landers",
+  },
+  {
+    id: "report",
+    num: "03",
+    label: "Every Monday",
+    title: "Report against real profit.",
+    summary:
+      "No vanity click PDFs. Leadership reviews store revenue, new-customer CPA, and contribution margin net of COGS and ad spend.",
+    output: "Executive P&L Scorecard",
+  },
+  {
+    id: "compound",
+    num: "04",
+    label: "Days 45–90+",
+    title: "Compound proven winners.",
+    summary:
+      "Budgets expand strictly when blended MER clears pre-agreed thresholds while fresh hooks rotate before fatigue sets in.",
+    output: "Protected Scale Ramp",
+  },
+] as const;
+
+function StageVisual({ stageIndex }: { stageIndex: number }) {
+  if (stageIndex === 0) {
+    // 01 Diagnose — Tracking Health & Spend Leak Map
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+              Audit Diagnostic
+            </p>
+            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+              Signal Loss &amp; Waste Baseline
+            </h4>
+          </div>
+          <span className="rounded-md border border-[#dca59e]/35 bg-[#9c4a42]/15 px-2.5 py-1 font-mono text-[11px] text-[#f0d3cf]">
+            EMQ 5.8 → 9.4 Target
+          </span>
+        </div>
+
+        <div className="space-y-4">
+          {[
+            { label: "Unattributed Browser Events", pct: 38, val: "38% missed", bad: true },
+            { label: "Auction Overlap (14 Ad Sets)", pct: 29, val: "+29% CPM tax", bad: true },
+            { label: "Mobile Landing Bounce (< 2s)", pct: 64, val: "3.9s LCP", bad: true },
+            { label: "Margin Headroom Recovered", pct: 86, val: "Identified", bad: false },
+          ].map((row, idx) => (
+            <div key={row.label}>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-medium text-[#e5e3db]">{row.label}</span>
+                <span
+                  className={`font-mono font-semibold tabular-nums ${
+                    row.bad ? "text-[#dca59e]" : "text-[#f3d587]"
+                  }`}
+                >
+                  {row.val}
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.55, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ width: `${row.pct}%`, transformOrigin: "left" }}
+                  className={`h-full rounded-full ${
+                    row.bad ? "bg-[#c87d74]" : "bg-gradient-to-r from-amber-500 to-[#f3d587]"
+                  }`}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (stageIndex === 1) {
+    // 02 Build — Connected SVG Pipeline Diagram
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+              System Architecture
+            </p>
+            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+              Linked Acquisition Pipeline
+            </h4>
+          </div>
+          <span className="font-mono text-[11px] text-[#b8d4be]">Deduplicated Flow</span>
+        </div>
+
+        <svg
+          viewBox="0 0 560 210"
+          className="h-auto w-full overflow-visible"
+          role="img"
+          aria-label="Creative Matrix flows into Server-Side CAPI and Offer Landers feeding back into Auction Bidding"
+        >
+          {/* Animated connector paths */}
+          <motion.path
+            d="M 150 62 C 190 62, 190 105, 225 105"
+            fill="none"
+            stroke="rgba(243,213,135,0.65)"
+            strokeWidth="2"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          />
+          <motion.path
+            d="M 150 148 C 190 148, 190 105, 225 105"
+            fill="none"
+            stroke="rgba(243,213,135,0.65)"
+            strokeWidth="2"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          />
+          <motion.path
+            d="M 355 105 L 405 105"
+            fill="none"
+            stroke="rgba(243,213,135,0.85)"
+            strokeWidth="2"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          />
+
+          {/* Nodes */}
+          <g>
+            <rect x="8" y="34" width="142" height="56" rx="8" fill="#17181c" stroke="rgba(255,255,255,0.16)" />
+            <text x="24" y="57" fill="#f3d587" fontSize="11" fontFamily="monospace">01 CREATIVE</text>
+            <text x="24" y="75" fill="#faf9f6" fontSize="12" fontWeight="600">Weekly Sprint Matrix</text>
+          </g>
+          <g>
+            <rect x="8" y="120" width="142" height="56" rx="8" fill="#17181c" stroke="rgba(255,255,255,0.16)" />
+            <text x="24" y="143" fill="#f3d587" fontSize="11" fontFamily="monospace">02 LANDERS</text>
+            <text x="24" y="161" fill="#faf9f6" fontSize="12" fontWeight="600">0.9s Offer Pages</text>
+          </g>
+          <g>
+            <rect x="225" y="73" width="130" height="64" rx="8" fill="#1e1b14" stroke="rgba(243,213,135,0.55)" />
+            <text x="241" y="99" fill="#f3d587" fontSize="11" fontFamily="monospace">CORE SIGNAL</text>
+            <text x="241" y="119" fill="#ffffff" fontSize="13" fontWeight="600">Server CAPI</text>
+          </g>
+          <g>
+            <rect x="405" y="73" width="146" height="64" rx="8" fill="#17181c" stroke="rgba(184,212,190,0.45)" />
+            <text x="421" y="99" fill="#b8d4be" fontSize="11" fontFamily="monospace">OUTPUT</text>
+            <text x="421" y="119" fill="#ffffff" fontSize="13" fontWeight="600">Clean Bidding</text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (stageIndex === 2) {
+    // 03 Report — Platform Vanity ROAS vs Real P&L Reconciliation
+    return (
+      <div className="space-y-5">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+              Monday Reconciliation
+            </p>
+            <h4 className="mt-1 font-display text-xl font-semibold text-white">
+              Truth vs. Platform Claims
+            </h4>
+          </div>
+          <span className="font-mono text-[11px] text-[#b5b2a8]">Illustrative P&amp;L</span>
+        </div>
+
+        <div className="divide-y divide-white/10">
+          {[
+            { metric: "Attributed Revenue", claim: "$312K (double-counted)", truth: "$248K verified" },
+            { metric: "Blended Efficiency", claim: "5.9x Platform ROAS", truth: "4.2x Store MER" },
+            { metric: "New-Customer Cost", claim: "$19.20 blended", truth: "$24.10 pure nCAC" },
+            { metric: "Contribution Margin", claim: "Not reported", truth: "+31.4% net profit" },
+          ].map((row) => (
+            <div
+              key={row.metric}
+              className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:items-center sm:gap-3"
+            >
+              <span className="text-xs font-semibold text-white sm:col-span-4">{row.metric}</span>
+              <span className="font-mono text-xs text-[#a8a69e] line-through sm:col-span-4">
+                {row.claim}
+              </span>
+              <span className="font-mono text-xs font-semibold text-[#f3d587] sm:col-span-4 sm:text-right">
+                {row.truth}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // 04 Compound — Scale Curve SVG
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+            Margin-Protected Scale
+          </p>
+          <h4 className="mt-1 font-display text-xl font-semibold text-white">
+            90-Day Spend &amp; Profit Ramp
+          </h4>
+        </div>
+        <span className="rounded-md border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 font-mono text-[11px] text-[#f3d587]">
+          Guardrails Active
+        </span>
+      </div>
+
+      <svg viewBox="0 0 520 180" className="h-auto w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="compoundGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(243,213,135,0.34)" />
+            <stop offset="100%" stopColor="rgba(243,213,135,0.0)" />
+          </linearGradient>
+        </defs>
+        {[40, 85, 130].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            x2="520"
+            y1={y}
+            y2={y}
+            stroke="rgba(255,255,255,0.08)"
+            strokeDasharray="4 6"
+          />
+        ))}
+        <path
+          d="M 0 155 C 120 150, 190 128, 280 94 C 365 62, 430 42, 520 22 L 520 175 L 0 175 Z"
+          fill="url(#compoundGrad)"
+        />
+        <motion.path
+          d="M 0 155 C 120 150, 190 128, 280 94 C 365 62, 430 42, 520 22"
+          fill="none"
+          stroke="#f3d587"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <text x="8" y="144" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 1</text>
+        <text x="235" y="114" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 45</text>
+        <text x="458" y="16" fill="#f3d587" fontSize="11" fontFamily="monospace">Day 90+</text>
+      </svg>
+
+      <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-center">
+        <div>
+          <p className="font-display text-lg font-semibold text-white">Weekly</p>
+          <p className="text-[11px] text-[#b5b2a8]">Hook refresh</p>
+        </div>
+        <div>
+          <p className="font-display text-lg font-semibold text-[#f3d587]">Daily</p>
+          <p className="text-[11px] text-[#b5b2a8]">MER guardrails</p>
+        </div>
+        <div>
+          <p className="font-display text-lg font-semibold text-[#b8d4be]">94%</p>
+          <p className="text-[11px] text-[#b5b2a8]">12-mo retention</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * True GSAP ScrollTrigger Pinned Operating Theatre (desktop lg+).
+ * Scrolling seamlessly transforms ONE shared architectural stage through 01 -> 04
+ * so context never breaks. Falls back cleanly to interactive vertical flow on mobile.
+ */
+export function OperatingTheatre() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const pinEl = pinRef.current;
+    if (!section || !pinEl) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: pinEl,
+        start: "top top",
+        end: "+=2000",
+        pin: true,
+        scrub: 0.4,
+        onUpdate: (self) => {
+          const p = self.progress;
+          const idx = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
+          setActiveIndex(idx);
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleY(${p})`;
+          }
+        },
+      });
+
+      return () => trigger.kill();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  const current = STAGES[activeIndex] ?? STAGES[0];
+
+  return (
+    <section
+      id="what-we-do"
+      ref={sectionRef}
+      className="theatre-section relative bg-[#0c0d11]"
+    >
+      <div id="process" className="scroll-mt-24" />
+      <div
+        ref={pinRef}
+        className="flex min-h-[100svh] items-center border-y border-white/10 py-20 lg:py-0"
+      >
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+            {/* Left Pinned Narrative Stepper */}
+            <div className="lg:col-span-5">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                Operating System · Step {current.num} / 04
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                One continuous path from leak to scale.
+              </h2>
+
+              <div className="relative mt-8 pl-6">
+                {/* Continuous vertical scroll progress track */}
+                <div
+                  aria-hidden="true"
+                  className="absolute bottom-2 left-0 top-2 w-[2px] rounded-full bg-white/10"
+                >
+                  <div
+                    ref={progressBarRef}
+                    style={{
+                      transform: `scaleY(${(activeIndex + 1) / STAGES.length})`,
+                      transformOrigin: "top",
+                    }}
+                    className="h-full w-full rounded-full bg-[#f3d587] transition-transform duration-150 lg:transition-none"
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  {STAGES.map((stage, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        className={`block w-full text-left transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${
+                          isActive ? "opacity-100" : "opacity-35 hover:opacity-75"
+                        }`}
+                      >
+                        <div className="flex items-baseline gap-3">
+                          <span className="font-mono text-xs font-semibold text-[#f3d587]">
+                            {stage.num}
+                          </span>
+                          <span className="font-display text-xl font-semibold text-white">
+                            {stage.title}
+                          </span>
+                        </div>
+                        {isActive && (
+                          <p className="mt-1.5 pl-7 text-sm leading-[1.6] text-[#dcdad2]">
+                            {stage.summary}
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Shared Live Morphing Stage */}
+            <div className="lg:col-span-7">
+              <div className="theatre-stage dark-panel relative overflow-hidden rounded-xl border border-white/14 bg-[#121318] p-6 shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)] sm:p-9">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={current.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <StageVisual stageIndex={activeIndex} />
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">
+                    {current.label} · Output: <strong className="text-white">{current.output}</strong>
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-medium text-[#f3d587]">
+                    <span>{activeIndex < 3 ? "Keep scrolling" : "Next: Three Practices"}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

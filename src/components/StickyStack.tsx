@@ -57,3 +57,26 @@ export function StickyStackCard({
     </div>
   );
 }
+
+/**
+ * Keynote-style clip-path image reveal wrapper for case study photography.
+ */
+export function KeynoteMediaMask({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ clipPath: "inset(6% 0% 6% 0% round 0px)" }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
