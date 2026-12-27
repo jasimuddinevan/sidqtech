@@ -109,14 +109,14 @@ const HUB_CITIES: readonly HubCity[] = [
   },
 ];
 
+// Omit `id` on markers and arcs so cobe skips its layout-thrashing hidden DOM anchor & <style> loop.
+const LABEL_CITIES = HUB_CITIES.filter((city) => city.id !== "la");
 const BASE_MARKERS: Marker[] = HUB_CITIES.map((city) => ({
-  id: city.id,
   location: city.location,
   size: city.size,
 }));
 
 interface RouteDef {
-  id: string;
   from: [number, number];
   to: [number, number];
   speed: number;
@@ -124,15 +124,69 @@ interface RouteDef {
 }
 
 const GLOBAL_ROUTES: readonly RouteDef[] = [
-  { id: "ny-lon", from: [40.7128, -74.006], to: [51.5074, -0.1278], speed: 0.22, offset: 0.0 },
-  { id: "lon-dxb", from: [51.5074, -0.1278], to: [25.2048, 55.2708], speed: 0.19, offset: 0.25 },
-  { id: "dxb-dac", from: [25.2048, 55.2708], to: [23.8103, 90.4125], speed: 0.26, offset: 0.45 },
-  { id: "dac-sin", from: [23.8103, 90.4125], to: [1.3521, 103.8198], speed: 0.24, offset: 0.15 },
-  { id: "sin-tyo", from: [1.3521, 103.8198], to: [35.6762, 139.6503], speed: 0.21, offset: 0.6 },
-  { id: "sin-syd", from: [1.3521, 103.8198], to: [-33.8688, 151.2093], speed: 0.18, offset: 0.78 },
-  { id: "la-ny", from: [34.0522, -118.2437], to: [40.7128, -74.006], speed: 0.25, offset: 0.35 },
-  { id: "mia-lon", from: [25.7617, -80.1918], to: [51.5074, -0.1278], speed: 0.17, offset: 0.5 },
+  { from: [40.7128, -74.006], to: [51.5074, -0.1278], speed: 0.22, offset: 0.0 },
+  { from: [51.5074, -0.1278], to: [25.2048, 55.2708], speed: 0.19, offset: 0.25 },
+  { from: [25.2048, 55.2708], to: [23.8103, 90.4125], speed: 0.26, offset: 0.45 },
+  { from: [23.8103, 90.4125], to: [1.3521, 103.8198], speed: 0.24, offset: 0.15 },
+  { from: [1.3521, 103.8198], to: [35.6762, 139.6503], speed: 0.21, offset: 0.6 },
+  { from: [1.3521, 103.8198], to: [-33.8688, 151.2093], speed: 0.18, offset: 0.78 },
+  { from: [34.0522, -118.2437], to: [40.7128, -74.006], speed: 0.25, offset: 0.35 },
+  { from: [25.7617, -80.1918], to: [51.5074, -0.1278], speed: 0.17, offset: 0.5 },
 ];
+
+const GLOBE_RADIUS = 0.8;
+const MARKER_ELEVATION = 0.025;
+const GLOBE_SCALE = 1.04;
+const CARD_WIDTH = 248;
+const CARD_HEIGHT = 148;
+
+/** Exact cobe v2 spherical projection (flatten = 0, offset = [0, 0], square box). */
+function projectCity(
+  location: [number, number],
+  phi: number,
+  theta: number
+): { x: number; y: number; visible: boolean } {
+  const lat = (location[0] * Math.PI) / 180;
+  const lon = (location[1] * Math.PI) / 180 - Math.PI;
+  const cLat = Math.cos(lat);
+  const r = GLOBE_RADIUS + MARKER_ELEVATION;
+
+  const p0 = -cLat * Math.cos(lon) * r;
+  const p1 = Math.sin(lat) * r;
+  const p2 = cLat * Math.sin(lon) * r;
+
+  const cp = Math.cos(phi);
+  const sp = Math.sin(phi);
+  const rx = cp * p0 + sp * p2;
+  const ry = p1;
+  const rz = cp * p2 - sp * p0;
+
+  const ct = Math.cos(theta);
+  const st = Math.sin(theta);
+  const gy = ct * ry - st * rz;
+  const gz = st * ry + ct * rz;
+
+  return {
+    x: (rx * GLOBE_SCALE + 1) / 2,
+    y: (-gy * GLOBE_SCALE + 1) / 2,
+    visible: gz > 0.04,
+  };
+}
+
+function computeDetailOffset(
+  px: number,
+  py: number,
+  boxSize: number
+): { left: number; top: number } {
+  const gap = 16;
+  const preferLeft = px > boxSize * 0.52;
+  const rawX = preferLeft ? px - CARD_WIDTH - gap : px + gap;
+  const rawY = py - 24;
+  return {
+    left: Math.max(-24, Math.min(boxSize - CARD_WIDTH + 24, rawX)),
+    top: Math.max(8, Math.min(boxSize - CARD_HEIGHT - 8, rawY)),
+  };
+}
 
 function buildAnimatedArcs(elapsed: number): Arc[] {
   return GLOBAL_ROUTES.map((route) => {
@@ -140,7 +194,6 @@ function buildAnimatedArcs(elapsed: number): Arc[] {
     const head = Math.min(1, t);
     const tail = Math.max(0, t - 0.52);
     return {
-      id: route.id,
       from: route.from,
       to: route.to,
       progress: [tail, head],
@@ -178,7 +231,12 @@ export function ParticleGlobeCanvas({
   focusPhi = null,
 }: ParticleGlobeCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const sphereBoxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const labelRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const detailPosRef = useRef<HTMLDivElement>(null);
+  const cityPosRef = useRef<Record<string, { px: number; py: number; visible: boolean }>>({});
+  const activeCityIdRef = useRef<string | null>(null);
   const pausedRef = useRef(false);
   const focusPhiRef = useRef<number | null>(focusPhi);
   const [isPaused, setIsPaused] = useState(false);
@@ -192,7 +250,32 @@ export function ParticleGlobeCanvas({
   const activeCity = HUB_CITIES.find((c) => c.id === activeCityId) ?? null;
 
   useEffect(() => {
+    activeCityIdRef.current = activeCityId;
     pausedRef.current = isPaused || Boolean(activeCityId);
+    for (const city of LABEL_CITIES) {
+      const btn = labelRefs.current[city.id];
+      const pos = cityPosRef.current[city.id];
+      if (!btn || !pos) continue;
+      if (!pos.visible) {
+        btn.style.opacity = "0";
+        btn.style.pointerEvents = "none";
+      } else if (activeCityId && city.id !== activeCityId) {
+        btn.style.opacity = "0.14";
+        btn.style.pointerEvents = "none";
+      } else {
+        btn.style.opacity = "1";
+        btn.style.pointerEvents = "auto";
+      }
+    }
+    if (activeCityId) {
+      const box = sphereBoxRef.current;
+      const pos = cityPosRef.current[activeCityId];
+      const detailEl = detailPosRef.current;
+      if (box && pos && detailEl) {
+        const { left, top } = computeDetailOffset(pos.px, pos.py, box.clientWidth || 480);
+        detailEl.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
+      }
+    }
   }, [isPaused, activeCityId]);
 
   useEffect(() => {
@@ -207,8 +290,9 @@ export function ParticleGlobeCanvas({
 
   useEffect(() => {
     const stage = stageRef.current;
+    const sphereBox = sphereBoxRef.current;
     const canvas = canvasRef.current;
-    if (!stage || !canvas) return;
+    if (!stage || !sphereBox || !canvas) return;
 
     const getSize = () => {
       const rect = stage.getBoundingClientRect();
@@ -216,9 +300,8 @@ export function ParticleGlobeCanvas({
     };
 
     let size = getSize();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    // Start angled cleanly across North America / Atlantic / Europe / Dubai
     let phi = -1.25;
     let theta = 0.24;
     let velPhi = 0;
@@ -229,6 +312,41 @@ export function ParticleGlobeCanvas({
     let elapsed = 0;
     let lastTs = performance.now();
 
+    const syncLabelsAndCard = (boxSize: number) => {
+      if (boxSize <= 0) return;
+      const activeId = activeCityIdRef.current;
+      for (const city of LABEL_CITIES) {
+        const proj = projectCity(city.location, phi, theta);
+        const px = proj.x * boxSize;
+        const py = proj.y * boxSize;
+        cityPosRef.current[city.id] = { px, py, visible: proj.visible };
+
+        const btn = labelRefs.current[city.id];
+        if (btn) {
+          btn.style.transform = `translate3d(${px.toFixed(2)}px, ${(py - 10).toFixed(2)}px, 0) translate(-50%, -100%)`;
+          if (!proj.visible) {
+            btn.style.opacity = "0";
+            btn.style.pointerEvents = "none";
+          } else if (activeId && city.id !== activeId) {
+            btn.style.opacity = "0.14";
+            btn.style.pointerEvents = "none";
+          } else {
+            btn.style.opacity = "1";
+            btn.style.pointerEvents = "auto";
+          }
+        }
+      }
+
+      const detailEl = detailPosRef.current;
+      if (activeId && detailEl) {
+        const pos = cityPosRef.current[activeId];
+        if (pos) {
+          const { left, top } = computeDetailOffset(pos.px, pos.py, boxSize);
+          detailEl.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
+        }
+      }
+    };
+
     const globe = createGlobe(canvas, {
       devicePixelRatio: dpr,
       width: size * dpr,
@@ -238,7 +356,7 @@ export function ParticleGlobeCanvas({
       shading: isLight ? 0.15 : 1,
       dark: isLight ? 0 : 1,
       diffuse: isLight ? 1.0 : 1.45,
-      mapSamples: size < 380 ? 14000 : 22000,
+      mapSamples: size < 380 ? 11000 : 16000,
       mapBrightness: isLight ? 3.2 : 9.0,
       mapBaseBrightness: isLight ? 0 : 0.1,
       baseColor: isLight ? [0.95, 0.94, 0.90] : [0.16, 0.17, 0.2],
@@ -249,12 +367,15 @@ export function ParticleGlobeCanvas({
       arcColor: isLight ? [0.68, 0.45, 0.08] : [0.96, 0.82, 0.46],
       arcWidth: 0.48,
       arcHeight: 0.28,
-      markerElevation: 0.025,
-      scale: 1.04,
+      markerElevation: MARKER_ELEVATION,
+      scale: GLOBE_SCALE,
       opacity: isLight ? 1 : 0.96,
       markers: BASE_MARKERS,
-      arcs: GLOBAL_ROUTES.map((r) => ({ id: r.id, from: r.from, to: r.to, progress: [0, 1] })),
+      arcs: GLOBAL_ROUTES.map((r) => ({ from: r.from, to: r.to, progress: [0, 1] })),
     });
+
+    // Position labels on frame 0 before first tick
+    syncLabelsAndCard(sphereBox.clientWidth || size);
 
     const resizeObserver = new ResizeObserver(() => {
       const next = getSize();
@@ -262,6 +383,7 @@ export function ParticleGlobeCanvas({
         size = next;
         globe.update({ width: size * dpr, height: size * dpr });
       }
+      syncLabelsAndCard(sphereBox.clientWidth || size);
     });
     resizeObserver.observe(stage);
 
@@ -339,6 +461,7 @@ export function ParticleGlobeCanvas({
           theta,
           arcs: reducedMotion ? undefined : buildAnimatedArcs(elapsed),
         });
+        syncLabelsAndCard(sphereBox.clientWidth || size);
       }
 
       rafId = requestAnimationFrame(tick);
@@ -357,6 +480,16 @@ export function ParticleGlobeCanvas({
       globe.destroy();
     };
   }, [reducedMotion, isLight, ambient]);
+
+  const positionCardNow = (cityId: string) => {
+    const box = sphereBoxRef.current;
+    const pos = cityPosRef.current[cityId];
+    const detailEl = detailPosRef.current;
+    if (box && pos && detailEl) {
+      const { left, top } = computeDetailOffset(pos.px, pos.py, box.clientWidth || 480);
+      detailEl.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
+    }
+  };
 
   return (
     <div
@@ -377,8 +510,9 @@ export function ParticleGlobeCanvas({
         />
       )}
 
-      {/* Built-in Vercel COBE v2 WebGL Globe */}
+      {/* Built-in Vercel COBE v2 WebGL Globe + GPU-synced city labels */}
       <div
+        ref={sphereBoxRef}
         className={`relative aspect-square ${
           ambient ? "w-full max-w-[560px]" : "w-[min(92vw,512px)] max-h-[512px] max-w-[512px]"
         }`}
@@ -389,41 +523,46 @@ export function ParticleGlobeCanvas({
           aria-label="Interactive 3D global client coverage globe"
         />
 
-        {/* Interactive CSS Anchor city label buttons synced automatically by cobe v2 */}
+        {/* Smooth 60fps GPU-projected city buttons (zero CSS anchor thrashing) */}
         {showLabels &&
-          HUB_CITIES.filter((city) => city.id !== "la").map((city) => {
+          LABEL_CITIES.map((city) => {
             const isSelected = activeCityId === city.id;
             return (
               <button
                 key={city.id}
+                ref={(el) => {
+                  labelRefs.current[city.id] = el;
+                }}
                 type="button"
                 onPointerDown={(e) => e.stopPropagation()}
-                onMouseEnter={() => setHoveredCityId(city.id)}
+                onMouseEnter={() => {
+                  setHoveredCityId(city.id);
+                  positionCardNow(city.id);
+                }}
                 onMouseLeave={() => setHoveredCityId((prev) => (prev === city.id ? null : prev))}
-                onFocus={() => setHoveredCityId(city.id)}
+                onFocus={() => {
+                  setHoveredCityId(city.id);
+                  positionCardNow(city.id);
+                }}
                 onBlur={() => setHoveredCityId((prev) => (prev === city.id ? null : prev))}
                 onClick={(e) => {
                   e.stopPropagation();
                   setPinnedCityId((prev) => (prev === city.id ? null : city.id));
                   focusPhiRef.current = city.phi;
+                  positionCardNow(city.id);
                 }}
                 aria-expanded={isSelected}
                 aria-label={`${city.name} hub details`}
-                className={`cobe-city-label pointer-events-auto hidden cursor-pointer transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:flex ${
+                className={`cobe-city-label left-0 top-0 hidden cursor-pointer will-change-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:inline-flex ${
                   isSelected ? "cobe-city-label-active" : ""
                 }`}
-                style={
-                  {
-                    positionAnchor: `--cobe-${city.id}`,
-                    opacity: `var(--cobe-visible-${city.id}, 0)`,
-                  } as React.CSSProperties
-                }
+                style={{ position: "absolute", opacity: 0 }}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                     isSelected
                       ? "bg-[#f3d587] shadow-[0_0_8px_rgba(243,213,135,0.95)]"
-                      : "bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                      : "bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
                   }`}
                 />
                 <span>{city.name}</span>
@@ -431,87 +570,91 @@ export function ParticleGlobeCanvas({
             );
           })}
 
-        {/* Floating City Hub Detail Card — soft animated glass panel */}
-        <AnimatePresence mode="wait">
-          {activeCity && (
-            <motion.div
-              key={activeCity.id}
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 10, scale: 0.96, filter: "blur(6px)" }
-              }
-              animate={
-                reducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-              }
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 6, scale: 0.97, filter: "blur(4px)" }
-              }
-              transition={{
-                duration: reducedMotion ? 0.12 : 0.34,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              className={`cobe-detail-card pointer-events-auto absolute bottom-4 left-1/2 z-30 w-[min(92%,288px)] -translate-x-1/2 rounded-2xl border p-4.5 backdrop-blur-2xl sm:bottom-6 ${
-                isLight
-                  ? "border-stone-900/10 bg-white/88 text-[#16171b] shadow-[0_18px_46px_-18px_rgba(18,19,22,0.18)]"
-                  : "border-white/12 bg-[#0f1014]/82 text-[#faf9f6] shadow-[0_22px_54px_-18px_rgba(0,0,0,0.62)]"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p
-                    className={`font-sans text-[11px] font-medium tracking-[0.04em] ${
-                      isLight ? "text-[#9a6b16]/90" : "text-[#f0d99c]/90"
-                    }`}
-                  >
-                    {activeCity.region}
-                  </p>
-                  <p className="mt-0.5 font-display text-[17px] font-medium tracking-[-0.015em]">
-                    {activeCity.name}
-                  </p>
-                </div>
-                {pinnedCityId === activeCity.id && (
-                  <button
-                    type="button"
-                    onClick={() => setPinnedCityId(null)}
-                    aria-label="Close hub details"
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full border transition ${
-                      isLight
-                        ? "border-stone-900/10 text-stone-500 hover:bg-stone-100 hover:text-stone-800"
-                        : "border-white/12 text-stone-300/80 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              <p
-                className={`mt-2 font-sans text-[13px] font-normal leading-[1.6] ${
-                  isLight ? "text-[#42444c]" : "text-[#dbd9d1]/90"
-                }`}
-              >
-                {activeCity.focus}
-              </p>
-              <div
-                className={`mt-3 space-y-0.5 border-t pt-2.5 font-sans text-[11.5px] font-normal ${
+        {/* Transparent, low-radius City Hub Detail Card anchored directly beside hovered city */}
+        <div
+          ref={detailPosRef}
+          className="pointer-events-none absolute left-0 top-0 z-30 will-change-transform"
+          style={{ width: `${CARD_WIDTH}px` }}
+        >
+          <AnimatePresence mode="wait">
+            {activeCity && (
+              <motion.div
+                key={activeCity.id}
+                initial={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 6, scale: 0.98 }
+                }
+                animate={
+                  reducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, y: 0, scale: 1 }
+                }
+                exit={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 4, scale: 0.98 }
+                }
+                transition={{
+                  duration: reducedMotion ? 0.1 : 0.24,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                className={`cobe-detail-card pointer-events-auto rounded-md border p-3.5 backdrop-blur-md ${
                   isLight
-                    ? "border-stone-900/8 text-[#63656d]"
-                    : "border-white/8 text-[#b5b2a8]/90"
+                    ? "border-stone-900/16 bg-[#f5f3ee]/45 text-[#141519]"
+                    : "border-white/18 bg-[#08080a]/30 text-[#faf9f6]"
                 }`}
               >
-                <p className={isLight ? "text-[#3a3c43]" : "text-[#dcdad2]/90"}>
-                  {activeCity.timezone}
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p
+                      className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
+                        isLight ? "text-[#9a6b16]" : "text-[#f3d587]"
+                      }`}
+                    >
+                      {activeCity.region}
+                    </p>
+                    <p className="mt-0.5 font-display text-[15px] font-medium tracking-[-0.01em]">
+                      {activeCity.name}
+                    </p>
+                  </div>
+                  {pinnedCityId === activeCity.id && (
+                    <button
+                      type="button"
+                      onClick={() => setPinnedCityId(null)}
+                      aria-label="Close hub details"
+                      className={`inline-flex h-5 w-5 items-center justify-center rounded border transition ${
+                        isLight
+                          ? "border-stone-900/16 text-stone-700 hover:bg-stone-900/5"
+                          : "border-white/18 text-stone-300 hover:bg-white/10"
+                      }`}
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <p
+                  className={`mt-1.5 font-sans text-[12px] font-normal leading-[1.52] ${
+                    isLight ? "text-[#2c2e34]" : "text-[#e6e4dc]"
+                  }`}
+                >
+                  {activeCity.focus}
                 </p>
-                <p>{activeCity.overlap}</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                <div
+                  className={`mt-2.5 space-y-0.5 border-t pt-2 font-sans text-[11px] ${
+                    isLight
+                      ? "border-stone-900/14 text-[#4c4e56]"
+                      : "border-white/14 text-[#c6c3ba]"
+                  }`}
+                >
+                  <p className="font-medium">{activeCity.timezone}</p>
+                  <p>{activeCity.overlap}</p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* Subtle corner controls */}
