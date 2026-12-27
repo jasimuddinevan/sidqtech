@@ -92,7 +92,7 @@ export function KineticStatement() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_50%,rgba(243,213,135,0.06)_0%,transparent_72%)]"
       />
-      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <p className="mb-8 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
           The Standard
         </p>
