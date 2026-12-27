@@ -117,6 +117,88 @@ h4 {
     linear-gradient(to bottom, rgba(18, 19, 22, 0.05) 1px, transparent 1px);
 }
 
+/* Zero-flash Home Hero backdrop & Executive Console theme tokens */
+.home-hero-bg {
+  background:
+    radial-gradient(
+      ellipse 64% 58% at 74% 46%,
+      rgba(217, 164, 65, 0.1) 0%,
+      rgba(148, 163, 184, 0.04) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 18% 24%,
+      rgba(255, 255, 255, 0.03) 0%,
+      transparent 65%
+    ),
+    #08080a;
+}
+
+:root[data-theme="light"] .home-hero-bg {
+  background:
+    radial-gradient(
+      ellipse 64% 58% at 74% 46%,
+      rgba(154, 107, 22, 0.09) 0%,
+      rgba(18, 19, 22, 0.025) 45%,
+      transparent 74%
+    ),
+    #f5f3ee;
+}
+
+:root[data-theme="light"] .console-shell {
+  background: #ffffff !important;
+  border-color: rgba(18, 19, 22, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 28px 64px -26px rgba(18, 19, 22, 0.22),
+    0 4px 16px -6px rgba(18, 19, 22, 0.08) !important;
+}
+:root[data-theme="light"] .console-topbar,
+:root[data-theme="light"] .console-tabs {
+  background-color: #faf8f4;
+  border-color: rgba(18, 19, 22, 0.09) !important;
+}
+:root[data-theme="light"] .console-chrome-text {
+  color: #4b4d54 !important;
+}
+:root[data-theme="light"] .console-topbar span.rounded-full {
+  background-color: rgba(18, 19, 22, 0.16);
+}
+:root[data-theme="light"] .console-badge {
+  background-color: rgba(154, 107, 22, 0.1) !important;
+  border-color: rgba(154, 107, 22, 0.28) !important;
+  color: #7e550e !important;
+}
+:root[data-theme="light"] .console-tab {
+  color: #5a5c62 !important;
+}
+:root[data-theme="light"] .console-tab:hover,
+:root[data-theme="light"] .console-tab-active {
+  color: #0d0e11 !important;
+}
+:root[data-theme="light"] .console-tab-pill {
+  background-color: #ffffff !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(154, 107, 22, 0.42),
+    0 2px 6px -2px rgba(18, 19, 22, 0.1) !important;
+}
+:root[data-theme="light"] .console-well {
+  background-color: #f4f2ec !important;
+  border-color: rgba(18, 19, 22, 0.09) !important;
+}
+:root[data-theme="light"] .console-chart .border-dashed {
+  border-color: rgba(18, 19, 22, 0.09) !important;
+}
+:root[data-theme="light"] .console-bar {
+  background: rgba(18, 19, 22, 0.2) !important;
+}
+:root[data-theme="light"] .console-bar-active {
+  background: linear-gradient(to top, #7f540e, #b87a1c) !important;
+}
+:root[data-theme="light"] .console-readout {
+  color: #84590f !important;
+}
+
 .bg-dot-dark {
   background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 28px 28px;

@@ -13,7 +13,7 @@ import {
   SITE,
   type CaseStudy,
 } from "@/lib/site-config";
-import { ParticleGlobeCanvas } from "@/components/ParticleGlobeCanvas";
+import { ExecutiveConsole } from "@/components/ExecutiveConsole";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnimatedCounter, ScrollParallax, ScrollReveal } from "@/components/ScrollReveal";
@@ -64,10 +64,8 @@ export function HomePage({ region }: HomePageProps) {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -14]);
-  const heroCopyOpacity = useTransform(heroProgress, [0, 0.95], [1, 0.65]);
-  const heroOrbScale = useTransform(heroProgress, [0, 1], [1, 1.03]);
-  const heroStatsY = useTransform(heroProgress, [0, 1], [0, -6]);
+  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -10]);
+  const heroConsoleY = useTransform(heroProgress, [0, 1], [0, 8]);
 
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
@@ -82,94 +80,93 @@ export function HomePage({ region }: HomePageProps) {
       <ChapterRail items={HOME_CHAPTERS} />
 
       <main>
-        {/* ================= 1. HERO ================= */}
+        {/* ================= 1. HERO (Executive Acquisition Console) ================= */}
         <section
           id="hero"
           ref={heroRef}
-          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#080808] pt-[4.75rem] pb-8 sm:pt-20 sm:pb-10 lg:pb-8"
+          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28 sm:pb-10"
         >
-          <motion.div
-            style={{ scale: heroOrbScale }}
-            className="relative mx-auto h-[clamp(18.5rem,38svh,29rem)] w-full max-w-6xl lg:h-[clamp(20rem,44svh,30rem)]"
-          >
-            <ParticleGlobeCanvas />
-          </motion.div>
+          <div aria-hidden="true" className="home-hero-bg absolute inset-0" />
+          <div className="hero-grid-overlay absolute inset-0 opacity-45" aria-hidden="true" />
+          <div className="noise-overlay absolute inset-0" aria-hidden="true" />
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
-            <motion.div
-              style={{ y: heroCopyY, opacity: heroCopyOpacity }}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-7 border-t border-white/10 pt-7 lg:grid-cols-12 lg:items-end"
-            >
-              <div className="lg:col-span-7">
-                <p className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+          <div className="relative z-10 mx-auto my-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+              {/* Left Editorial Positioning */}
+              <motion.div
+                style={{ y: heroCopyY }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-5"
+              >
+                <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
                   {SITE.tagline}
                 </p>
-                <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.55rem]">
+                <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.45rem]">
                   Growth systems built for operators who read the{" "}
                   <span className="text-[#f3d587]">P&amp;L</span>.
                 </h1>
-              </div>
-
-              <div className="lg:col-span-5">
-                <p className="text-[15px] leading-[1.68] text-[#dcdad2]">
+                <p className="mt-5 text-[15px] leading-[1.68] text-[#dcdad2] sm:text-base">
                   {SITE.name} runs Meta Ads acquisition, server-side attribution, and conversion
                   web engineering for e-commerce, DTC, SaaS, and B2B teams.
                 </p>
 
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href={metaHref}
-                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-amber-300 px-6 py-3 text-sm font-semibold text-[#0a0803] transition hover:bg-amber-200"
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => setAuditOpen(true)}
+                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                   >
-                    <span>Meta Ads Practice</span>
+                    <span>Get free review</span>
                     <ArrowRight
                       className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setAuditOpen(true)}
+                  </button>
+                  <Link
+                    href={metaHref}
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
-                    <span>Get free review</span>
+                    <span>Meta Ads Practice</span>
                     <ArrowUpRight className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
-                  </button>
+                  </Link>
                 </div>
-              </div>
-            </motion.div>
 
-            {/* Key Performance Snapshot */}
-            <motion.div
-              style={{ y: heroStatsY }}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-4 sm:gap-4"
-            >
-              {HOME_STATS.map((stat, idx) => (
-                <InteractiveCard
-                  key={stat.label}
-                  delay={idx * 0.05}
-                  className="liquid-glass-card rounded-lg border-white/12 bg-[#0d0d10]/88 px-4 py-3.5 text-center sm:px-5 sm:py-4"
-                >
-                  <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
-                    <AnimatedCounter
-                      value={stat.value}
-                      prefix={stat.prefix}
-                      suffix={stat.suffix}
-                      decimals={stat.decimals}
-                    />
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-[#b5b2a8]">{stat.label}</p>
-                </InteractiveCard>
-              ))}
-            </motion.div>
-            {/* Integrated Partner Strip inside hero band */}
-            <div className="mt-6 overflow-hidden border-t border-white/10 pt-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+                {/* Compact 2x2 Key Performance Snapshot */}
+                <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-white/10 pt-6 sm:grid-cols-4 lg:grid-cols-2">
+                  {HOME_STATS.map((stat) => (
+                    <div key={stat.label}>
+                      <p className="font-display text-2xl font-semibold text-white tabular-nums sm:text-[1.7rem]">
+                        <AnimatedCounter
+                          value={stat.value}
+                          prefix={stat.prefix}
+                          suffix={stat.suffix}
+                          decimals={stat.decimals}
+                        />
+                      </p>
+                      <p className="mt-0.5 text-xs font-medium text-[#b5b2a8]">{stat.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+
+              {/* Right Interactive Executive Operating Console */}
+              <motion.div
+                style={{ y: heroConsoleY }}
+                initial={{ opacity: 0, y: 20, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-7"
+              >
+                <ExecutiveConsole />
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Integrated Partner Strip inside hero band */}
+          <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl px-5 sm:px-6 lg:mt-8 lg:px-8">
+            <div className="overflow-hidden border-t border-white/10 pt-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
               <div className="animate-marquee flex w-max gap-12 whitespace-nowrap pr-12">
                 {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
                   <span
