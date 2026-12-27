@@ -11,7 +11,6 @@ gsap.registerPlugin(ScrollTrigger);
 const STAGES = [
   {
     id: "diagnose",
-    num: "01",
     label: "Weeks 1–2",
     title: "Diagnose the real constraint.",
     summary:
@@ -20,7 +19,6 @@ const STAGES = [
   },
   {
     id: "build",
-    num: "02",
     label: "Weeks 2–4",
     title: "Build the acquisition pipeline.",
     summary:
@@ -29,7 +27,6 @@ const STAGES = [
   },
   {
     id: "report",
-    num: "03",
     label: "Every Monday",
     title: "Report against real profit.",
     summary:
@@ -38,7 +35,6 @@ const STAGES = [
   },
   {
     id: "compound",
-    num: "04",
     label: "Days 45–90+",
     title: "Compound proven winners.",
     summary:
@@ -46,6 +42,12 @@ const STAGES = [
     output: "Protected Scale Ramp",
   },
 ] as const;
+
+const PIPELINE_PATH_CREATIVE = "M 150 62 C 190 62, 190 105, 225 105";
+const PIPELINE_PATH_LANDERS = "M 150 148 C 190 148, 190 105, 225 105";
+const PIPELINE_PATH_OUTPUT = "M 355 105 L 405 105";
+const COMPOUND_CURVE_PATH =
+  "M 0 155 C 120 150, 190 128, 280 94 C 365 62, 430 42, 520 22";
 
 function StageVisual({ stageIndex }: { stageIndex: number }) {
   if (stageIndex === 0) {
@@ -103,7 +105,7 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
   }
 
   if (stageIndex === 1) {
-    // 02 Build — Connected SVG Pipeline Diagram
+    // Build — Continuous Live SVG Pipeline Diagram
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
@@ -115,64 +117,203 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
               Linked Acquisition Pipeline
             </h4>
           </div>
-          <span className="font-mono text-[11px] text-[#b8d4be]">Deduplicated Flow</span>
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#b8d4be]">
+            <span
+              aria-hidden="true"
+              className="svg-live-dot h-1.5 w-1.5 rounded-full bg-[#b8d4be]"
+            />
+            Deduplicated Flow
+          </span>
         </div>
 
         <svg
           viewBox="0 0 560 210"
           className="h-auto w-full overflow-visible"
           role="img"
-          aria-label="Creative Matrix flows into Server-Side CAPI and Offer Landers feeding back into Auction Bidding"
+          aria-label="Creative Matrix and Offer Pages flow continuously into Server-Side CAPI feeding Clean Bidding"
         >
-          {/* Animated connector paths */}
-          <motion.path
-            d="M 150 62 C 190 62, 190 105, 225 105"
+          {/* Base guide rails */}
+          <path
+            d={PIPELINE_PATH_CREATIVE}
             fill="none"
-            stroke="rgba(243,213,135,0.65)"
-            strokeWidth="2"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            stroke="rgba(243,213,135,0.24)"
+            strokeWidth="1.5"
           />
-          <motion.path
-            d="M 150 148 C 190 148, 190 105, 225 105"
+          <path
+            d={PIPELINE_PATH_LANDERS}
             fill="none"
-            stroke="rgba(243,213,135,0.65)"
-            strokeWidth="2"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            stroke="rgba(243,213,135,0.24)"
+            strokeWidth="1.5"
           />
-          <motion.path
-            d="M 355 105 L 405 105"
+          <path
+            d={PIPELINE_PATH_OUTPUT}
             fill="none"
-            stroke="rgba(243,213,135,0.85)"
-            strokeWidth="2"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            stroke="rgba(184,212,190,0.28)"
+            strokeWidth="1.5"
           />
+
+          {/* Continuous looping dashed stream lines */}
+          <path
+            d={PIPELINE_PATH_CREATIVE}
+            fill="none"
+            stroke="rgba(243,213,135,0.82)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="svg-flow-line"
+          />
+          <path
+            d={PIPELINE_PATH_LANDERS}
+            fill="none"
+            stroke="rgba(243,213,135,0.82)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="svg-flow-line"
+          />
+          <path
+            d={PIPELINE_PATH_OUTPUT}
+            fill="none"
+            stroke="rgba(184,212,190,0.9)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            className="svg-flow-line"
+          />
+
+          {/* Continuous traveling signal pulses (negative begin keeps every pulse on-path at frame 0) */}
+          <g className="svg-motion-only" aria-hidden="true">
+            {[-0.2, -1.25].map((begin) => (
+              <g key={`creative-${begin}`}>
+                <circle r="6" fill="rgba(243,213,135,0.26)">
+                  <animateMotion
+                    dur="2.1s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_CREATIVE}
+                  />
+                </circle>
+                <circle r="2.6" fill="#f3d587">
+                  <animateMotion
+                    dur="2.1s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_CREATIVE}
+                  />
+                </circle>
+              </g>
+            ))}
+
+            {[-0.65, -1.7].map((begin) => (
+              <g key={`landers-${begin}`}>
+                <circle r="6" fill="rgba(243,213,135,0.26)">
+                  <animateMotion
+                    dur="2.1s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_LANDERS}
+                  />
+                </circle>
+                <circle r="2.6" fill="#f3d587">
+                  <animateMotion
+                    dur="2.1s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_LANDERS}
+                  />
+                </circle>
+              </g>
+            ))}
+
+            {[-0.3, -1.05].map((begin) => (
+              <g key={`output-${begin}`}>
+                <circle r="6.5" fill="rgba(184,212,190,0.3)">
+                  <animateMotion
+                    dur="1.5s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_OUTPUT}
+                  />
+                </circle>
+                <circle r="2.8" fill="#d3ead8">
+                  <animateMotion
+                    dur="1.5s"
+                    begin={`${begin}s`}
+                    repeatCount="indefinite"
+                    path={PIPELINE_PATH_OUTPUT}
+                  />
+                </circle>
+              </g>
+            ))}
+          </g>
 
           {/* Nodes */}
           <g>
-            <rect x="8" y="34" width="142" height="56" rx="8" fill="#17181c" stroke="rgba(255,255,255,0.16)" />
-            <text x="24" y="57" fill="#f3d587" fontSize="11" fontFamily="monospace">01 CREATIVE</text>
-            <text x="24" y="75" fill="#faf9f6" fontSize="12" fontWeight="600">Weekly Sprint Matrix</text>
+            <rect
+              x="8"
+              y="34"
+              width="142"
+              height="56"
+              rx="8"
+              fill="#17181c"
+              stroke="rgba(255,255,255,0.16)"
+            />
+            <text x="24" y="57" fill="#f3d587" fontSize="11" fontFamily="monospace">
+              CREATIVE
+            </text>
+            <text x="24" y="75" fill="#faf9f6" fontSize="12" fontWeight="600">
+              Weekly Sprint Matrix
+            </text>
           </g>
           <g>
-            <rect x="8" y="120" width="142" height="56" rx="8" fill="#17181c" stroke="rgba(255,255,255,0.16)" />
-            <text x="24" y="143" fill="#f3d587" fontSize="11" fontFamily="monospace">02 LANDERS</text>
-            <text x="24" y="161" fill="#faf9f6" fontSize="12" fontWeight="600">0.9s Offer Pages</text>
+            <rect
+              x="8"
+              y="120"
+              width="142"
+              height="56"
+              rx="8"
+              fill="#17181c"
+              stroke="rgba(255,255,255,0.16)"
+            />
+            <text x="24" y="143" fill="#f3d587" fontSize="11" fontFamily="monospace">
+              LANDERS
+            </text>
+            <text x="24" y="161" fill="#faf9f6" fontSize="12" fontWeight="600">
+              0.9s Offer Pages
+            </text>
           </g>
           <g>
-            <rect x="225" y="73" width="130" height="64" rx="8" fill="#1e1b14" stroke="rgba(243,213,135,0.55)" />
-            <text x="241" y="99" fill="#f3d587" fontSize="11" fontFamily="monospace">CORE SIGNAL</text>
-            <text x="241" y="119" fill="#ffffff" fontSize="13" fontWeight="600">Server CAPI</text>
+            <rect
+              x="225"
+              y="73"
+              width="130"
+              height="64"
+              rx="8"
+              fill="#1e1b14"
+              stroke="rgba(243,213,135,0.6)"
+            />
+            <circle cx="340" cy="87" r="2.6" fill="#f3d587" className="svg-live-dot" />
+            <text x="241" y="99" fill="#f3d587" fontSize="11" fontFamily="monospace">
+              CORE SIGNAL
+            </text>
+            <text x="241" y="119" fill="#ffffff" fontSize="13" fontWeight="600">
+              Server CAPI
+            </text>
           </g>
           <g>
-            <rect x="405" y="73" width="146" height="64" rx="8" fill="#17181c" stroke="rgba(184,212,190,0.45)" />
-            <text x="421" y="99" fill="#b8d4be" fontSize="11" fontFamily="monospace">OUTPUT</text>
-            <text x="421" y="119" fill="#ffffff" fontSize="13" fontWeight="600">Clean Bidding</text>
+            <rect
+              x="405"
+              y="73"
+              width="146"
+              height="64"
+              rx="8"
+              fill="#17181c"
+              stroke="rgba(184,212,190,0.5)"
+            />
+            <circle cx="536" cy="87" r="2.6" fill="#b8d4be" className="svg-live-dot" />
+            <text x="421" y="99" fill="#b8d4be" fontSize="11" fontFamily="monospace">
+              OUTPUT
+            </text>
+            <text x="421" y="119" fill="#ffffff" fontSize="13" fontWeight="600">
+              Clean Bidding
+            </text>
           </g>
         </svg>
       </div>
@@ -256,19 +397,32 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
           />
         ))}
         <path
-          d="M 0 155 C 120 150, 190 128, 280 94 C 365 62, 430 42, 520 22 L 520 175 L 0 175 Z"
+          d={`${COMPOUND_CURVE_PATH} L 520 175 L 0 175 Z`}
           fill="url(#compoundGrad)"
         />
-        <motion.path
-          d="M 0 155 C 120 150, 190 128, 280 94 C 365 62, 430 42, 520 22"
+        <path
+          d={COMPOUND_CURVE_PATH}
+          fill="none"
+          stroke="rgba(243,213,135,0.34)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d={COMPOUND_CURVE_PATH}
           fill="none"
           stroke="#f3d587"
           strokeWidth="2.5"
           strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="svg-flow-line-slow"
         />
+        <g className="svg-motion-only" aria-hidden="true">
+          <circle r="7" fill="rgba(243,213,135,0.28)">
+            <animateMotion dur="3.4s" repeatCount="indefinite" path={COMPOUND_CURVE_PATH} />
+          </circle>
+          <circle r="3" fill="#fef3c7">
+            <animateMotion dur="3.4s" repeatCount="indefinite" path={COMPOUND_CURVE_PATH} />
+          </circle>
+        </g>
         <text x="8" y="144" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 1</text>
         <text x="235" y="114" fill="#a8a69e" fontSize="11" fontFamily="monospace">Day 45</text>
         <text x="458" y="16" fill="#f3d587" fontSize="11" fontFamily="monospace">Day 90+</text>
@@ -351,7 +505,7 @@ export function OperatingTheatre() {
             {/* Left Pinned Narrative Stepper */}
             <div className="lg:col-span-5">
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
-                Operating System · Step {current.num} / 04
+                Operating System
               </p>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                 One continuous path from leak to scale.
@@ -385,16 +539,19 @@ export function OperatingTheatre() {
                           isActive ? "opacity-100" : "opacity-35 hover:opacity-75"
                         }`}
                       >
-                        <div className="flex items-baseline gap-3">
-                          <span className="font-mono text-xs font-semibold text-[#f3d587]">
-                            {stage.num}
-                          </span>
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                              isActive ? "bg-[#f3d587]" : "bg-white/30"
+                            }`}
+                          />
                           <span className="font-display text-xl font-semibold text-white">
                             {stage.title}
                           </span>
                         </div>
                         {isActive && (
-                          <p className="mt-1.5 pl-7 text-sm leading-[1.6] text-[#dcdad2]">
+                          <p className="mt-1.5 pl-4 text-sm leading-[1.6] text-[#dcdad2]">
                             {stage.summary}
                           </p>
                         )}

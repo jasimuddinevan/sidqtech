@@ -1109,6 +1109,46 @@ input[type="range"].vx-slider:focus-visible {
   }
 }
 
+/* Continuous infinite SVG flow indicators (OperatingTheatre pipeline & ramp) */
+@keyframes svg-flow-dash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes svg-live-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svg-flow-line {
+    stroke-dasharray: 6 10;
+    animation: svg-flow-dash 1.25s linear infinite;
+  }
+  .svg-flow-line-slow {
+    stroke-dasharray: 8 12;
+    animation: svg-flow-dash 2.2s linear infinite;
+  }
+  .svg-live-dot {
+    animation: svg-live-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-motion-only {
+    display: none;
+  }
+}
+
 .kinetic-section {
   background: linear-gradient(180deg, #0b0c0f 0%, #09090c 50%, #0c0d11 100%);
 }

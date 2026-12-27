@@ -114,7 +114,7 @@ export function KineticStatement() {
         <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-white/10 pt-7 text-xs font-medium text-[#b5b2a8] sm:text-sm">
           <span>Scroll to inspect the system</span>
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-            01 Diagnose → 02 Build → 03 Report → 04 Compound
+            Diagnose → Build → Report → Compound
           </span>
         </div>
       </div>

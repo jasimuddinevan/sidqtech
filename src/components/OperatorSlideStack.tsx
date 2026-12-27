@@ -68,7 +68,7 @@ export function OperatorSlideStack() {
             {/* Left Pinned Heading + Slide Counter */}
             <div className="lg:col-span-5">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
-                Direct Operator Model · 0{activeIndex + 1} / 0{LEADERSHIP_ROLES.length}
+                Direct Operator Model
               </p>
               <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-[#0d0e11] xl:text-5xl">
                 Who actually runs your account.
@@ -100,17 +100,20 @@ export function OperatorSlideStack() {
                       key={item.role}
                       type="button"
                       onClick={() => setActiveIndex(idx)}
-                      className={`block w-full text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
+                      className={`flex items-center gap-2.5 w-full text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
                         selected ? "opacity-100" : "opacity-40 hover:opacity-75"
                       }`}
                     >
-                      <span className="font-mono text-xs font-semibold text-[#9a6b16]">
-                        0{idx + 1}
-                      </span>
-                      <span className="ml-3 font-display text-base font-semibold text-[#0d0e11]">
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                          selected ? "bg-[#9a6b16]" : "bg-stone-900/25"
+                        }`}
+                      />
+                      <span className="font-display text-base font-semibold text-[#0d0e11]">
                         {item.role}
                       </span>
-                      <span className="ml-2 text-xs text-[#5a5c62]">· {item.discipline}</span>
+                      <span className="text-xs text-[#5a5c62]">· {item.discipline}</span>
                     </button>
                   );
                 })}
@@ -128,21 +131,13 @@ export function OperatorSlideStack() {
                   transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                   className="dark-panel flex min-h-[24rem] flex-col justify-between rounded-2xl border border-stone-900/15 bg-[#101115] p-9 text-white shadow-[0_32px_76px_-26px_rgba(16,17,21,0.55)] xl:p-11"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f3d587]">
-                        {current.discipline}
-                      </p>
-                      <h3 className="mt-2 font-display text-3xl font-semibold text-white xl:text-4xl">
-                        {current.role}
-                      </h3>
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className="select-none font-display text-6xl font-semibold leading-none text-white/[0.12]"
-                    >
-                      0{activeIndex + 1}
-                    </span>
+                  <div>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f3d587]">
+                      {current.discipline}
+                    </p>
+                    <h3 className="mt-2 font-display text-3xl font-semibold text-white xl:text-4xl">
+                      {current.role}
+                    </h3>
                   </div>
 
                   <p className="mt-8 text-base leading-[1.72] text-[#e4e2da] xl:text-lg">
@@ -173,17 +168,14 @@ export function OperatorSlideStack() {
           Who actually runs your account.
         </h2>
         <div className="mt-8 space-y-4">
-          {LEADERSHIP_ROLES.map((member, idx) => (
+          {LEADERSHIP_ROLES.map((member) => (
             <article
               key={member.role}
               className="dark-panel rounded-xl border border-stone-900/15 bg-[#101115] p-6 text-white"
             >
-              <div className="flex items-start justify-between">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-                  {member.discipline}
-                </p>
-                <span className="font-mono text-xs text-white/40">0{idx + 1}</span>
-              </div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
+                {member.discipline}
+              </p>
               <h3 className="mt-2 font-display text-2xl font-semibold text-white">
                 {member.role}
               </h3>

@@ -70,19 +70,18 @@ export function IndustriesMotionBand() {
                   }`}
                 />
 
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`font-mono text-xs font-semibold ${
-                      active ? "text-[#f3d587]" : "text-[#9a6b16]"
+                    className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity ${
+                      active ? "text-[#f3d587] opacity-100" : "text-[#5a5c62] opacity-70"
                     }`}
                   >
-                    0{idx + 1}
-                  </span>
-                  <span
-                    className={`font-mono text-[11px] uppercase tracking-[0.1em] transition-opacity ${
-                      active ? "text-[#b5b2a8] opacity-100" : "text-[#5a5c62] opacity-60"
-                    }`}
-                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        active ? "bg-[#f3d587]" : "bg-[#9a6b16]/50"
+                      }`}
+                    />
                     {active ? "Active Focus" : "Inspect"}
                   </span>
                 </div>
@@ -152,14 +151,7 @@ export function IndustriesMotionBand() {
                     : "border-stone-900/12 bg-white text-[#0d0e11]"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`font-mono text-xs font-semibold ${
-                      active ? "text-[#f3d587]" : "text-[#9a6b16]"
-                    }`}
-                  >
-                    0{idx + 1}
-                  </span>
+                <div className="flex items-center justify-between gap-2">
                   <span
                     className={`font-mono text-[11px] font-semibold ${
                       active ? "text-[#f3d587]" : "text-[#9a6b16]"
@@ -167,6 +159,12 @@ export function IndustriesMotionBand() {
                   >
                     {ind.primaryMetric}
                   </span>
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      active ? "bg-[#f3d587]" : "bg-[#9a6b16]/40"
+                    }`}
+                  />
                 </div>
                 <h3
                   className={`mt-3 font-display text-xl font-semibold ${
