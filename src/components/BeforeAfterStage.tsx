@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeftRight, Check, X } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Scenario {
   id: string;
@@ -111,18 +115,58 @@ const SCENARIOS: readonly Scenario[] = [
  * between broken chaos and consolidated architecture — instant visual context.
  */
 export function BeforeAfterStage() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const enterRef = useRef<HTMLDivElement>(null);
   const [scenarioId, setScenarioId] = useState<string>(SCENARIOS[0].id);
   const [split, setSplit] = useState<number>(48);
   const [mobileView, setMobileView] = useState<"before" | "after">("after");
 
   const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    const enterEl = enterRef.current;
+    if (!section || !enterEl) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tween = gsap.fromTo(
+        enterEl,
+        { opacity: 0.25, y: 34, scale: 0.985 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 86%",
+            end: "top 24%",
+            scrub: 0.5,
+          },
+        }
+      );
+
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(enterEl, { clearProps: "opacity,transform" });
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       id="problems"
+      ref={sectionRef}
       className="chapter-teal relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
     >
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div
+        ref={enterRef}
+        className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+      >
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">

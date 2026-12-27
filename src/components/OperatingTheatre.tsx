@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
@@ -454,38 +454,122 @@ function StageVisual({ stageIndex }: { stageIndex: number }) {
 export function OperatingTheatre() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const enterRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const lastIdxRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const section = sectionRef.current;
     const pinEl = pinRef.current;
-    if (!section || !pinEl) return;
+    const enterEl = enterRef.current;
+    if (!section || !pinEl || !enterEl) return;
 
     const mm = gsap.matchMedia();
 
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      // Soft scroll-linked entrance glide before pinning begins
+      const enterTween = gsap.fromTo(
+        enterEl,
+        { opacity: 0.25, y: 34, scale: 0.985 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 88%",
+            end: "top 16%",
+            scrub: 0.5,
+          },
+        }
+      );
+
+      const slides = slideRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+      slides.forEach((el, i) => {
+        gsap.set(el, {
+          opacity: i === 0 ? 1 : 0,
+          y: i === 0 ? 0 : 28,
+          scale: i === 0 ? 1 : 0.98,
+        });
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      // Normalized 0..1 timeline with calm holds and continuous scrubbed cross-glides
+      const transitions = [
+        { from: 0, to: 1, start: 0.17, dur: 0.13 },
+        { from: 1, to: 2, start: 0.44, dur: 0.13 },
+        { from: 2, to: 3, start: 0.71, dur: 0.13 },
+      ];
+      transitions.forEach(({ from, to, start, dur }) => {
+        if (slides[from]) {
+          tl.to(
+            slides[from],
+            { opacity: 0, y: -24, scale: 0.98, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+        if (slides[to]) {
+          tl.fromTo(
+            slides[to],
+            { opacity: 0, y: 28, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+      });
+      tl.to({}, { duration: 0.16 }); // calm end hold on Stage 4
+
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=2000",
+        end: "+=2300",
         pin: true,
-        scrub: 0.4,
+        scrub: 0.55,
+        animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
-          setActiveIndex(idx);
+          const idx = p < 0.235 ? 0 : p < 0.505 ? 1 : p < 0.775 ? 2 : 3;
+          if (idx !== lastIdxRef.current) {
+            lastIdxRef.current = idx;
+            setActiveIndex(idx);
+          }
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleY(${p})`;
           }
         },
       });
+      triggerRef.current = trigger;
 
-      return () => trigger.kill();
+      return () => {
+        triggerRef.current = null;
+        trigger.kill();
+        tl.kill();
+        enterTween.scrollTrigger?.kill();
+        enterTween.kill();
+        slides.forEach((el) => gsap.set(el, { clearProps: "opacity,transform" }));
+        gsap.set(enterEl, { clearProps: "opacity,transform" });
+      };
     });
 
     return () => mm.revert();
   }, []);
+
+  const handleStageSelect = (idx: number) => {
+    const tr = triggerRef.current;
+    if (tr && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      const stopFractions = [0.06, 0.37, 0.64, 0.92];
+      const frac = stopFractions[idx] ?? 0;
+      const targetY = tr.start + frac * (tr.end - tr.start);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+      return;
+    }
+    lastIdxRef.current = idx;
+    setActiveIndex(idx);
+  };
 
   const current = STAGES[activeIndex] ?? STAGES[0];
 
@@ -500,7 +584,10 @@ export function OperatingTheatre() {
         ref={pinRef}
         className="flex min-h-[100svh] items-center border-y border-white/10 py-20 lg:py-0"
       >
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div
+          ref={enterRef}
+          className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+        >
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
             {/* Left Pinned Narrative Stepper */}
             <div className="lg:col-span-5">
@@ -534,15 +621,15 @@ export function OperatingTheatre() {
                       <button
                         key={stage.id}
                         type="button"
-                        onClick={() => setActiveIndex(idx)}
-                        className={`block w-full text-left transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${
+                        onClick={() => handleStageSelect(idx)}
+                        className={`block w-full text-left transition-opacity duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${
                           isActive ? "opacity-100" : "opacity-35 hover:opacity-75"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <span
                             aria-hidden="true"
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500 ${
                               isActive ? "bg-[#f3d587]" : "bg-white/30"
                             }`}
                           />
@@ -550,11 +637,17 @@ export function OperatingTheatre() {
                             {stage.title}
                           </span>
                         </div>
-                        {isActive && (
-                          <p className="mt-1.5 pl-4 text-sm leading-[1.6] text-[#dcdad2]">
-                            {stage.summary}
-                          </p>
-                        )}
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <p className="pt-1.5 pl-4 text-sm leading-[1.6] text-[#dcdad2]">
+                              {stage.summary}
+                            </p>
+                          </div>
+                        </div>
                       </button>
                     );
                   })}
@@ -562,20 +655,25 @@ export function OperatingTheatre() {
               </div>
             </div>
 
-            {/* Right Shared Live Morphing Stage */}
+            {/* Right Shared Scroll-Scrubbed Cross-Glide Stage */}
             <div className="lg:col-span-7">
               <div className="theatre-stage dark-panel relative overflow-hidden rounded-xl border border-white/14 bg-[#121318] p-6 shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)] sm:p-9">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={current.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <StageVisual stageIndex={activeIndex} />
-                  </motion.div>
-                </AnimatePresence>
+                <div className="relative lg:min-h-[19.5rem]">
+                  {STAGES.map((stage, idx) => (
+                    <div
+                      key={stage.id}
+                      ref={(el) => {
+                        slideRefs.current[idx] = el;
+                      }}
+                      aria-hidden={idx !== activeIndex}
+                      className={`${
+                        idx === activeIndex ? "flex" : "hidden lg:flex pointer-events-none"
+                      } flex-col justify-center will-change-[opacity,transform] lg:absolute lg:inset-0`}
+                    >
+                      <StageVisual stageIndex={idx} />
+                    </div>
+                  ))}
+                </div>
 
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
                   <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b5b2a8]">

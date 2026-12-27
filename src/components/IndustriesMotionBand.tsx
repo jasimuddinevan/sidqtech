@@ -10,14 +10,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Sticky Scroll-Driven Expanding Motion Panels for "Who We Work With".
- * Desktop (lg+): pins in place via GSAP ScrollTrigger while scrolling automatically
- * expands each panel in sequence (E-commerce -> SaaS -> B2B -> Consumer), keeping
- * manual hover/click interactive. Mobile (< lg): crisp vertical tap-to-expand cards.
+ * Desktop (lg+): softly glides into view, pins via GSAP ScrollTrigger, and
+ * continuously interpolates panel flexGrow 1:1 with exact scroll progress
+ * (E-commerce -> SaaS -> B2B -> Consumer). Mobile (< lg): crisp tap-to-expand cards.
  */
 export function IndustriesMotionBand() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const enterRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const panelRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastIdxRef = useRef(0);
   const [activeId, setActiveId] = useState<string>(HOME_INDUSTRIES[0].id);
 
@@ -27,21 +30,57 @@ export function IndustriesMotionBand() {
   );
 
   useEffect(() => {
+    const section = sectionRef.current;
     const pinEl = pinRef.current;
-    if (!pinEl) return;
+    const enterEl = enterRef.current;
+    if (!section || !pinEl || !enterEl) return;
 
     const mm = gsap.matchMedia();
 
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      // Soft scroll-linked entrance glide before pinning begins
+      const enterTween = gsap.fromTo(
+        enterEl,
+        { opacity: 0.25, y: 34, scale: 0.985 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 88%",
+            end: "top 18%",
+            scrub: 0.5,
+          },
+        }
+      );
+
+      const count = HOME_INDUSTRIES.length;
+      const applyFlexFromProgress = (p: number) => {
+        for (let i = 0; i < count; i++) {
+          const el = panelRefs.current[i];
+          if (!el) continue;
+          const center = count > 1 ? i / (count - 1) : 0;
+          const dist = Math.abs(p - center);
+          const norm = Math.min(1, dist / (1 / (count - 1)));
+          const weight = Math.pow(Math.cos(norm * (Math.PI / 2)), 2);
+          el.style.flexGrow = (1 + 1.25 * weight).toFixed(3);
+        }
+      };
+
+      applyFlexFromProgress(0);
+
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=1900",
+        end: "+=2050",
         pin: true,
-        scrub: 0.4,
+        scrub: 0.55,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = Math.min(HOME_INDUSTRIES.length - 1, Math.floor(p * HOME_INDUSTRIES.length));
+          applyFlexFromProgress(p);
+          const idx = Math.min(count - 1, Math.round(p * (count - 1)));
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveId(HOME_INDUSTRIES[idx].id);
@@ -51,14 +90,31 @@ export function IndustriesMotionBand() {
           }
         },
       });
+      triggerRef.current = trigger;
 
-      return () => trigger.kill();
+      return () => {
+        triggerRef.current = null;
+        trigger.kill();
+        enterTween.scrollTrigger?.kill();
+        enterTween.kill();
+        gsap.set(enterEl, { clearProps: "opacity,transform" });
+        panelRefs.current.forEach((el) => {
+          if (el) el.style.flexGrow = "";
+        });
+      };
     });
 
     return () => mm.revert();
   }, []);
 
   const handleSelect = (id: string, idx: number) => {
+    const tr = triggerRef.current;
+    if (tr && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      const frac = HOME_INDUSTRIES.length > 1 ? idx / (HOME_INDUSTRIES.length - 1) : 0;
+      const targetY = tr.start + frac * (tr.end - tr.start);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+      return;
+    }
     lastIdxRef.current = idx;
     setActiveId(id);
   };
@@ -73,7 +129,10 @@ export function IndustriesMotionBand() {
         ref={pinRef}
         className="flex min-h-[100svh] items-center py-20 lg:py-0"
       >
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div
+          ref={enterRef}
+          className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+        >
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-xl">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
@@ -84,7 +143,7 @@ export function IndustriesMotionBand() {
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-[1.6] text-[#5a5c62] sm:text-sm">
-              Scroll, hover, or select any category to inspect the metrics that govern budget decisions.
+              Scroll or select any category to glide through the metrics that govern budget decisions.
             </p>
           </div>
 
@@ -103,30 +162,23 @@ export function IndustriesMotionBand() {
             />
           </div>
 
-          {/* Desktop Expanding Accordion Panels */}
+          {/* Desktop Expanding Accordion Panels — flexGrow driven directly by scroll */}
           <div className="mt-6 hidden gap-3 lg:flex lg:min-h-[19rem]">
             {HOME_INDUSTRIES.map((ind, idx) => {
               const active = ind.id === activeId;
               const metrics = ind.primaryMetric.split("·").map((m) => m.trim());
 
               return (
-                <motion.button
+                <button
                   key={ind.id}
+                  ref={(el) => {
+                    panelRefs.current[idx] = el;
+                  }}
                   type="button"
                   aria-pressed={active}
-                  onMouseEnter={() => handleSelect(ind.id, idx)}
-                  onFocus={() => handleSelect(ind.id, idx)}
                   onClick={() => handleSelect(ind.id, idx)}
-                  initial={{ opacity: 0.2, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{
-                    duration: 0.45,
-                    delay: idx * 0.06,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  style={{ flex: active ? 2.25 : 1 }}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-6 text-left transition-[flex,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
+                  style={{ flexBasis: 0, flexGrow: active ? 2.25 : 1 }}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-6 text-left transition-[background-color,border-color,box-shadow,color] duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
                     active
                       ? "dark-panel border-[#9a6b16]/55 bg-[#0e0f13] text-white shadow-[0_24px_60px_-24px_rgba(14,15,19,0.55)]"
                       : "border-stone-900/12 bg-white/90 text-[#0d0e11] hover:border-stone-900/28"
@@ -142,13 +194,13 @@ export function IndustriesMotionBand() {
 
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity ${
+                      className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity duration-300 ${
                         active ? "text-[#f3d587] opacity-100" : "text-[#5a5c62] opacity-70"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
+                        className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
                           active ? "bg-[#f3d587]" : "bg-[#9a6b16]/50"
                         }`}
                       />
@@ -158,7 +210,7 @@ export function IndustriesMotionBand() {
 
                   <div className="mt-8">
                     <h3
-                      className={`font-display font-semibold tracking-[-0.025em] transition-all duration-300 ${
+                      className={`font-display font-semibold tracking-[-0.025em] transition-all duration-500 ${
                         active ? "text-2xl text-white" : "text-lg text-[#0d0e11]"
                       }`}
                     >
@@ -166,7 +218,7 @@ export function IndustriesMotionBand() {
                     </h3>
 
                     <p
-                      className={`mt-2.5 text-sm leading-[1.62] transition-opacity duration-300 ${
+                      className={`mt-2.5 text-sm leading-[1.62] transition-opacity duration-500 ${
                         active ? "text-[#dcdad2] opacity-100" : "line-clamp-2 text-[#4c4e55] opacity-85"
                       }`}
                     >
@@ -175,7 +227,7 @@ export function IndustriesMotionBand() {
                   </div>
 
                   <div
-                    className={`mt-6 border-t pt-4 ${
+                    className={`mt-6 border-t pt-4 transition-colors duration-500 ${
                       active ? "border-white/12" : "border-stone-900/10"
                     }`}
                   >
@@ -196,7 +248,7 @@ export function IndustriesMotionBand() {
                       </p>
                     )}
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>

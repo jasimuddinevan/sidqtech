@@ -1,22 +1,80 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check, Minus } from "lucide-react";
 import { HOME_REPORTING_CONTRAST } from "@/lib/site-config";
 
+gsap.registerPlugin(ScrollTrigger);
+
 /**
  * Editorial Hairline Ledger (#why-us):
- * Open 2-column split comparison table (Industries & Operator Slide Stack
- * now render as dedicated motion-rich sections right below).
+ * Scroll-scrubbed entrance & staggered row illumination tied directly to scroll position.
  */
 export function EditorialLedger() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0.25, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 86%",
+              end: "top 34%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      const rows = section.querySelectorAll<HTMLElement>("[data-ledger-row]");
+      if (rows.length) {
+        gsap.fromTo(
+          rows,
+          { opacity: 0.16, y: 18 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: "none",
+            stagger: 0.2,
+            scrollTrigger: {
+              trigger: section,
+              start: "top 72%",
+              end: "center 45%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       id="why-us"
+      ref={sectionRef}
       className="chapter-platinum relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div
+          ref={headerRef}
+          className="grid gap-6 lg:grid-cols-12 lg:items-end will-change-[opacity,transform]"
+        >
           <div className="lg:col-span-7">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
               Operating Standard
@@ -49,17 +107,10 @@ export function EditorialLedger() {
           {HOME_REPORTING_CONTRAST.sidq.map((sidqLine, idx) => {
             const typicalLine = HOME_REPORTING_CONTRAST.typical[idx] ?? "";
             return (
-              <motion.div
+              <div
                 key={sidqLine}
-                initial={{ opacity: 0.25, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{
-                  duration: 0.36,
-                  delay: idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="grid grid-cols-1 gap-3 border-b border-stone-900/12 py-5 md:grid-cols-12 md:items-center md:gap-8"
+                data-ledger-row
+                className="grid grid-cols-1 gap-3 border-b border-stone-900/12 py-5 will-change-[opacity,transform] md:grid-cols-12 md:items-center md:gap-8"
               >
                 <div className="flex items-start gap-3 md:col-span-6">
                   <Check
@@ -77,7 +128,7 @@ export function EditorialLedger() {
                   />
                   <span className="text-sm leading-[1.6] text-[#56585f]">{typicalLine}</span>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

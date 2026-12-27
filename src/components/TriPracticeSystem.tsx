@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Check, Code2, Cpu, Gauge } from "lucide-react";
@@ -68,7 +68,11 @@ export function TriPracticeSystem({
 }: TriPracticeSystemProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const enterRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const lastIdxRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [seoLayerId, setSeoLayerId] = useState<string>(SEO_ARCHITECTURE_LAYERS[0].id);
 
@@ -76,34 +80,108 @@ export function TriPracticeSystem({
 
   const setActivePractice = (id: PracticeId) => {
     const found = PRACTICES.findIndex((p) => p.id === id);
-    if (found >= 0) setActiveIndex(found);
+    if (found < 0) return;
+    const tr = triggerRef.current;
+    if (tr && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      const stopFractions = [0.08, 0.5, 0.92];
+      const targetY = tr.start + (stopFractions[found] ?? 0) * (tr.end - tr.start);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+      return;
+    }
+    lastIdxRef.current = found;
+    setActiveIndex(found);
   };
 
   useEffect(() => {
     const section = sectionRef.current;
     const pinEl = pinRef.current;
-    if (!section || !pinEl) return;
+    const enterEl = enterRef.current;
+    if (!section || !pinEl || !enterEl) return;
 
     const mm = gsap.matchMedia();
 
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      // Soft scroll-linked entrance glide before pinning begins
+      const enterTween = gsap.fromTo(
+        enterEl,
+        { opacity: 0.25, y: 34, scale: 0.985 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 88%",
+            end: "top 16%",
+            scrub: 0.5,
+          },
+        }
+      );
+
+      const slides = slideRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+      slides.forEach((el, i) => {
+        gsap.set(el, {
+          opacity: i === 0 ? 1 : 0,
+          y: i === 0 ? 0 : 24,
+          scale: i === 0 ? 1 : 0.985,
+        });
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      const transitions = [
+        { from: 0, to: 1, start: 0.22, dur: 0.16 },
+        { from: 1, to: 2, start: 0.62, dur: 0.16 },
+      ];
+      transitions.forEach(({ from, to, start, dur }) => {
+        if (slides[from]) {
+          tl.to(
+            slides[from],
+            { opacity: 0, y: -20, scale: 0.985, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+        if (slides[to]) {
+          tl.fromTo(
+            slides[to],
+            { opacity: 0, y: 24, scale: 0.985 },
+            { opacity: 1, y: 0, scale: 1, duration: dur, ease: "power2.inOut" },
+            start
+          );
+        }
+      });
+      tl.to({}, { duration: 0.22 }); // calm end hold on Web Design
+
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=1650",
+        end: "+=1950",
         pin: true,
-        scrub: 0.4,
+        scrub: 0.55,
+        animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = Math.min(PRACTICES.length - 1, Math.floor(p * PRACTICES.length));
-          setActiveIndex(idx);
+          const idx = p < 0.3 ? 0 : p < 0.7 ? 1 : 2;
+          if (idx !== lastIdxRef.current) {
+            lastIdxRef.current = idx;
+            setActiveIndex(idx);
+          }
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleY(${p})`;
           }
         },
       });
+      triggerRef.current = trigger;
 
-      return () => trigger.kill();
+      return () => {
+        triggerRef.current = null;
+        trigger.kill();
+        tl.kill();
+        enterTween.scrollTrigger?.kill();
+        enterTween.kill();
+        slides.forEach((el) => gsap.set(el, { clearProps: "opacity,transform" }));
+        gsap.set(enterEl, { clearProps: "opacity,transform" });
+      };
     });
 
     return () => mm.revert();
@@ -124,7 +202,10 @@ export function TriPracticeSystem({
         ref={pinRef}
         className="flex min-h-[100svh] items-center py-20 lg:pt-24 lg:pb-10"
       >
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div
+          ref={enterRef}
+          className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8 will-change-[opacity,transform]"
+        >
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b16]">
@@ -309,225 +390,222 @@ export function TriPracticeSystem({
             })}
           </div>
 
-          {/* Right Shared Architectural Stage — locked fixed height across all 3 cards */}
+          {/* Right Shared Architectural Stage — locked fixed height + scroll-scrubbed cross-glide */}
           <div className="lg:col-span-7" role="tabpanel">
-            <div className="dark-panel flex flex-col rounded-xl border border-stone-900/15 bg-[#111214] p-6 text-white shadow-[0_28px_68px_-24px_rgba(17,18,20,0.48)] sm:p-7 lg:h-[32.5rem]">
-              <AnimatePresence mode="wait">
-                {activePractice === "meta-ads" && (
-                  <motion.div
-                    key="meta-ads"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-1 flex-col"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-                        Active Practice
-                      </p>
-                      <span className="font-mono text-[11px] text-stone-400">
-                        $10K–$250K+/mo Spend
-                      </span>
-                    </div>
-                    <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
-                      Meta Ads Management
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
-                      Built for brands investing $10K–$250K+/mo that need repeatable creative
-                      testing, server-side CAPI recovery, and daily margin guardrails.
+            <div className="dark-panel flex flex-col overflow-hidden rounded-xl border border-stone-900/15 bg-[#111214] p-6 text-white shadow-[0_28px_68px_-24px_rgba(17,18,20,0.48)] sm:p-7 lg:h-[32.5rem]">
+              <div className="relative flex-1">
+                <div
+                  ref={(el) => {
+                    slideRefs.current[0] = el;
+                  }}
+                  aria-hidden={activePractice !== "meta-ads"}
+                  className={`${
+                    activePractice === "meta-ads" ? "flex" : "hidden lg:flex pointer-events-none"
+                  } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                      Active Practice
                     </p>
+                    <span className="font-mono text-[11px] text-stone-400">
+                      $10K–$250K+/mo Spend
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
+                    Meta Ads Management
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
+                    Built for brands investing $10K–$250K+/mo that need repeatable creative
+                    testing, server-side CAPI recovery, and daily margin guardrails.
+                  </p>
 
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      {[
-                        "Weekly creative briefs & testing sprints",
-                        "Server-side CAPI & event deduplication",
-                        "Message-matched landing page alignment",
-                        "MER & contribution-margin reporting",
-                      ].map((bullet) => (
-                        <div
-                          key={bullet}
-                          className="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4 text-xs leading-relaxed text-[#f2f0e8]"
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {[
+                      "Weekly creative briefs & testing sprints",
+                      "Server-side CAPI & event deduplication",
+                      "Message-matched landing page alignment",
+                      "MER & contribution-margin reporting",
+                    ].map((bullet) => (
+                      <div
+                        key={bullet}
+                        className="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4 text-xs leading-relaxed text-[#f2f0e8]"
+                      >
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f3d587]" aria-hidden="true" />
+                        <span>{bullet}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
+                    <div className="flex items-center gap-6">
+                      <div>
+                        <p className="font-display text-2xl font-semibold text-white">4.2x</p>
+                        <p className="text-[11px] text-stone-400">Blended ROAS</p>
+                      </div>
+                      <div className="h-8 w-px bg-white/12" aria-hidden="true" />
+                      <div>
+                        <p className="font-display text-2xl font-semibold text-[#f3d587]">-38%</p>
+                        <p className="text-[11px] text-stone-400">Median nCAC</p>
+                      </div>
+                    </div>
+                    <Link
+                      href={metaHref}
+                      className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                    >
+                      <span>View Practice</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                <div
+                  ref={(el) => {
+                    slideRefs.current[1] = el;
+                  }}
+                  aria-hidden={activePractice !== "software-seo"}
+                  className={`${
+                    activePractice === "software-seo" ? "flex" : "hidden lg:flex pointer-events-none"
+                  } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                      Core Software SEO Preview
+                    </p>
+                    <span className="font-mono text-[11px] text-stone-400">
+                      Codebase-Level Architecture
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 font-display text-2xl font-semibold leading-[1.15] text-white sm:text-[1.75rem]">
+                    SEO inside the core software system.
+                  </h3>
+
+                  {/* 3-Layer interactive chips — locked to single clean row on desktop */}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {SEO_ARCHITECTURE_LAYERS.map((layer) => {
+                      const selected = layer.id === activeSeoLayer.id;
+                      const Icon = SEO_ICONS[layer.id as keyof typeof SEO_ICONS] ?? Cpu;
+                      const shortLabel = SEO_SHORT_LABELS[layer.id] ?? layer.title;
+                      return (
+                        <button
+                          key={layer.id}
+                          type="button"
+                          title={layer.title}
+                          aria-label={layer.title}
+                          onClick={() => setSeoLayerId(layer.id)}
+                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 font-mono text-[11px] transition ${
+                            selected
+                              ? "border-[#f3d587]/60 bg-[#f3d587]/12 text-[#f3d587]"
+                              : "border-white/12 bg-white/[0.03] text-stone-300 hover:border-white/25"
+                          }`}
                         >
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f3d587]" aria-hidden="true" />
-                          <span>{bullet}</span>
-                        </div>
-                      ))}
-                    </div>
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                      <div className="flex items-center gap-6">
-                        <div>
-                          <p className="font-display text-2xl font-semibold text-white">4.2x</p>
-                          <p className="text-[11px] text-stone-400">Blended ROAS</p>
-                        </div>
-                        <div className="h-8 w-px bg-white/12" aria-hidden="true" />
-                        <div>
-                          <p className="font-display text-2xl font-semibold text-[#f3d587]">-38%</p>
-                          <p className="text-[11px] text-stone-400">Median nCAC</p>
-                        </div>
-                      </div>
-                      <Link
-                        href={metaHref}
-                        className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
-                      >
-                        <span>View Practice</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activePractice === "software-seo" && (
-                  <motion.div
-                    key="software-seo"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-1 flex-col"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-                        Core Software SEO Preview
-                      </p>
-                      <span className="font-mono text-[11px] text-stone-400">
-                        Codebase-Level Architecture
+                  <div className="mt-4 rounded-lg border border-white/10 bg-[#09090b] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                      <span className="whitespace-nowrap font-mono text-[11px] text-[#f3d587]">
+                        {activeSeoLayer.specTitle}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#b8d4be]">
+                        {activeSeoLayer.statusBadge}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 font-display text-2xl font-semibold leading-[1.15] text-white sm:text-[1.75rem]">
-                      SEO inside the core software system.
-                    </h3>
 
-                    {/* 3-Layer interactive chips — locked to single clean row on desktop */}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {SEO_ARCHITECTURE_LAYERS.map((layer) => {
-                        const selected = layer.id === activeSeoLayer.id;
-                        const Icon = SEO_ICONS[layer.id as keyof typeof SEO_ICONS] ?? Cpu;
-                        const shortLabel = SEO_SHORT_LABELS[layer.id] ?? layer.title;
-                        return (
-                          <button
-                            key={layer.id}
-                            type="button"
-                            title={layer.title}
-                            aria-label={layer.title}
-                            onClick={() => setSeoLayerId(layer.id)}
-                            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 font-mono text-[11px] transition ${
-                              selected
-                                ? "border-[#f3d587]/60 bg-[#f3d587]/12 text-[#f3d587]"
-                                : "border-white/12 bg-white/[0.03] text-stone-300 hover:border-white/25"
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{shortLabel}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-4 rounded-lg border border-white/10 bg-[#09090b] p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                        <span className="whitespace-nowrap font-mono text-[11px] text-[#f3d587]">
-                          {activeSeoLayer.specTitle}
-                        </span>
-                        <span className="font-mono text-[11px] text-[#b8d4be]">
-                          {activeSeoLayer.statusBadge}
-                        </span>
-                      </div>
-
-                      <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.58] text-[#dcdad2]">
-                        {activeSeoLayer.summary}
-                      </p>
-
-                      <div className="mt-3 space-y-0.5 rounded-md border border-white/8 bg-white/[0.025] px-3 py-2 font-mono text-[11px] leading-[1.5] text-stone-200">
-                        {activeSeoLayer.specLines.map((line) => (
-                          <p key={line}>{line}</p>
-                        ))}
-                      </div>
-
-                      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/10 pt-2.5">
-                        {activeSeoLayer.telemetry.map((t) => (
-                          <div key={t.label}>
-                            <p className="whitespace-nowrap font-display text-[15px] font-semibold text-white tabular-nums">
-                              {t.value}
-                            </p>
-                            <p className="text-[11px] text-stone-400">{t.label}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                      <p className="text-xs text-stone-300">
-                        Dedicated SEO practice page launching next.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={onRequestSeoReview}
-                        className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
-                      >
-                        Request SEO Review
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activePractice === "web-engineering" && (
-                  <motion.div
-                    key="web-engineering"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-1 flex-col"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-                        Opening Next
-                      </p>
-                      <span className="font-mono text-[11px] text-stone-400">
-                        Next.js · App Router
-                      </span>
-                    </div>
-                    <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
-                      Web Design &amp; Engineering
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
-                      Fast Next.js marketing sites and landing architectures built for paid social
-                      conversion, editorial positioning, and zero-bloat Core Web Vitals.
+                    <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.58] text-[#dcdad2]">
+                      {activeSeoLayer.summary}
                     </p>
 
-                    <div className="mt-6 divide-y divide-white/10 rounded-lg border border-white/10 bg-[#09090b] px-5">
-                      {[
-                        { label: "Mobile LCP", val: "0.9s – 1.1s" },
-                        { label: "Layout Stability (CLS)", val: "0.00" },
-                        { label: "Event Tracking", val: "Server CAPI + Webhooks" },
-                        { label: "Theme & Accessibility", val: "Dual-theme · Keyboard-first" },
-                      ].map((row) => (
-                        <div key={row.label} className="flex items-center justify-between py-4 text-sm">
-                          <span className="text-stone-300">{row.label}</span>
-                          <span className="font-mono text-xs font-semibold text-[#f3d587]">
-                            {row.val}
-                          </span>
-                        </div>
+                    <div className="mt-3 space-y-0.5 rounded-md border border-white/8 bg-white/[0.025] px-3 py-2 font-mono text-[11px] leading-[1.5] text-stone-200">
+                      {activeSeoLayer.specLines.map((line) => (
+                        <p key={line}>{line}</p>
                       ))}
                     </div>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                      <p className="text-xs text-stone-300">
-                        Active Meta clients receive landing builds included.
-                      </p>
-                      <Link
-                        href={webHref}
-                        className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
-                      >
-                        <span>Explore Web Design</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                    <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/10 pt-2.5">
+                      {activeSeoLayer.telemetry.map((t) => (
+                        <div key={t.label}>
+                          <p className="whitespace-nowrap font-display text-[15px] font-semibold text-white tabular-nums">
+                            {t.value}
+                          </p>
+                          <p className="text-[11px] text-stone-400">{t.label}</p>
+                        </div>
+                      ))}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
+                    <p className="text-xs text-stone-300">
+                      Dedicated SEO practice page launching next.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onRequestSeoReview}
+                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                    >
+                      Request SEO Review
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  ref={(el) => {
+                    slideRefs.current[2] = el;
+                  }}
+                  aria-hidden={activePractice !== "web-engineering"}
+                  className={`${
+                    activePractice === "web-engineering" ? "flex" : "hidden lg:flex pointer-events-none"
+                  } flex-1 flex-col will-change-[opacity,transform] lg:absolute lg:inset-0`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                      Opening Next
+                    </p>
+                    <span className="font-mono text-[11px] text-stone-400">
+                      Next.js · App Router
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-[1.75rem]">
+                    Web Design &amp; Engineering
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-[1.64] text-[#dbd9d1]">
+                    Fast Next.js marketing sites and landing architectures built for paid social
+                    conversion, editorial positioning, and zero-bloat Core Web Vitals.
+                  </p>
+
+                  <div className="mt-6 divide-y divide-white/10 rounded-lg border border-white/10 bg-[#09090b] px-5">
+                    {[
+                      { label: "Mobile LCP", val: "0.9s – 1.1s" },
+                      { label: "Layout Stability (CLS)", val: "0.00" },
+                      { label: "Event Tracking", val: "Server CAPI + Webhooks" },
+                      { label: "Theme & Accessibility", val: "Dual-theme · Keyboard-first" },
+                    ].map((row) => (
+                      <div key={row.label} className="flex items-center justify-between py-4 text-sm">
+                        <span className="text-stone-300">{row.label}</span>
+                        <span className="font-mono text-xs font-semibold text-[#f3d587]">
+                          {row.val}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
+                    <p className="text-xs text-stone-300">
+                      Active Meta clients receive landing builds included.
+                    </p>
+                    <Link
+                      href={webHref}
+                      className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#050508] transition hover:bg-amber-200"
+                    >
+                      <span>Explore Web Design</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
