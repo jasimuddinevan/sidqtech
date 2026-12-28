@@ -145,9 +145,9 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const domainsColumns: readonly MegaColumn[] = [
     {
       heading: "Domain Custody",
-      rowOneTitle: "Ownership & Minting",
+      rowOneTitle: "Ownership & Registry",
       rowOne: [
-        { label: "Domain Registry Minting", href: `${homeHref}#book-audit` },
+        { label: "Own a domain", href: `${homeHref}#book-audit` },
         { label: "Custodial Domain Transfer", href: `${homeHref}#book-audit` },
       ],
       rowTwoTitle: "Title & Protection",
@@ -157,15 +157,15 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       ],
     },
     {
-      heading: "Web Servers",
-      rowOneTitle: "Hosted Compute",
+      heading: "Cloud & Servers",
+      rowOneTitle: "Hosting & Compute",
       rowOne: [
-        { label: "Managed Origin Servers", href: `${webHref}#book-audit` },
-        { label: "Anycast Edge Runtime", href: `${webHref}` },
+        { label: "Web server hosting", href: `${webHref}#book-audit` },
+        { label: "Private cloud computing", href: `${homeHref}#book-audit` },
       ],
-      rowTwoTitle: "Application Stack",
+      rowTwoTitle: "Edge & Runtime",
       rowTwo: [
-        { label: "Isolated App Clusters", href: `${homeHref}#book-audit` },
+        { label: "Anycast Edge Runtime", href: `${webHref}` },
         { label: "Sub-Second SSR Compute", href: "/docs/core-web-vitals-ci-gates" },
       ],
     },
