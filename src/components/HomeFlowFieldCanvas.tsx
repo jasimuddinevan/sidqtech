@@ -232,7 +232,13 @@ function getReducedMotionServerSnapshot(): boolean {
  * Distinct from Meta Ads' dotted auction wave: sleek sweeping streamlines carrying
  * luminous data packets toward the layered Globe + Executive Console focal ridge.
  */
-export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) {
+export function HomeFlowFieldCanvas({
+  className = "",
+  showControls = true,
+}: {
+  className?: string;
+  showControls?: boolean;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(false);
@@ -505,7 +511,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
       <div aria-hidden="true" className="home-hero-bg absolute inset-0" />
       <div className="hero-grid-overlay absolute inset-0 opacity-35" aria-hidden="true" />
 
-      {!reducedMotion && webglReady && (
+      {showControls && !reducedMotion && webglReady && (
         <canvas
           ref={canvasRef}
           className="absolute inset-0 h-full w-full opacity-95"
@@ -517,7 +523,7 @@ export function HomeFlowFieldCanvas({ className = "" }: { className?: string }) 
       <div aria-hidden="true" className="home-hero-fade absolute inset-x-0 bottom-0 h-40" />
       <div className="noise-overlay absolute inset-0" aria-hidden="true" />
 
-      {!reducedMotion && webglReady && (
+      {showControls && !reducedMotion && webglReady && (
         <button
           type="button"
           aria-label={isPaused ? "Play 3D animation" : "Pause 3D animation"}

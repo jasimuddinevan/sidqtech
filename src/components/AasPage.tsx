@@ -72,7 +72,7 @@ export function AasPage({ region }: AasPageProps) {
       <ChapterRail items={AAS_CHAPTERS} />
 
       <main>
-        {/* ================= 01. HERO + ADVERSARIAL DEFENSE LATTICE ================= */}
+        {/* ================= 01. HERO + 3D GEODESIC DEFENSE CORE ================= */}
         <section
           id="hero"
           className="chapter-indigo relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20"
@@ -80,12 +80,12 @@ export function AasPage({ region }: AasPageProps) {
           <SectionBackdrop theme="indigo" texture="grid-dark" />
 
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <motion.div
                 initial={{ opacity: 0.01, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-6"
+                className="lg:col-span-5"
               >
                 <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
                   Sidq Application Hardening · AAS Protocol
@@ -125,7 +125,7 @@ export function AasPage({ region }: AasPageProps) {
                 initial={{ opacity: 0.01, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-6"
+                className="lg:col-span-7"
               >
                 <AasHeroCanvas mode={latticeMode} onModeChange={setLatticeMode} />
               </motion.div>
