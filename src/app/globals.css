@@ -1488,6 +1488,23 @@ input[type="range"].vx-slider:focus-visible {
   border-bottom-color: rgba(154, 107, 22, 0.48) !important;
 }
 
+:root[data-theme="light"] [class*="bg-[#101116]"] {
+  background-color: #ffffff !important;
+  border-color: rgba(18, 19, 22, 0.11) !important;
+  color: #0d0e11 !important;
+}
+
+:root[data-theme="light"] button.preserve-light[role="tab"] {
+  background-color: #0d0e11 !important;
+  border-color: #0d0e11 !important;
+  color: #faf9f6 !important;
+}
+
+:root[data-theme="light"] .dark-panel [class*="bg-[#0d0e13]"],
+:root[data-theme="light"] .dark-panel pre {
+  color: #e6e4dc !important;
+}
+
 /* Ensure GuidedReviewForm selected spend chip keeps high contrast in light mode */
 :root[data-theme="light"] #book-audit button.preserve-light {
   background-color: #0d0e11 !important;
@@ -1507,6 +1524,7 @@ input[type="range"].vx-slider:focus-visible {
   border-color: #9a6b16 !important;
 }
 :root[data-theme="light"] input[type="text"],
+:root[data-theme="light"] input[type="search"],
 :root[data-theme="light"] input[type="email"],
 :root[data-theme="light"] input[type="url"],
 :root[data-theme="light"] select,

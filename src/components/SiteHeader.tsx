@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage?: "home" | "meta-ads" | "web-design";
+  activePage?: "home" | "meta-ads" | "web-design" | "docs";
   onBookAudit?: () => void;
 }
 
@@ -125,15 +125,15 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       heading: "Docs (Blog)",
       rowOneTitle: "Architecture",
       rowOne: [
-        { label: "MER vs. Platform ROAS", href: `${homeHref}#why-us` },
-        { label: "Server-Side CAPI", href: `${metaHref}#engine` },
-        { label: "Core Web Vitals CI Gates", href: `${homeHref}#services` },
+        { label: "All Docs & Articles", href: "/docs" },
+        { label: "MER vs. Platform ROAS", href: "/docs/mer-vs-platform-roas" },
+        { label: "Server-Side CAPI", href: "/docs/server-side-capi-emq" },
       ],
-      rowTwoTitle: "Reference",
+      rowTwoTitle: "Engineering & Security",
       rowTwo: [
-        { label: "Operator FAQ", href: `${homeHref}#faq` },
-        { label: "Privacy Policy", href: "/privacy" },
-        { label: "Terms of Service", href: "/terms" },
+        { label: "Core Web Vitals CI Gates", href: "/docs/core-web-vitals-ci-gates" },
+        { label: "Clean Geo-IP & SEO", href: "/docs/architectural-seo-geo-routing" },
+        { label: "AI-Proof Security Notes", href: "/docs/ai-proof-application-security-aas" },
       ],
     },
   ];
@@ -256,12 +256,16 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   Get free review
                 </button>
               ) : (
-                <a
-                  href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
+                <Link
+                  href={
+                    activePage && activePage !== "docs"
+                      ? "#book-audit"
+                      : `${homeHref}#book-audit`
+                  }
                   className="font-nav inline-flex items-center rounded-md bg-white px-4 py-2 text-[13.5px] font-semibold tracking-[0.01em] text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
                   Get free review
-                </a>
+                </Link>
               )}
             </div>
 
@@ -487,7 +491,11 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   </button>
                 ) : (
                   <Link
-                    href={activePage ? "#book-audit" : `${homeHref}#book-audit`}
+                    href={
+                      activePage && activePage !== "docs"
+                        ? "#book-audit"
+                        : `${homeHref}#book-audit`
+                    }
                     onClick={() => setMobileOpen(false)}
                     className="font-nav inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#050508]"
                   >

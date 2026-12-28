@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site-config";
+import { getAllDocsArticles } from "@/lib/docs-articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
@@ -10,6 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/us/meta-ads", priority: 0.95 },
     { path: "/web-design", priority: 0.85 },
     { path: "/us/web-design", priority: 0.85 },
+    { path: "/docs", priority: 0.85 },
+    ...getAllDocsArticles().map((article) => ({
+      path: `/docs/${article.slug}`,
+      priority: 0.75,
+    })),
     { path: "/privacy", priority: 0.3 },
     { path: "/terms", priority: 0.3 },
   ];

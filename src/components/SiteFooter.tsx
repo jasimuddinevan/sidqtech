@@ -104,9 +104,9 @@ export function SiteFooter({ region }: SiteFooterProps) {
                   </a>
                 </li>
                 <li>
-                  <a href="#book-audit" className="transition hover:text-white">
+                  <Link href={`${homeHref}#book-audit`} className="transition hover:text-white">
                     Get free review
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
