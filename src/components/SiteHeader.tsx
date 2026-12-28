@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -296,17 +297,17 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
             {/* Brand Logo */}
             <Link
               href={homeHref}
-              className="flex shrink-0 items-center gap-2.5 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+              aria-label={SITE.name}
+              className="flex shrink-0 items-center py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
             >
-              <span
-                className="relative flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 to-orange-500"
-                aria-hidden="true"
-              >
-                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#050508]" />
-              </span>
-              <span className="font-display text-base font-semibold tracking-[-0.01em] text-white">
-                {SITE.name}
-              </span>
+              <Image
+                src="/brand/sidq-logo.png"
+                alt={SITE.name}
+                width={2000}
+                height={379}
+                priority
+                className="brand-wordmark h-[22px] w-auto sm:h-[24px]"
+              />
             </Link>
 
             {/* Desktop Navigation: Home · Product · Domains · Docs · About · Work */}

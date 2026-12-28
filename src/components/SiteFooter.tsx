@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
@@ -16,16 +17,18 @@ export function SiteFooter({ region }: SiteFooterProps) {
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-24 sm:px-6 md:pb-16 lg:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Link href={homeHref} className="inline-flex items-center gap-2.5 text-white">
-              <span
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 to-orange-500"
-                aria-hidden="true"
-              >
-                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#070709]" />
-              </span>
-              <span className="font-display text-base font-semibold tracking-[-0.01em]">
-                {SITE.name}
-              </span>
+            <Link
+              href={homeHref}
+              aria-label={SITE.name}
+              className="inline-flex items-center transition-opacity hover:opacity-90"
+            >
+              <Image
+                src="/brand/sidq-logo.png"
+                alt={SITE.name}
+                width={2000}
+                height={379}
+                className="brand-wordmark h-[25px] w-auto sm:h-[27px]"
+              />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-[1.68] text-[#b5b2a8]">
               {SITE.legalName} manages Meta Ads acquisition, server-side attribution, and

@@ -1541,3 +1541,11 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] form [role="alert"] a {
   color: #6b211b !important;
 }
+
+/* Adaptive brand wordmark: crisp white on obsidian dark surfaces, royal cobalt (#0016D2) in light mode */
+.brand-wordmark {
+  filter: brightness(0) invert(1);
+}
+:root[data-theme="light"] .brand-wordmark {
+  filter: none;
+}
