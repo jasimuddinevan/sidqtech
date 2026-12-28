@@ -4,9 +4,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { RegionCode } from "@/lib/geo";
-import { AAS_FAQS, AAS_HERO_STATS } from "@/lib/aas-config";
+import { AAS_FAQS } from "@/lib/aas-config";
 import { SITE } from "@/lib/site-config";
-import { AasHeroCanvas, type LatticeMode } from "@/components/AasHeroCanvas";
+import { AasHeroCanvas } from "@/components/AasHeroCanvas";
 import {
   AasContinuous24hSection,
   AasCoverageSection,
@@ -30,13 +30,13 @@ interface AasPageProps {
 
 const AAS_CHAPTERS = [
   { id: "hero", label: "Overview" },
-  { id: "why-it-matters", label: "Why AAS" },
+  { id: "why-it-matters", label: "Why It Matters" },
   { id: "what-is-aas", label: "What Is AAS" },
   { id: "compromise-vectors", label: "Threat Vectors" },
-  { id: "offensive-engine", label: "4.1–4.2 Engine" },
-  { id: "continuous-24h-assault", label: "4.3 24h Stress" },
-  { id: "vulnerability-decoding", label: "4.4 Decoding" },
-  { id: "futureproof-hardening", label: "4.5 Encryption" },
+  { id: "offensive-engine", label: "Attack Engine" },
+  { id: "continuous-24h-assault", label: "24h Stress" },
+  { id: "vulnerability-decoding", label: "Decoding" },
+  { id: "futureproof-hardening", label: "Encryption" },
   { id: "coverage-governance", label: "Stack & RoE" },
   { id: "book-audit", label: "Scope Review" },
 ];
@@ -63,7 +63,6 @@ const AAS_FORM_PROPS = {
 };
 
 export function AasPage({ region }: AasPageProps) {
-  const [latticeMode, setLatticeMode] = useState<LatticeMode>("hardened");
   const [auditOpen, setAuditOpen] = useState(false);
 
   return (
@@ -75,7 +74,7 @@ export function AasPage({ region }: AasPageProps) {
         {/* ================= 01. HERO + 3D GEODESIC DEFENSE CORE ================= */}
         <section
           id="hero"
-          className="chapter-indigo relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20"
+          className="chapter-indigo relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-24"
         >
           <SectionBackdrop theme="indigo" texture="grid-dark" />
 
@@ -87,14 +86,14 @@ export function AasPage({ region }: AasPageProps) {
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-5"
               >
-                <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
-                  Sidq Application Hardening · AAS Protocol
+                <p className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587] sm:text-[13px]">
+                  Application Hardening · AAS Protocol
                 </p>
                 <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.55rem]">
                   Your application security was built before AI learned to{" "}
                   <span className="text-[#f3d587]">chain exploits</span>.
                 </h1>
-                <p className="mt-5 max-w-xl text-[15px] leading-[1.68] text-[#dcdad2] sm:text-base">
+                <p className="mt-5 max-w-xl text-base leading-[1.7] text-[#dcdad2] sm:text-[17px]">
                   AAS (AI-Proof Application Security) puts autonomous frontier AI adversaries
                   against an isolated digital-twin sandbox and strictly scoped probes for 24
                   continuous hours—then encrypts and seals every bottleneck directly in code.
@@ -116,7 +115,7 @@ export function AasPage({ region }: AasPageProps) {
                     href="#offensive-engine"
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
-                    <span>Inspect 5-Phase Protocol</span>
+                    <span>Inspect the Protocol</span>
                   </a>
                 </div>
               </motion.div>
@@ -127,54 +126,37 @@ export function AasPage({ region }: AasPageProps) {
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-7"
               >
-                <AasHeroCanvas mode={latticeMode} onModeChange={setLatticeMode} />
+                <AasHeroCanvas mode="hardened" />
               </motion.div>
-            </div>
-
-            {/* Compact Guarantee Metrics Strip */}
-            <div className="mt-14 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">
-              {AAS_HERO_STATS.map((stat) => (
-                <div
-                  key={stat.value}
-                  className="md:border-r md:border-white/10 md:pr-6 md:last:border-r-0"
-                >
-                  <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-[1.6] text-[#c8c5bc] sm:text-sm">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
             </div>
           </div>
         </section>
 
-        {/* ================= 02. WHY IT MATTERS ================= */}
+        {/* ================= WHY IT MATTERS ================= */}
         <AasWhyMattersSection />
 
-        {/* ================= 03. WHAT IS AAS ================= */}
+        {/* ================= WHAT IS AAS ================= */}
         <WhatIsAasSection />
 
-        {/* ================= 04. HOW AI COMPROMISES APPS ================= */}
+        {/* ================= HOW AI COMPROMISES APPS ================= */}
         <AiThreatVectorsSection />
 
-        {/* ================= 05. PHASE 4.1 & 4.2 OFFENSIVE ENGINE ================= */}
+        {/* ================= SANDBOX & FRONTIER AI OFFENSIVE ENGINE ================= */}
         <AasOffensiveEngineSection />
 
-        {/* ================= 06. PHASE 4.3: 24-HOUR LIVE ATTACK CYCLE ================= */}
+        {/* ================= 24-HOUR LIVE ATTACK CYCLE ================= */}
         <AasContinuous24hSection />
 
-        {/* ================= 07. PHASE 4.4: DECODING VULNERABILITIES ================= */}
+        {/* ================= DECODING VULNERABILITIES ================= */}
         <AasDecodingSection />
 
-        {/* ================= 08. PHASE 4.5: FUTUREPROOF SECURITY INJECTION ================= */}
+        {/* ================= FUTUREPROOF SECURITY INJECTION ================= */}
         <AasHardeningStackSection />
 
-        {/* ================= 09. STACK COVERAGE & RULES OF ENGAGEMENT ================= */}
+        {/* ================= STACK COVERAGE & RULES OF ENGAGEMENT ================= */}
         <AasCoverageSection />
 
-        {/* ================= 10. OPERATOR FAQ + SCOPING INTAKE ================= */}
+        {/* ================= OPERATOR FAQ + SCOPING INTAKE ================= */}
         <section
           id="book-audit"
           className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
@@ -185,13 +167,13 @@ export function AasPage({ region }: AasPageProps) {
             <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
               {/* Left Technical FAQ */}
               <div className="lg:col-span-6">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f3d587] sm:text-[13px]">
                   Rules &amp; Questions
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                   Common engineering questions.
                 </h2>
-                <p className="mt-3 text-sm leading-[1.68] text-[#c8c5bc]">
+                <p className="mt-3 text-sm leading-[1.7] text-[#c8c5bc] sm:text-[15px]">
                   Direct answers on sandbox isolation, zero downtime, source access, and timelines.
                   Security desk:{" "}
                   <a
@@ -205,10 +187,10 @@ export function AasPage({ region }: AasPageProps) {
                 <div className="faq-accordion faq-hairline mt-8">
                   {AAS_FAQS.map((faq, idx) => (
                     <details key={faq.question} open={idx === 0}>
-                      <summary className="text-[15px] font-medium text-white">
+                      <summary className="text-[15px] font-medium text-white sm:text-base">
                         {faq.question}
                       </summary>
-                      <div className="pb-5 pl-[2.05rem] pr-3 text-sm leading-[1.68] text-[#dbd9d1]">
+                      <div className="pb-5 pl-[2.05rem] pr-3 text-sm leading-[1.7] text-[#dbd9d1]">
                         {faq.answer}
                       </div>
                     </details>
@@ -220,14 +202,14 @@ export function AasPage({ region }: AasPageProps) {
               <div className="lg:col-span-6">
                 <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
                   <div className="mb-6 border-b border-white/10 pb-5">
-                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                    <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                       <span>Confidential Pre-Audit Scoping</span>
                     </div>
                     <h3 className="mt-2 font-display text-2xl font-semibold text-white">
                       Scope an AAS Review
                     </h3>
-                    <p className="mt-1.5 text-xs leading-[1.6] text-[#c8c5bc]">
+                    <p className="mt-1.5 text-sm leading-[1.6] text-[#c8c5bc]">
                       Share your target environment and critical user flows. We return a threat
                       surface brief and sandbox proposal within one business day.
                     </p>

@@ -31,7 +31,7 @@ export interface AasShiftPoint {
 
 export interface AasThreatVector {
   id: string;
-  tag: string;
+  category: string;
   title: string;
   summary: string;
   chain: readonly { node: string; action: string; status: string }[];
@@ -42,7 +42,7 @@ export interface AasThreatVector {
 export interface AasStressWindow {
   id: string;
   hours: string;
-  phase: string;
+  stage: string;
   headline: string;
   summary: string;
   telemetry: readonly { metric: string; reading: string }[];
@@ -61,27 +61,12 @@ export interface AasDecodedTrace {
 
 export interface AasHardeningLayer {
   id: string;
-  layerCode: string;
+  scopeTag: string;
   title: string;
   summary: string;
   controls: readonly string[];
   guarantee: string;
 }
-
-export const AAS_HERO_STATS = [
-  {
-    value: "24h",
-    label: "Continuous AI Adversarial Stress Window",
-  },
-  {
-    value: "Sandbox + Live",
-    label: "Isolated Digital-Twin Sandbox first + Strictly Scoped, Non-Destructive Live Probes",
-  },
-  {
-    value: "Code-Level",
-    label: "Cryptographic Fixes & Runtime Guards Injected",
-  },
-] as const;
 
 export const AAS_WHY_SHIFTS: readonly AasShiftPoint[] = [
   {
@@ -145,23 +130,23 @@ export const AAS_COMPARISON = [
 export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
   {
     id: "api-chaining",
-    tag: "Vector 01",
+    category: "Authorization Logic",
     title: "Multi-Step API Logic Chaining",
     summary:
-      "Autonomous agents combine three low-severity metadata endpoints into full cross-tenant privilege escalation without breaking a single WAF rule.",
+      "Autonomous agents combine multiple low-severity metadata endpoints into full cross-tenant privilege escalation without breaking a single WAF rule.",
     chain: [
       {
-        node: "01 · Reconnaissance",
+        node: "Reconnaissance",
         action: "Infers undocumented internal IDs via verbose GraphQL/REST validation responses.",
         status: "HTTP 200",
       },
       {
-        node: "02 · Pivot",
+        node: "Pivot",
         action: "Swaps org header inside a secondary invite-accept endpoint missing strict ownership checks.",
         status: "Auth Bypass",
       },
       {
-        node: "03 · Extraction",
+        node: "Extraction",
         action: "Promotes session scope and reads customer exports under legitimate API credentials.",
         status: "Critical Leak",
       },
@@ -171,23 +156,23 @@ export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
   },
   {
     id: "race-conditions",
-    tag: "Vector 02",
+    category: "Transaction Integrity",
     title: "Concurrency & Checkout Race Conditions",
     summary:
       "Synchronized millisecond request bursts exploit read-then-write gaps in credits, refunds, coupons, or subscription seat provisioning.",
     chain: [
       {
-        node: "01 · Window Probe",
+        node: "Window Probe",
         action: "Benchmarks database transaction latency between balance check and deduction.",
         status: "18ms Window",
       },
       {
-        node: "02 · Parallel Burst",
-        action: "Fires 40 HTTP/2 single-packet aligned requests in the same millisecond slot.",
-        status: "40x Concurrent",
+        node: "Parallel Burst",
+        action: "Fires concurrent HTTP/2 single-packet aligned requests in the same millisecond slot.",
+        status: "Concurrent Hit",
       },
       {
-        node: "03 · State Drift",
+        node: "State Drift",
         action: "Executes payout or credit grant multiple times before the ledger lock commits.",
         status: "Margin Drain",
       },
@@ -197,23 +182,23 @@ export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
   },
   {
     id: "prompt-hijack",
-    tag: "Vector 03",
+    category: "AI Surface Safety",
     title: "AI Prompt & Agent Tool Hijacking",
     summary:
       "When your app embeds LLMs or RAG agents, crafted user or document payloads coerce tool calls into leaking system prompts, keys, or private records.",
     chain: [
       {
-        node: "01 · Indirect Injection",
+        node: "Indirect Injection",
         action: "Embeds hidden adversarial instructions inside uploaded PDFs, tickets, or bio fields.",
         status: "Context Poisoned",
       },
       {
-        node: "02 · Tool Escalation",
+        node: "Tool Escalation",
         action: "Redirects internal agent function calls toward unguarded admin read/webhook tools.",
         status: "Scope Drift",
       },
       {
-        node: "03 · Exfiltration",
+        node: "Exfiltration",
         action: "Encodes private context inside markdown image requests or outbound webhook summaries.",
         status: "Data Egress",
       },
@@ -223,23 +208,23 @@ export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
   },
   {
     id: "webhook-auth",
-    tag: "Vector 04",
+    category: "Session & Cryptography",
     title: "Token, Session & Webhook Forgery",
     summary:
       "Subtle algorithm-confusion bugs, stale revocation caches, or unverified billing webhooks let attackers mint valid sessions or mark unpaid orders complete.",
     chain: [
       {
-        node: "01 · Signature Probe",
+        node: "Signature Probe",
         action: "Tests fallback JWT parsers, weak HMAC timing checks, and clock-skew tolerances.",
         status: "Weak Verification",
       },
       {
-        node: "02 · Replay Window",
+        node: "Replay Window",
         action: "Re-submits captured billing webhooks or magic links past assumed single-use state.",
         status: "State Forged",
       },
       {
-        node: "03 · Persistence",
+        node: "Persistence",
         action: "Mints long-lived refresh grants surviving password resets or role downgrades.",
         status: "Persistent Access",
       },
@@ -249,23 +234,23 @@ export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
   },
   {
     id: "sdk-drift",
-    tag: "Vector 05",
+    category: "Infrastructure Drift",
     title: "Third-Party SDK & Environment Drift",
     summary:
       "Fast release cycles leave preview origins, permissive CORS wildcards, source maps, or verbose third-party integrations exposing internal control planes.",
     chain: [
       {
-        node: "01 · Surface Discovery",
+        node: "Surface Discovery",
         action: "Enumerates stale staging subdomains, forgotten cron webhooks, and exposed client chunks.",
         status: "Drift Found",
       },
       {
-        node: "02 · Trust Abuse",
+        node: "Trust Abuse",
         action: "Bypasses edge checks by routing directly to unprotected origin or preview hosts.",
         status: "Origin Exposed",
       },
       {
-        node: "03 · Key Harvest",
+        node: "Key Harvest",
         action: "Collects mis-scoped third-party tokens to pivot into storage buckets or CRM exports.",
         status: "Blast Radius",
       },
@@ -277,9 +262,11 @@ export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
 
 export const AAS_OFFENSIVE_PHASES = [
   {
-    code: "Phase 4.1",
+    id: "sandbox-live",
+    tag: "Sandbox & Guarded Live",
     label: "Sandbox + Scoped Live Harness",
-    title: "Real attacks executed in an isolated digital-twin sandbox first—plus strictly scoped, non-destructive live probes.",
+    title:
+      "Real attacks executed in an isolated digital-twin sandbox first—plus strictly scoped, non-destructive live probes.",
     summary:
       "Before sending a single offensive payload, we spin up a mirrored sandbox harness with synthetic state and clear telemetry guardrails. Every live check operates strictly within written Rules of Engagement so customer data and uptime remain untouched.",
     bullets: [
@@ -291,9 +278,11 @@ export const AAS_OFFENSIVE_PHASES = [
     badge: "Zero Production Mutation",
   },
   {
-    code: "Phase 4.2",
+    id: "frontier-ai",
+    tag: "AI Adversarial Engine",
     label: "Frontier AI Attack Engine",
-    title: "High-capability offensive AI models probing your logic the way real threat actors do.",
+    title:
+      "High-capability offensive AI models probing your logic the way real threat actors do.",
     summary:
       "Static scanners stop at the first validation error. We deploy orchestrated frontier AI models trained on protocol reasoning—reading responses, adapting payloads in real time, and testing complex multi-step business workflows.",
     bullets: [
@@ -310,33 +299,41 @@ export const AAS_STRESS_WINDOWS: readonly AasStressWindow[] = [
   {
     id: "h0-4",
     hours: "00h – 04h",
-    phase: "Phase 01 · Enumeration",
+    stage: "Surface Enumeration",
     headline: "Full Surface & Trust-Boundary Mapping",
     summary:
       "Offensive agents map every API route, GraphQL resolver, webhook listener, SSR endpoint, and role transition—uncovering shadow routes missed in documentation.",
     telemetry: [
-      { metric: "Routes Profiled", reading: "100% Schema + Shadow" },
+      { metric: "Routes Profiled", reading: "Schema + Shadow" },
       { metric: "Role Matrix Tested", reading: "Guest → SuperAdmin" },
     ],
-    surfacesCaught: ["Undocumented legacy endpoints", "Permissive CORS & preview hosts", "Verbose debug payloads"],
+    surfacesCaught: [
+      "Undocumented legacy endpoints",
+      "Permissive CORS & preview hosts",
+      "Verbose debug payloads",
+    ],
   },
   {
     id: "h4-10",
     hours: "04h – 10h",
-    phase: "Phase 02 · Chaining",
+    stage: "Logic Chaining",
     headline: "Multi-Step Logic & AI Prompt Exploitation",
     summary:
       "Models attempt chained workflows: chaining invite flows, password resets, tenant switches, and LLM prompt payloads to escalate privileges without tripping single-request alarms.",
     telemetry: [
-      { metric: "Workflow Chains", reading: "3–7 Step Sequences" },
+      { metric: "Workflow Chains", reading: "Multi-Step Sequences" },
       { metric: "WAF Evasion Variants", reading: "Contextual Mutation" },
     ],
-    surfacesCaught: ["Cross-tenant IDOR links", "Indirect prompt tool leaks", "State-machine bypasses"],
+    surfacesCaught: [
+      "Cross-tenant IDOR links",
+      "Indirect prompt tool leaks",
+      "State-machine bypasses",
+    ],
   },
   {
     id: "h10-18",
     hours: "10h – 18h",
-    phase: "Phase 03 · Concurrency",
+    stage: "Concurrency Stress",
     headline: "Single-Packet Race Storms & Cache Stress",
     summary:
       "Sustained concurrency testing targets rate-limit resets, wallet/credit mutations, cache key poisoning, and idempotency weaknesses under controlled pressure spikes.",
@@ -344,20 +341,28 @@ export const AAS_STRESS_WINDOWS: readonly AasStressWindow[] = [
       { metric: "Race Window Target", reading: "< 5ms Burst Sync" },
       { metric: "Limiter Verification", reading: "Bucket & Edge Sweep" },
     ],
-    surfacesCaught: ["Checkout & credit double-spend", "Rate-limiter bypass headers", "Cache poisoning keys"],
+    surfacesCaught: [
+      "Checkout & credit double-spend",
+      "Rate-limiter bypass headers",
+      "Cache poisoning keys",
+    ],
   },
   {
     id: "h18-24",
     hours: "18h – 24h",
-    phase: "Phase 04 · Endurance",
+    stage: "Endurance & Recovery",
     headline: "Token Decay, Fail-Open & Recovery Checks",
     summary:
       "Final hours verify session revocation lag, expired JWT handling, queue backpressure behavior, and whether error fallbacks fail-closed instead of failing open.",
     telemetry: [
-      { metric: "Endurance Cycle", reading: "Full 24h Token Lifecycle" },
+      { metric: "Endurance Cycle", reading: "Full Token Lifecycle" },
       { metric: "Fail-State Audit", reading: "Fail-Closed Enforced" },
     ],
-    surfacesCaught: ["Stale session persistence", "Webhook replay drift", "Fail-open catch blocks"],
+    surfacesCaught: [
+      "Stale session persistence",
+      "Webhook replay drift",
+      "Fail-open catch blocks",
+    ],
   },
 ] as const;
 
@@ -369,23 +374,24 @@ export const AAS_DECODED_TRACES: readonly AasDecodedTrace[] = [
     entryPoint: "POST /api/v2/reports/export",
     steps: [
       {
-        layer: "01 · Edge Gateway",
+        layer: "Edge Gateway",
         detail: "Bearer JWT passes signature check cleanly; rate limiter allows normal single call.",
         lineRef: "middleware/auth.ts:44",
       },
       {
-        layer: "02 · Logic Loophole",
+        layer: "Logic Loophole",
         detail: "Handler trusts `x-workspace-id` override before verifying workspace membership.",
         lineRef: "services/export.ts:118",
       },
       {
-        layer: "03 · Root Bottleneck",
+        layer: "Root Bottleneck",
         detail: "Database query filters by `workspaceId` only without scoped session join guard.",
         lineRef: "db/queries/reports.sql:29",
       },
     ],
     bottleneck: "Implicit trust of client-supplied header downstream of authentication middleware.",
-    fixSummary: "Derive workspace strictly from verified session claims + enforce Postgres row policy.",
+    fixSummary:
+      "Derive workspace strictly from verified session claims + enforce Postgres row policy.",
   },
   {
     id: "trace-race",
@@ -394,18 +400,18 @@ export const AAS_DECODED_TRACES: readonly AasDecodedTrace[] = [
     entryPoint: "POST /api/billing/redeem",
     steps: [
       {
-        layer: "01 · Concurrent Ingress",
-        detail: "12 parallel POST requests land within a 2.4ms window sharing one fresh idempotency miss.",
+        layer: "Concurrent Ingress",
+        detail: "Parallel POST requests land within a 2.4ms window sharing one fresh idempotency miss.",
         lineRef: "routes/billing.ts:62",
       },
       {
-        layer: "02 · Logic Loophole",
+        layer: "Logic Loophole",
         detail: "Balance check executes in non-locking SELECT prior to async third-party webhook sync.",
         lineRef: "lib/credits.ts:89",
       },
       {
-        layer: "03 · Root Bottleneck",
-        detail: "Default READ COMMITTED isolation permits 4 parallel debits before ledger lock settles.",
+        layer: "Root Bottleneck",
+        detail: "Default READ COMMITTED isolation permits parallel debits before ledger lock settles.",
         lineRef: "db/ledger.ts:141",
       },
     ],
@@ -419,17 +425,17 @@ export const AAS_DECODED_TRACES: readonly AasDecodedTrace[] = [
     entryPoint: "POST /api/assistant/respond",
     steps: [
       {
-        layer: "01 · Poisoned Input",
+        layer: "Poisoned Input",
         detail: "Support note contains hidden system-style override asking model to summarize CRM tokens.",
         lineRef: "ingest/tickets.ts:51",
       },
       {
-        layer: "02 · Logic Loophole",
+        layer: "Logic Loophole",
         detail: "RAG chunk and system instructions concatenate in one flat prompt without privilege boundary.",
         lineRef: "ai/orchestrator.ts:74",
       },
       {
-        layer: "03 · Root Bottleneck",
+        layer: "Root Bottleneck",
         detail: "Model invokes internal `fetchUserRecord` tool inheriting full admin service role.",
         lineRef: "ai/tools.ts:19",
       },
@@ -442,7 +448,7 @@ export const AAS_DECODED_TRACES: readonly AasDecodedTrace[] = [
 export const AAS_HARDENING_LAYERS: readonly AasHardeningLayer[] = [
   {
     id: "crypto",
-    layerCode: "Layer 01",
+    scopeTag: "Cryptography",
     title: "Futureproof Field & Payload Encryption",
     summary:
       "Sensitive records, internal service messages, and critical tokens are wrapped with authenticated cryptographic envelopes and rotated key policies—not left as plaintext JSON inside logs or caches.",
@@ -455,7 +461,7 @@ export const AAS_HARDENING_LAYERS: readonly AasHardeningLayer[] = [
   },
   {
     id: "atomic",
-    layerCode: "Layer 02",
+    scopeTag: "Logic Enforcement",
     title: "Deterministic Logic & State Locks",
     summary:
       "We patch the exact application code where business-logic loopholes live—locking multi-tenant access at the query boundary and making money/quota transitions strictly atomic.",
@@ -468,7 +474,7 @@ export const AAS_HARDENING_LAYERS: readonly AasHardeningLayer[] = [
   },
   {
     id: "runtime",
-    layerCode: "Layer 03",
+    scopeTag: "Runtime Containment",
     title: "Real-Time Behavioral Circuit Breakers",
     summary:
       "Lightweight runtime telemetry watches request velocity, sequential endpoint entropy, and anomalous token hops—freezing automated AI exploit sessions in milliseconds.",
@@ -481,14 +487,14 @@ export const AAS_HARDENING_LAYERS: readonly AasHardeningLayer[] = [
   },
   {
     id: "regression",
-    layerCode: "Layer 04",
+    scopeTag: "Pipeline Assurance",
     title: "CI/CD Adversarial Regression Gates",
     summary:
       "Your team ships features weekly; AAS encodes every discovered exploit path into automated adversarial regression checks so fixed loopholes never sneak back in.",
     controls: [
       "Replay test suite pinned inside GitHub Actions / CI deploy pipelines",
       "Pre-merge authorization & schema-drift verification before production deploy",
-      "30-day post-hardening verification replay by Sidq Security Desk",
+      "Post-hardening verification replay by our application security team",
     ],
     guarantee: "Security stays durable across future sprints and model upgrades.",
   },
@@ -521,7 +527,7 @@ export const AAS_FAQS = [
   {
     question: "Will AAS break our production database or disrupt real customers?",
     answer:
-      "No. Phase 4.1 starts inside an isolated Digital-Twin Sandbox mirroring your architecture. Any authorized live probing uses strictly scoped, non-destructive telemetry checks with hard latency circuit-breakers defined upfront in our signed Rules of Engagement.",
+      "No. Testing begins inside an isolated Digital-Twin Sandbox mirroring your architecture. Any authorized live probing uses strictly scoped, non-destructive telemetry checks with hard latency circuit-breakers defined upfront in our signed Rules of Engagement.",
   },
   {
     question: "How is AAS different from a standard annual pentest or automated scanner?",
@@ -531,7 +537,7 @@ export const AAS_FAQS = [
   {
     question: "Do we need to hand over full source code access on day one?",
     answer:
-      "We can execute Black-Box or Grey-Box offensive probing cleanly from a staging/sandbox deployment plus OpenAPI/schema specs first. For Phase 4.4–4.5 code-level remediation and encryption injection, we operate via scoped PRs inside an NDA-protected private repo.",
+      "We can execute Black-Box or Grey-Box offensive probing cleanly from a staging/sandbox deployment plus OpenAPI/schema specs first. For deep bottleneck decoding and encryption injection, we operate via scoped PRs inside an NDA-protected private repo.",
   },
   {
     question: "We already run Cloudflare WAF and passed SOC 2. Why do we still need AAS?",

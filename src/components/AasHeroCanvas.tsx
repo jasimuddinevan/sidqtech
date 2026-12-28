@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Pause, Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTheme } from "@/components/ThemeProvider";
 
 export type LatticeMode = "hardened" | "legacy";
@@ -179,19 +178,14 @@ function rotateArbitrary(p: Vec3, rx: number, rz: number, spin: number): Vec3 {
  */
 export function AasHeroCanvas({
   mode,
-  onModeChange,
 }: {
   mode: LatticeMode;
-  onModeChange: (next: LatticeMode) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const theme = useTheme();
-  const [paused, setPaused] = useState(false);
-  const [blockedCount, setBlockedCount] = useState(142);
 
   const modeRef = useRef<LatticeMode>(mode);
   const themeRef = useRef(theme);
-  const pausedRef = useRef(paused);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -200,10 +194,6 @@ export function AasHeroCanvas({
   useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -292,7 +282,6 @@ export function AasHeroCanvas({
     canvas.addEventListener("click", onCanvasClick);
 
     let tick = 0;
-    let frameCounter = 0;
 
     const drawFrame = (advance: boolean) => {
       const w = canvas.clientWidth;
@@ -384,10 +373,6 @@ export function AasHeroCanvas({
                 alpha: 0.95,
                 blocked: isHardened,
               });
-            }
-            frameCounter += 1;
-            if (isHardened && frameCounter % 3 === 0) {
-              setBlockedCount((c) => c + 1);
             }
           }
           if (arc.progress >= hitProgress + 0.24) {
@@ -755,7 +740,7 @@ export function AasHeroCanvas({
     };
 
     const renderLoop = () => {
-      if (inView && !pausedRef.current && !reduceMotion) {
+      if (inView && !reduceMotion) {
         tick += 1;
         drawFrame(true);
       } else {
@@ -778,88 +763,13 @@ export function AasHeroCanvas({
 
   return (
     <div className="relative flex flex-col items-center">
-      {/* Open 3D Stage (no rigid card frame — floats natively inside hero like the Homepage Globe) */}
-      <div className="relative h-[22rem] w-full sm:h-[27rem] lg:h-[32rem]">
+      {/* Pure Open 3D Defense Core (no box borders, no bottom clutter bar) */}
+      <div className="relative h-[22rem] w-full sm:h-[28rem] lg:h-[33rem]">
         <canvas
           ref={canvasRef}
-          aria-label={
-            mode === "hardened"
-              ? "Interactive 3D Geodesic Defense Sphere intercepting AI exploit beams in real time"
-              : "Legacy perimeter simulation showing multi-step exploit beams penetrating the inner core"
-          }
+          aria-label="Interactive 3D Geodesic Defense Sphere intercepting incoming AI exploit beams in real time"
           className="block h-full w-full cursor-crosshair"
         />
-      </div>
-
-      {/* Sleek Floating Telemetry Pill below 3D Defense Core */}
-      <div className="relative z-20 -mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0b0c0f]/78 px-3 py-1.5 backdrop-blur-md">
-        <div
-          role="tablist"
-          aria-label="Security posture simulation"
-          className="inline-flex items-center gap-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "legacy"}
-            onClick={() => onModeChange("legacy")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
-              mode === "legacy"
-                ? "border border-[#dca59e]/45 bg-[#9c4a42]/25 text-[#f2dbd7]"
-                : "border border-white/10 text-[#a8a69e] hover:border-white/25 hover:text-white"
-            }`}
-          >
-            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Legacy WAF</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "hardened"}
-            onClick={() => onModeChange("hardened")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
-              mode === "hardened"
-                ? "border border-amber-300/45 bg-amber-300/12 text-[#f3d587]"
-                : "border border-white/10 text-[#a8a69e] hover:border-white/25 hover:text-white"
-            }`}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>AAS Hardened</span>
-          </button>
-        </div>
-
-        <span className="hidden h-3.5 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
-
-        <span
-          className={`hidden font-mono text-[11px] sm:inline ${
-            mode === "hardened" ? "text-[#dcdad2]" : "text-[#e5b3ac]"
-          }`}
-        >
-          {mode === "hardened"
-            ? `Deflected ${blockedCount}+ chains · Click 3D core`
-            : "Perimeter bypassed · Logic core exposed"}
-        </span>
-
-        <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
-
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? "Play 3D attack simulation" : "Pause 3D attack simulation"}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#c8c5bc] transition hover:border-white/25 hover:text-white"
-        >
-          {paused ? (
-            <>
-              <Play className="h-3 w-3" aria-hidden="true" />
-              <span>Play 3D</span>
-            </>
-          ) : (
-            <>
-              <Pause className="h-3 w-3" aria-hidden="true" />
-              <span>Pause 3D</span>
-            </>
-          )}
-        </button>
       </div>
     </div>
   );
