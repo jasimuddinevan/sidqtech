@@ -28,11 +28,14 @@ interface MegaColumn {
   rowTwo: readonly MegaLinkItem[];
 }
 
+type MegaMenuKind = "product" | "docs";
+
 export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductOpen, setMobileProductOpen] = useState(false);
-  const [productOpen, setProductOpen] = useState(false);
+  const [mobileDocsOpen, setMobileDocsOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<MegaMenuKind | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -43,13 +46,13 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   }, []);
 
   useEffect(() => {
-    if (!productOpen) return;
+    if (!openMenu) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setProductOpen(false);
+      if (e.key === "Escape") setOpenMenu(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [productOpen]);
+  }, [openMenu]);
 
   useEffect(() => {
     return () => {
@@ -59,20 +62,20 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     };
   }, []);
 
-  const openMegaMenu = () => {
+  const showMenu = (menu: MegaMenuKind) => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setProductOpen(true);
+    setOpenMenu(menu);
   };
 
-  const scheduleCloseMegaMenu = () => {
+  const scheduleCloseMenus = () => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
     }
     closeTimerRef.current = window.setTimeout(() => {
-      setProductOpen(false);
+      setOpenMenu(null);
     }, 130);
   };
 
@@ -80,7 +83,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
 
-  const megaColumns: readonly MegaColumn[] = [
+  const productColumns: readonly MegaColumn[] = [
     {
       heading: "Menu",
       rowOneTitle: "Pages",
@@ -92,7 +95,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       rowTwoTitle: "Company",
       rowTwo: [
         { label: "Client Work", href: `${homeHref}#case-studies` },
-        { label: "Operating System", href: `${homeHref}#what-we-do` },
+        { label: "About Operators", href: `${homeHref}#leadership` },
         { label: "Why Sidq Tech", href: `${homeHref}#why-us` },
       ],
     },
@@ -138,12 +141,74 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     },
   ];
 
+  const docsColumns: readonly MegaColumn[] = [
+    {
+      heading: "Field Notes",
+      rowOneTitle: "Paid Acquisition",
+      rowOne: [
+        { label: "All Docs & Articles", href: "/docs" },
+        { label: "MER vs. Platform ROAS", href: "/docs/mer-vs-platform-roas" },
+      ],
+      rowTwoTitle: "Signal & Funnel",
+      rowTwo: [
+        { label: "Server-Side CAPI & EMQ", href: "/docs/server-side-capi-emq" },
+        { label: "Creative Funnel Benchmarks", href: `${metaHref}#creative-funnel` },
+      ],
+    },
+    {
+      heading: "Architecture",
+      rowOneTitle: "Web & Search",
+      rowOne: [
+        { label: "Core Web Vitals CI Gates", href: "/docs/core-web-vitals-ci-gates" },
+        { label: "Clean Geo-IP & SEO", href: "/docs/architectural-seo-geo-routing" },
+      ],
+      rowTwoTitle: "Application Security",
+      rowTwo: [
+        { label: "Adversarial Sandbox (AAS)", href: "/docs/ai-proof-application-security-aas" },
+        { label: "Operator FAQ", href: `${homeHref}#faq` },
+      ],
+    },
+    {
+      heading: "Playbooks",
+      rowOneTitle: "Interactive Tools",
+      rowOne: [
+        { label: "ROI & Margin Calculator", href: `${metaHref}#calculator` },
+        { label: "Leak → Margin Diagnostic", href: `${homeHref}#problems` },
+      ],
+      rowTwoTitle: "Execution",
+      rowTwo: [
+        { label: "First 90 Days Plan", href: `${metaHref}#process` },
+        { label: "Operating System", href: `${homeHref}#what-we-do` },
+      ],
+    },
+    {
+      heading: "Reference",
+      rowOneTitle: "Standards",
+      rowOne: [
+        { label: "P&L Reporting Ledger", href: `${homeHref}#why-us` },
+        { label: "Client Case Outcomes", href: `${homeHref}#case-studies` },
+      ],
+      rowTwoTitle: "Governance",
+      rowTwo: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+      ],
+    },
+  ];
+
+  const activeColumns = openMenu === "docs" ? docsColumns : productColumns;
+  const activeMenuId = openMenu === "docs" ? "docs-mega-menu" : "product-mega-menu";
+  const activeMenuLabel =
+    openMenu === "docs"
+      ? "Docs, playbooks, and engineering documentation"
+      : "Product, resources, and documentation navigation";
+
   return (
     <>
       <ScrollProgressBar />
 
       <header
-        onMouseLeave={scheduleCloseMegaMenu}
+        onMouseLeave={scheduleCloseMenus}
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled ? "py-2.5" : "py-4"
         }`}
@@ -172,12 +237,12 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </span>
             </Link>
 
-            {/* Desktop Navigation */}
+            {/* Desktop Navigation: Home · Product · Docs · About · Work */}
             <nav aria-label="Primary" className="font-nav hidden items-center gap-1 md:flex">
               <Link
                 href={homeHref}
                 aria-current={activePage === "home" ? "page" : undefined}
-                onMouseEnter={() => setProductOpen(false)}
+                onMouseEnter={() => setOpenMenu(null)}
                 className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
                   activePage === "home"
                     ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
@@ -188,15 +253,17 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </Link>
 
               {/* Product Hover Mega-Menu Trigger */}
-              <div onMouseEnter={openMegaMenu} className="relative">
+              <div onMouseEnter={() => showMenu("product")} className="relative">
                 <button
                   type="button"
-                  aria-expanded={productOpen}
+                  aria-expanded={openMenu === "product"}
                   aria-controls="product-mega-menu"
-                  onClick={() => setProductOpen((prev) => !prev)}
-                  onFocus={openMegaMenu}
+                  onClick={() =>
+                    setOpenMenu((prev) => (prev === "product" ? null : "product"))
+                  }
+                  onFocus={() => showMenu("product")}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                    productOpen
+                    openMenu === "product"
                       ? "bg-white/8 text-white"
                       : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
@@ -204,40 +271,51 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   <span>Product</span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                      productOpen ? "rotate-180 text-[#f3d587]" : ""
+                      openMenu === "product" ? "rotate-180 text-[#f3d587]" : ""
                     }`}
                     aria-hidden="true"
                   />
                 </button>
               </div>
 
-              <Link
-                href={metaHref}
-                aria-current={activePage === "meta-ads" ? "page" : undefined}
-                onMouseEnter={() => setProductOpen(false)}
-                className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
-                  activePage === "meta-ads"
-                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                }`}
+              {/* Docs Hover Mega-Menu Trigger + Direct Route Link */}
+              <div onMouseEnter={() => showMenu("docs")} className="relative">
+                <Link
+                  href="/docs"
+                  aria-current={activePage === "docs" ? "page" : undefined}
+                  aria-expanded={openMenu === "docs"}
+                  aria-controls="docs-mega-menu"
+                  onFocus={() => showMenu("docs")}
+                  onClick={() => setOpenMenu(null)}
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    activePage === "docs"
+                      ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
+                      : openMenu === "docs"
+                        ? "bg-white/8 text-white"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <span>Docs</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      openMenu === "docs" ? "rotate-180 text-[#f3d587]" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+
+              <a
+                href={`${homeHref}#leadership`}
+                onMouseEnter={() => setOpenMenu(null)}
+                className="rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
-                Meta Ads
-              </Link>
-              <Link
-                href={webHref}
-                aria-current={activePage === "web-design" ? "page" : undefined}
-                onMouseEnter={() => setProductOpen(false)}
-                className={`relative rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition ${
-                  activePage === "web-design"
-                    ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-px after:bg-amber-300"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                Web Design
-              </Link>
+                About
+              </a>
+
               <a
                 href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
-                onMouseEnter={() => setProductOpen(false)}
+                onMouseEnter={() => setOpenMenu(null)}
                 className="rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] text-slate-300 transition hover:bg-white/5 hover:text-white"
               >
                 Work
@@ -285,25 +363,26 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
             </div>
           </div>
 
-          {/* Desktop Product Hover Mega Menu — Large Airy 4-Column x 2-Row Architecture */}
-          <AnimatePresence>
-            {productOpen && (
+          {/* Desktop Shared Mega Menu (Product or Docs — Raleway, Zero Subtext, Glossy Links) */}
+          <AnimatePresence mode="wait">
+            {openMenu && (
               <motion.div
-                id="product-mega-menu"
+                key={openMenu}
+                id={activeMenuId}
                 role="region"
-                aria-label="Product, resources, and documentation navigation"
-                onMouseEnter={openMegaMenu}
-                onMouseLeave={scheduleCloseMegaMenu}
+                aria-label={activeMenuLabel}
+                onMouseEnter={() => showMenu(openMenu)}
+                onMouseLeave={scheduleCloseMenus}
                 initial={{ opacity: 0, y: -6, scale: 0.994 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.996 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="hidden pt-2 md:block"
               >
                 <div className="mega-menu-panel font-mega rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 backdrop-blur-2xl lg:px-11 lg:py-10">
                   {/* Column Titles */}
                   <div className="grid grid-cols-4 gap-8">
-                    {megaColumns.map((col) => (
+                    {activeColumns.map((col) => (
                       <p
                         key={col.heading}
                         className="mega-col-title text-[11px] font-semibold uppercase tracking-[0.12em] text-white/95"
@@ -315,7 +394,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
                   {/* Row 1 across all 4 columns */}
                   <div className="mega-divider mt-5 grid grid-cols-4 gap-8 border-b border-white/[0.07] pb-8">
-                    {megaColumns.map((col) => (
+                    {activeColumns.map((col) => (
                       <div key={`${col.heading}-r1`}>
                         <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
                           {col.rowOneTitle}
@@ -325,7 +404,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                             <li key={item.label}>
                               <Link
                                 href={item.href}
-                                onClick={() => setProductOpen(false)}
+                                onClick={() => setOpenMenu(null)}
                                 className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
                               >
                                 {item.label}
@@ -339,7 +418,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
                   {/* Row 2 across all 4 columns */}
                   <div className="grid grid-cols-4 gap-8 pt-8">
-                    {megaColumns.map((col) => (
+                    {activeColumns.map((col) => (
                       <div key={`${col.heading}-r2`}>
                         {col.rowTwoTitle && col.rowTwo.length > 0 && (
                           <>
@@ -351,7 +430,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                                 <li key={item.label}>
                                   <Link
                                     href={item.href}
-                                    onClick={() => setProductOpen(false)}
+                                    onClick={() => setOpenMenu(null)}
                                     className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
                                   >
                                     {item.label}
@@ -372,7 +451,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     </span>
                     <a
                       href={`mailto:${SITE.email}`}
-                      onClick={() => setProductOpen(false)}
+                      onClick={() => setOpenMenu(null)}
                       className="mega-link -mx-2 rounded-md px-2 py-1 text-[#c8c5bc] hover:text-white"
                     >
                       {SITE.email}
@@ -421,7 +500,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   </button>
                   {mobileProductOpen && (
                     <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                      {megaColumns.slice(1).map((col) => (
+                      {productColumns.slice(1).map((col) => (
                         <div key={col.heading}>
                           <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
                             {col.heading}
@@ -444,30 +523,59 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   )}
                 </div>
 
-                <Link
-                  href={metaHref}
+                {/* Mobile Docs Accordion */}
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={mobileDocsOpen}
+                    onClick={() => setMobileDocsOpen((prev) => !prev)}
+                    className={`flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium ${
+                      activePage === "docs"
+                        ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
+                        : "text-slate-300 hover:bg-white/5"
+                    }`}
+                  >
+                    <span>Docs</span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        mobileDocsOpen ? "rotate-180 text-[#f3d587]" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {mobileDocsOpen && (
+                    <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                      {docsColumns.slice(0, 2).map((col) => (
+                        <div key={col.heading}>
+                          <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
+                            {col.heading}
+                          </p>
+                          <div className="mt-1.5 flex flex-col gap-1">
+                            {[...col.rowOne, ...col.rowTwo].map((item) => (
+                              <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="rounded px-2 py-1.5 text-xs text-slate-200 hover:bg-white/5"
+                              >
+                                {item.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <a
+                  href={`${homeHref}#leadership`}
                   onClick={() => setMobileOpen(false)}
-                  aria-current={activePage === "meta-ads" ? "page" : undefined}
-                  className={`rounded-md px-3.5 py-2.5 text-sm font-medium ${
-                    activePage === "meta-ads"
-                      ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
-                      : "text-slate-300 hover:bg-white/5"
-                  }`}
+                  className="rounded-md px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
-                  Meta Ads
-                </Link>
-                <Link
-                  href={webHref}
-                  onClick={() => setMobileOpen(false)}
-                  aria-current={activePage === "web-design" ? "page" : undefined}
-                  className={`rounded-md px-3.5 py-2.5 text-sm font-medium ${
-                    activePage === "web-design"
-                      ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
-                      : "text-slate-300 hover:bg-white/5"
-                  }`}
-                >
-                  Web Design
-                </Link>
+                  About
+                </a>
+
                 <a
                   href={activePage === "meta-ads" ? "#case-studies" : `${homeHref}#case-studies`}
                   onClick={() => setMobileOpen(false)}
