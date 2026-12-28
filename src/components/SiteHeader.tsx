@@ -28,12 +28,13 @@ interface MegaColumn {
   rowTwo: readonly MegaLinkItem[];
 }
 
-type MegaMenuKind = "product" | "docs";
+type MegaMenuKind = "product" | "domains" | "docs";
 
 export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductOpen, setMobileProductOpen] = useState(false);
+  const [mobileDomainsOpen, setMobileDomainsOpen] = useState(false);
   const [mobileDocsOpen, setMobileDocsOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<MegaMenuKind | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -141,6 +142,61 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     },
   ];
 
+  const domainsColumns: readonly MegaColumn[] = [
+    {
+      heading: "Domain Custody",
+      rowOneTitle: "Ownership & Minting",
+      rowOne: [
+        { label: "Domain Registry Minting", href: `${homeHref}#book-audit` },
+        { label: "Custodial Domain Transfer", href: `${homeHref}#book-audit` },
+      ],
+      rowTwoTitle: "Title & Protection",
+      rowTwo: [
+        { label: "Sovereign WHOIS & Lock", href: `${homeHref}#book-audit` },
+        { label: "Stealth Asset Acquisition", href: `${homeHref}#book-audit` },
+      ],
+    },
+    {
+      heading: "Web Servers",
+      rowOneTitle: "Hosted Compute",
+      rowOne: [
+        { label: "Managed Origin Servers", href: `${webHref}#book-audit` },
+        { label: "Anycast Edge Runtime", href: `${webHref}` },
+      ],
+      rowTwoTitle: "Application Stack",
+      rowTwo: [
+        { label: "Isolated App Clusters", href: `${homeHref}#book-audit` },
+        { label: "Sub-Second SSR Compute", href: "/docs/core-web-vitals-ci-gates" },
+      ],
+    },
+    {
+      heading: "Signal & DNS",
+      rowOneTitle: "Resolution Plane",
+      rowOne: [
+        { label: "Authoritative Edge DNS", href: `${homeHref}#software-seo` },
+        { label: "Geo-Split Traffic Routing", href: "/docs/architectural-seo-geo-routing" },
+      ],
+      rowTwoTitle: "Trust & Delivery",
+      rowTwo: [
+        { label: "Zero-Bounce Mail Fabric", href: `${homeHref}#book-audit` },
+        { label: "Strict TLS & Certificate Mesh", href: `${homeHref}#book-audit` },
+      ],
+    },
+    {
+      heading: "Server Shield",
+      rowOneTitle: "Continuity & Defense",
+      rowOne: [
+        { label: "WAF & Layer-7 Shield", href: "/docs/ai-proof-application-security-aas" },
+        { label: "Point-in-Time Snapshots", href: `${homeHref}#book-audit` },
+      ],
+      rowTwoTitle: "Technical Specs",
+      rowTwo: [
+        { label: "Clean Geo-IP & SEO", href: "/docs/architectural-seo-geo-routing" },
+        { label: "Request Provisioning", href: `${homeHref}#book-audit` },
+      ],
+    },
+  ];
+
   const docsColumns: readonly MegaColumn[] = [
     {
       heading: "Field Notes",
@@ -196,12 +252,28 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     },
   ];
 
-  const activeColumns = openMenu === "docs" ? docsColumns : productColumns;
-  const activeMenuId = openMenu === "docs" ? "docs-mega-menu" : "product-mega-menu";
-  const activeMenuLabel =
-    openMenu === "docs"
-      ? "Docs, playbooks, and engineering documentation"
-      : "Product, resources, and documentation navigation";
+  const megaMenuConfigs: Record<
+    MegaMenuKind,
+    { id: string; label: string; columns: readonly MegaColumn[] }
+  > = {
+    product: {
+      id: "product-mega-menu",
+      label: "Product, resources, and documentation navigation",
+      columns: productColumns,
+    },
+    domains: {
+      id: "domains-mega-menu",
+      label: "Domain ownership, web servers, and edge routing",
+      columns: domainsColumns,
+    },
+    docs: {
+      id: "docs-mega-menu",
+      label: "Docs, playbooks, and engineering documentation",
+      columns: docsColumns,
+    },
+  };
+
+  const activeMegaMenu = openMenu ? megaMenuConfigs[openMenu] : null;
 
   return (
     <>
@@ -237,7 +309,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               </span>
             </Link>
 
-            {/* Desktop Navigation: Home · Product · Docs · About · Work */}
+            {/* Desktop Navigation: Home · Product · Domains · Docs · About · Work */}
             <nav aria-label="Primary" className="font-nav hidden items-center gap-1 md:flex">
               <Link
                 href={homeHref}
@@ -272,6 +344,32 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform duration-200 ${
                       openMenu === "product" ? "rotate-180 text-[#f3d587]" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              {/* Domains Hover Mega-Menu Trigger */}
+              <div onMouseEnter={() => showMenu("domains")} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={openMenu === "domains"}
+                  aria-controls="domains-mega-menu"
+                  onClick={() =>
+                    setOpenMenu((prev) => (prev === "domains" ? null : "domains"))
+                  }
+                  onFocus={() => showMenu("domains")}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    openMenu === "domains"
+                      ? "bg-white/8 text-white"
+                      : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <span>Domains</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      openMenu === "domains" ? "rotate-180 text-[#f3d587]" : ""
                     }`}
                     aria-hidden="true"
                   />
@@ -363,14 +461,14 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
             </div>
           </div>
 
-          {/* Desktop Shared Mega Menu (Product or Docs — Raleway, Zero Subtext, Glossy Links) */}
+          {/* Desktop Shared Mega Menu (Product, Domains, or Docs — Raleway, Zero Subtext, Glossy Links) */}
           <AnimatePresence mode="wait">
-            {openMenu && (
+            {openMenu && activeMegaMenu && (
               <motion.div
                 key={openMenu}
-                id={activeMenuId}
+                id={activeMegaMenu.id}
                 role="region"
-                aria-label={activeMenuLabel}
+                aria-label={activeMegaMenu.label}
                 onMouseEnter={() => showMenu(openMenu)}
                 onMouseLeave={scheduleCloseMenus}
                 initial={{ opacity: 0, y: -6, scale: 0.994 }}
@@ -382,7 +480,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                 <div className="mega-menu-panel font-mega rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 backdrop-blur-2xl lg:px-11 lg:py-10">
                   {/* Column Titles */}
                   <div className="grid grid-cols-4 gap-8">
-                    {activeColumns.map((col) => (
+                    {activeMegaMenu.columns.map((col) => (
                       <p
                         key={col.heading}
                         className="mega-col-title text-[11px] font-semibold uppercase tracking-[0.12em] text-white/95"
@@ -394,7 +492,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
                   {/* Row 1 across all 4 columns */}
                   <div className="mega-divider mt-5 grid grid-cols-4 gap-8 border-b border-white/[0.07] pb-8">
-                    {activeColumns.map((col) => (
+                    {activeMegaMenu.columns.map((col) => (
                       <div key={`${col.heading}-r1`}>
                         <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
                           {col.rowOneTitle}
@@ -418,7 +516,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
                   {/* Row 2 across all 4 columns */}
                   <div className="grid grid-cols-4 gap-8 pt-8">
-                    {activeColumns.map((col) => (
+                    {activeMegaMenu.columns.map((col) => (
                       <div key={`${col.heading}-r2`}>
                         {col.rowTwoTitle && col.rowTwo.length > 0 && (
                           <>
@@ -501,6 +599,47 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   {mobileProductOpen && (
                     <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                       {productColumns.slice(1).map((col) => (
+                        <div key={col.heading}>
+                          <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
+                            {col.heading}
+                          </p>
+                          <div className="mt-1.5 flex flex-col gap-1">
+                            {[...col.rowOne, ...col.rowTwo].map((item) => (
+                              <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="rounded px-2 py-1.5 text-xs text-slate-200 hover:bg-white/5"
+                              >
+                                {item.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile Domains Accordion */}
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={mobileDomainsOpen}
+                    onClick={() => setMobileDomainsOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium text-slate-300 hover:bg-white/5"
+                  >
+                    <span>Domains</span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        mobileDomainsOpen ? "rotate-180 text-[#f3d587]" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {mobileDomainsOpen && (
+                    <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                      {domainsColumns.slice(0, 2).map((col) => (
                         <div key={col.heading}>
                           <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
                             {col.heading}
