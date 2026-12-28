@@ -9,12 +9,12 @@ import {
   type RegionCode,
 } from "@/lib/geo";
 
-const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads", "/web-design"]);
+const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads", "/web-design", "/aas"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
-  // Always send /bd/meta-ads and /bd/web-design straight to /us/* until dedicated BD pages launch
+  // Always send /bd/* specialty pages straight to /us/* until dedicated BD pages launch
   if (pathname === "/bd/meta-ads" || pathname === "/bd/meta-ads/") {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/meta-ads";
@@ -23,6 +23,11 @@ export function proxy(request: NextRequest) {
   if (pathname === "/bd/web-design" || pathname === "/bd/web-design/") {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/web-design";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+  if (pathname === "/bd/aas" || pathname === "/bd/aas/") {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/aas";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -68,7 +73,7 @@ export function proxy(request: NextRequest) {
 
   const targetPath = localizedPath(
     resolvedRegion,
-    pathname as "/" | "/meta-ads" | "/web-design"
+    pathname as "/" | "/meta-ads" | "/web-design" | "/aas"
   );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;

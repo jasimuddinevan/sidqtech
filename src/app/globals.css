@@ -836,7 +836,10 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] #problems button[role="tab"],
 :root[data-theme="light"] #process button[role="tab"],
 :root[data-theme="light"] #creative-funnel button[role="tab"],
-:root[data-theme="light"] #web-design-systems button[role="tab"] {
+:root[data-theme="light"] #web-design-systems button[role="tab"],
+:root[data-theme="light"] #compromise-vectors button[role="tab"],
+:root[data-theme="light"] #continuous-24h-assault button[role="tab"],
+:root[data-theme="light"] #vulnerability-decoding button[role="tab"] {
   background-color: #ffffff !important;
   border-color: rgba(18, 19, 22, 0.12) !important;
   color: #1f2024 !important;
@@ -844,7 +847,10 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] #problems button[role="tab"][aria-selected="true"],
 :root[data-theme="light"] #process button[role="tab"][aria-selected="true"],
 :root[data-theme="light"] #creative-funnel button[role="tab"][aria-selected="true"],
-:root[data-theme="light"] #web-design-systems button[role="tab"][aria-selected="true"] {
+:root[data-theme="light"] #web-design-systems button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #compromise-vectors button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #continuous-24h-assault button[role="tab"][aria-selected="true"],
+:root[data-theme="light"] #vulnerability-decoding button[role="tab"][aria-selected="true"] {
   background-color: #fffdf7 !important;
   border-color: rgba(154, 107, 22, 0.55) !important;
   color: #0d0e11 !important;
@@ -986,6 +992,8 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] .text-\[\#f2f0e8\],
 :root[data-theme="light"] .text-\[\#f0eee6\],
 :root[data-theme="light"] .text-\[\#ebe9e1\],
+:root[data-theme="light"] .text-\[\#ebe9e2\]:not(.glossy-glass-stage *):not(.dark-panel *),
+:root[data-theme="light"] .text-\[\#f5ecea\]:not(.glossy-glass-stage *):not(.dark-panel *),
 :root[data-theme="light"] .text-slate-200,
 :root[data-theme="light"] .text-slate-300,
 :root[data-theme="light"] .text-stone-200,
@@ -1017,8 +1025,11 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] .text-\[\#b8cbb8\] {
   color: #2d6a4f !important;
 }
-:root[data-theme="light"] .text-\[\#dca59e\] {
-  color: #9c4a42 !important;
+:root[data-theme="light"] .text-\[\#dca59e\]:not(.glossy-glass-stage *):not(.dark-panel *),
+:root[data-theme="light"] .text-\[\#e5b3ac\]:not(.glossy-glass-stage *):not(.dark-panel *),
+:root[data-theme="light"] .text-\[\#f0d3cf\]:not(.glossy-glass-stage *):not(.dark-panel *),
+:root[data-theme="light"] .text-\[\#f2dbd7\]:not(.glossy-glass-stage *):not(.dark-panel *) {
+  color: #7f2a23 !important;
 }
 
 /* Keep photo-overlay badges and play buttons crisp white on top of photos */

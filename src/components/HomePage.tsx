@@ -75,6 +75,7 @@ export function HomePage({ region }: HomePageProps) {
 
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
+  const aasHref = localizedPath(region, "/aas");
 
   return (
     <div className="min-h-dvh bg-[#080808] text-[#faf9f6]">
@@ -257,6 +258,37 @@ export function HomePage({ region }: HomePageProps) {
           webHref={webHref}
           onRequestSeoReview={() => setAuditOpen(true)}
         />
+
+        {/* ================= 4b. AAS PRACTICE ENTRY BAND ================= */}
+        <section
+          aria-label="AI-Proof Application Security practice"
+          className="chapter-indigo border-y border-white/10 py-10 sm:py-12"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-5 sm:px-6 md:flex-row md:items-center lg:px-8">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
+                Security Engineering · AAS
+              </p>
+              <h2 className="mt-1.5 font-display text-xl font-semibold tracking-[-0.02em] text-white sm:text-2xl">
+                AI-Proof Application Security for revenue &amp; core software systems.
+              </h2>
+              <p className="mt-1.5 text-sm leading-[1.6] text-[#c8c5bc]">
+                24-hour frontier AI adversarial stress testing in an isolated digital-twin sandbox
+                followed by futureproof encryption and runtime logic locks.
+              </p>
+            </div>
+            <Link
+              href={aasHref}
+              className="group inline-flex shrink-0 items-center gap-2 rounded-md border border-white/18 bg-white/6 px-5 py-3 text-sm font-medium text-white transition hover:border-amber-300/45 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              <span>Explore AAS Protocol</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </section>
 
         {/* ================= 5. BEFORE <-> AFTER TRANSFORMATION SCRUBBER ================= */}
         <BeforeAfterStage />

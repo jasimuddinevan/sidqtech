@@ -15,13 +15,32 @@ const SPEND_TIERS = [
 interface AuditFormProps {
   compact?: boolean;
   onSubmitted?: () => void;
+  ctaLabel?: string;
+  websiteLabel?: string;
+  websitePlaceholder?: string;
+  contextLabel?: string;
+  contextOptions?: readonly string[];
+  goalLabel?: string;
+  goalPlaceholder?: string;
+  confidentialNote?: string;
 }
 
-export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
+export function AuditForm({
+  compact = false,
+  onSubmitted,
+  ctaLabel = "Get free review",
+  websiteLabel = "Website URL",
+  websitePlaceholder = "https://yourbrand.com",
+  contextLabel = "Monthly Meta Spend",
+  contextOptions = SPEND_TIERS,
+  goalLabel = "Biggest Growth Bottleneck",
+  goalPlaceholder = "Rising CPA, creative fatigue, tracking loss, or post-click conversion drop-off",
+  confidentialNote = "Confidential review delivered within one business day.",
+}: AuditFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
-  const [spend, setSpend] = useState<string>("$15k – $50k / mo");
+  const [spend, setSpend] = useState<string>(contextOptions[2] ?? contextOptions[0] ?? "$15k – $50k / mo");
   const [goal, setGoal] = useState("");
   const [companyFax, setCompanyFax] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -166,7 +185,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             htmlFor={`audit-site-${compact ? "m" : "s"}`}
             className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-stone-300"
           >
-            Website URL
+            {websiteLabel}
           </label>
           <input
             id={`audit-site-${compact ? "m" : "s"}`}
@@ -177,7 +196,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             disabled={submitting}
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
-            placeholder="https://yourbrand.com"
+            placeholder={websitePlaceholder}
             className="w-full rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-stone-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 disabled:opacity-60"
           />
         </div>
@@ -187,7 +206,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             htmlFor={`audit-spend-${compact ? "m" : "s"}`}
             className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-stone-300"
           >
-            Monthly Meta Spend
+            {contextLabel}
           </label>
           <select
             id={`audit-spend-${compact ? "m" : "s"}`}
@@ -196,7 +215,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             onChange={(e) => setSpend(e.target.value)}
             className="w-full rounded-md border border-white/12 bg-[#111216] px-3.5 py-2.5 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 disabled:opacity-60"
           >
-            {SPEND_TIERS.map((tier) => (
+            {contextOptions.map((tier) => (
               <option key={tier} value={tier}>
                 {tier}
               </option>
@@ -210,7 +229,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
           htmlFor={`audit-goal-${compact ? "m" : "s"}`}
           className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-stone-300"
         >
-          Biggest Growth Bottleneck
+          {goalLabel}
         </label>
         <textarea
           id={`audit-goal-${compact ? "m" : "s"}`}
@@ -219,7 +238,7 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
           disabled={submitting}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
-          placeholder="Rising CPA, creative fatigue, tracking loss, or post-click conversion drop-off"
+          placeholder={goalPlaceholder}
           className="w-full resize-none rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-stone-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 disabled:opacity-60"
         />
       </div>
@@ -255,13 +274,13 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
             <span>Sending request...</span>
           </>
         ) : (
-          <span>Get free review</span>
+          <span>{ctaLabel}</span>
         )}
       </button>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-stone-400">
         <ShieldCheck className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
-        <span>Confidential review delivered within one business day.</span>
+        <span>{confidentialNote}</span>
       </p>
     </form>
   );
@@ -270,9 +289,18 @@ export function AuditForm({ compact = false, onSubmitted }: AuditFormProps) {
 interface AuditModalProps {
   open: boolean;
   onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  formProps?: Omit<AuditFormProps, "compact" | "onSubmitted">;
 }
 
-export function AuditModal({ open, onClose }: AuditModalProps) {
+export function AuditModal({
+  open,
+  onClose,
+  title = "Request an Account Review",
+  subtitle = "Share your site and monthly spend range. We respond within one business day.",
+  formProps,
+}: AuditModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -332,11 +360,9 @@ export function AuditModal({ open, onClose }: AuditModalProps) {
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="audit-modal-title" className="font-display text-2xl font-semibold text-white">
-              Request an Account Review
+              {title}
             </h2>
-            <p className="mt-1 text-xs text-stone-400">
-              Share your site and monthly spend range. We respond within one business day.
-            </p>
+            <p className="mt-1 text-xs text-stone-400">{subtitle}</p>
           </div>
           <button
             type="button"
@@ -347,7 +373,7 @@ export function AuditModal({ open, onClose }: AuditModalProps) {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <AuditForm compact />
+        <AuditForm compact {...formProps} />
       </div>
     </dialog>
   );

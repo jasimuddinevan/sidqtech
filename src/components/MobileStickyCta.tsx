@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site-config";
 interface MobileStickyCtaProps {
   onBookAudit: () => void;
   label?: string;
+  ctaLabel?: string;
 }
 
 /**
@@ -14,6 +15,7 @@ interface MobileStickyCtaProps {
 export function MobileStickyCta({
   onBookAudit,
   label = "Meta Ads Practice",
+  ctaLabel = "Get free review",
 }: MobileStickyCtaProps) {
   const [visible, setVisible] = useState(false);
 
@@ -46,7 +48,7 @@ export function MobileStickyCta({
           onClick={onBookAudit}
           className="inline-flex shrink-0 items-center rounded-md bg-white px-4 py-2 text-xs font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
         >
-          Get free review
+          <span>{ctaLabel}</span>
         </button>
       </div>
     </div>

@@ -7,6 +7,11 @@ export const ALLOWED_SPEND_TIERS = [
   "$15k – $50k / mo",
   "$50k – $150k / mo",
   "$150k+ / mo",
+  "Single App / MVP",
+  "Production SaaS / API",
+  "Multi-Tenant / FinTech",
+  "AI Agent / RAG Stack",
+  "Enterprise Custom",
 ] as const;
 
 type SpendTier = (typeof ALLOWED_SPEND_TIERS)[number];

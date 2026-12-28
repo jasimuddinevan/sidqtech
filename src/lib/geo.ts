@@ -27,11 +27,17 @@ export function isCrawlerUserAgent(userAgent: string | null | undefined): boolea
 
 /**
  * Returns the canonical regionalized path for a given base route.
- * Note: BD Meta Ads currently redirects to /us/meta-ads until a dedicated BD page launches.
+ * Note: BD specialty routes currently redirect to /us/* until dedicated BD pages launch.
  */
-export function localizedPath(region: RegionCode, basePath: "/" | "/meta-ads" | "/web-design"): string {
+export function localizedPath(
+  region: RegionCode,
+  basePath: "/" | "/meta-ads" | "/web-design" | "/aas"
+): string {
   if (basePath === "/") return `/${region}`;
-  if ((basePath === "/meta-ads" || basePath === "/web-design") && region === "bd") {
+  if (
+    (basePath === "/meta-ads" || basePath === "/web-design" || basePath === "/aas") &&
+    region === "bd"
+  ) {
     return `/us${basePath}`;
   }
   return `/${region}${basePath}`;
@@ -50,6 +56,9 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
   }
   if (clean === "/web-design" || clean === "/us/web-design" || clean === "/bd/web-design") {
     return "/us/web-design";
+  }
+  if (clean === "/aas" || clean === "/us/aas" || clean === "/bd/aas") {
+    return "/us/aas";
   }
   return `/${targetRegion}`;
 }
