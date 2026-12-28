@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -12,6 +12,8 @@ import {
   Clock,
   Cpu,
   Lock,
+  Pause,
+  Play,
   ShieldCheck,
   Terminal,
 } from "lucide-react";
@@ -28,6 +30,7 @@ import {
 import { InteractiveCard } from "@/components/InteractiveCard";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
+import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -272,75 +275,72 @@ export function AiThreatVectorsSection() {
             })}
           </div>
 
-          {/* Right Animated Exploit Chain Readout */}
+          {/* Right Animated Exploit Chain Readout (fixed min-h prevents vertical jump across tabs) */}
           <div className="lg:col-span-7">
-            <div className="liquid-glass-card min-h-[34rem] rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                    <div>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-                        {active.tag} · Active Chain Simulation
-                      </p>
-                      <h3 className="mt-1 font-display text-2xl font-semibold text-white">
-                        {active.title}
-                      </h3>
-                    </div>
+            <div className="liquid-glass-card flex flex-col justify-between rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8 lg:min-h-[44rem]">
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0.25, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                      {active.tag} · Active Chain Simulation
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-white">
+                      {active.title}
+                    </h3>
                   </div>
+                </div>
 
-                  <p className="mt-4 text-sm leading-[1.68] text-[#dcdad2]">{active.summary}</p>
+                <p className="mt-4 text-sm leading-[1.68] text-[#dcdad2]">{active.summary}</p>
 
-                  {/* 3-Step Animated Exploit Path */}
-                  <div className="mt-6 space-y-3">
-                    {active.chain.map((step, sIdx) => (
-                      <motion.div
-                        key={step.node}
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.26, delay: sIdx * 0.06 }}
-                        className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-4"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
-                            {step.node}
-                          </span>
-                          <span className="rounded-full border border-[#dca59e]/30 bg-[#9c4a42]/18 px-2.5 py-0.5 font-mono text-[10.5px] text-[#f0d3cf]">
-                            {step.status}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2] sm:text-sm">
-                          {step.action}
-                        </p>
-                      </motion.div>
-                    ))}
+                {/* 3-Step Animated Exploit Path */}
+                <div className="mt-6 space-y-3">
+                  {active.chain.map((step, sIdx) => (
+                    <motion.div
+                      key={step.node}
+                      initial={{ opacity: 0.3, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.22, delay: sIdx * 0.04 }}
+                      className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
+                          {step.node}
+                        </span>
+                        <span className="rounded-full border border-[#dca59e]/30 bg-[#9c4a42]/18 px-2.5 py-0.5 font-mono text-[10.5px] text-[#f0d3cf]">
+                          {step.status}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2] sm:text-sm">
+                        {step.action}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+                  <div className="rounded-lg border border-[#dca59e]/25 bg-[#9c4a42]/10 p-3.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#e5b3ac]">
+                      Business Exposure
+                    </p>
+                    <p className="mt-1 text-xs leading-[1.55] text-[#f5ecea]">
+                      {active.realImpact}
+                    </p>
                   </div>
-
-                  <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
-                    <div className="rounded-lg border border-[#dca59e]/25 bg-[#9c4a42]/10 p-3.5">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#e5b3ac]">
-                        Business Exposure
-                      </p>
-                      <p className="mt-1 text-xs leading-[1.55] text-[#f5ecea]">
-                        {active.realImpact}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-amber-300/25 bg-amber-300/8 p-3.5">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#f3d587]">
-                        AAS Defense Lock
-                      </p>
-                      <p className="mt-1 text-xs leading-[1.55] text-[#f2f0e8]">
-                        {active.defenseLock}
-                      </p>
-                    </div>
+                  <div className="rounded-lg border border-amber-300/25 bg-amber-300/8 p-3.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#f3d587]">
+                      AAS Defense Lock
+                    </p>
+                    <p className="mt-1 text-xs leading-[1.55] text-[#f2f0e8]">
+                      {active.defenseLock}
+                    </p>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                </div>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -349,78 +349,162 @@ export function AiThreatVectorsSection() {
   );
 }
 
-/* ---------- 05. Phase 4.1 & 4.2 Sticky Split-Stage (#offensive-engine) ---------- */
+/* ---------- 05. Phase 4.1 & 4.2 GSAP Scroll-Pinned Split-Stage (#offensive-engine) ---------- */
 export function AasOffensiveEngineSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const lastIdxRef = useRef(0);
+  const manualLockRef = useRef(false);
+  const lockTimerRef = useRef<number | null>(null);
   const [phaseIdx, setPhaseIdx] = useState(0);
+
   const current = AAS_OFFENSIVE_PHASES[phaseIdx] ?? AAS_OFFENSIVE_PHASES[0];
+
+  const selectPhase = (idx: number) => {
+    manualLockRef.current = true;
+    if (lockTimerRef.current !== null) {
+      window.clearTimeout(lockTimerRef.current);
+    }
+    lockTimerRef.current = window.setTimeout(() => {
+      manualLockRef.current = false;
+    }, 500);
+    lastIdxRef.current = idx;
+    setPhaseIdx(idx);
+    const tr = triggerRef.current;
+    if (tr && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      const stopFraction = idx === 0 ? 0.14 : 0.78;
+      const targetY = tr.start + stopFraction * (tr.end - tr.start);
+      window.scrollTo({ top: targetY, behavior: "auto" });
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleY(${Math.max(0.08, stopFraction)})`;
+      }
+    }
+  };
+
+  useEffect(() => {
+    const pinEl = pinRef.current;
+    if (!pinEl) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: pinEl,
+        start: "top top",
+        end: "+=1050",
+        pin: true,
+        scrub: 0.45,
+        onUpdate: (self) => {
+          if (manualLockRef.current) return;
+          const p = self.progress;
+          const nextIdx = p < 0.5 ? 0 : 1;
+          if (nextIdx !== lastIdxRef.current) {
+            lastIdxRef.current = nextIdx;
+            setPhaseIdx(nextIdx);
+          }
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleY(${Math.max(0.08, p)})`;
+          }
+        },
+      });
+      triggerRef.current = trigger;
+
+      return () => {
+        triggerRef.current = null;
+        trigger.kill();
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <section
       id="offensive-engine"
-      className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
+      ref={sectionRef}
+      className="chapter-indigo relative scroll-mt-16 overflow-x-clip"
     >
-      <SectionBackdrop theme="indigo" texture="dot-dark" />
+      <div
+        ref={pinRef}
+        className="relative flex min-h-[100svh] items-center py-20 lg:py-24"
+      >
+        <SectionBackdrop theme="indigo" texture="dot-dark" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left Sticky Header + Equal-Sized Phase Selector Cards */}
-          <div className="space-y-4 lg:sticky lg:top-28 lg:col-span-5">
-            <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
-                04 · How We Perform AAS
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-                Real offensive pressure—safely sandboxed, AI-amplified.
-              </h2>
-              <p className="mt-3 text-sm leading-[1.68] text-[#dcdad2]">
-                We test attack paths even threat actors and conventional scanners never think of.
-              </p>
-            </div>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            {/* Left Phase Selector Cards + Scroll Progress Hairline */}
+            <div className="space-y-4 lg:col-span-5">
+              <div>
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
+                  04 · How We Perform AAS
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  Real offensive pressure—safely sandboxed, AI-amplified.
+                </h2>
+                <p className="mt-3 text-sm leading-[1.68] text-[#dcdad2]">
+                  We test attack paths even threat actors and conventional scanners never think of.
+                </p>
+              </div>
 
-            <div className="space-y-3 pt-2">
-              {AAS_OFFENSIVE_PHASES.map((phase, idx) => {
-                const selected = idx === phaseIdx;
-                return (
-                  <button
-                    key={phase.code}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setPhaseIdx(idx)}
-                    className={`w-full rounded-xl border p-5 text-left transition ${
-                      selected
-                        ? "border-amber-300/45 bg-[#151513]"
-                        : "border-white/10 bg-[#111216] hover:border-white/25"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                          selected ? "text-[#f3d587]" : "text-[#a8a69e]"
+              <div className="relative flex gap-4 pt-2">
+                {/* Vertical Scrub Progress Indicator */}
+                <div
+                  aria-hidden="true"
+                  className="hidden w-[2px] shrink-0 overflow-hidden rounded-full bg-white/10 lg:block"
+                >
+                  <div
+                    ref={progressBarRef}
+                    style={{ transform: "scaleY(0.18)", transformOrigin: "top" }}
+                    className="h-full w-full rounded-full bg-[#f3d587]"
+                  />
+                </div>
+
+                <div className="flex-1 space-y-3">
+                  {AAS_OFFENSIVE_PHASES.map((phase, idx) => {
+                    const selected = idx === phaseIdx;
+                    return (
+                      <button
+                        key={phase.code}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => selectPhase(idx)}
+                        className={`w-full rounded-xl border p-5 text-left transition ${
+                          selected
+                            ? "border-amber-300/45 bg-[#151513]"
+                            : "border-white/10 bg-[#111216] hover:border-white/25"
                         }`}
                       >
-                        {phase.code}
-                      </span>
-                      <span className="font-mono text-[10.5px] text-[#b5b2a8]">{phase.badge}</span>
-                    </div>
-                    <p className="mt-1.5 font-display text-lg font-semibold text-white">
-                      {phase.label}
-                    </p>
-                  </button>
-                );
-              })}
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                              selected ? "text-[#f3d587]" : "text-[#a8a69e]"
+                            }`}
+                          >
+                            {phase.code}
+                          </span>
+                          <span className="font-mono text-[10.5px] text-[#b5b2a8]">
+                            {phase.badge}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 font-display text-lg font-semibold text-white">
+                          {phase.label}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Right Primary Detail Stage */}
-          <div className="lg:col-span-7">
-            <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
-              <AnimatePresence mode="wait">
+            {/* Right Primary Detail Stage (Fixed min-height for smooth cross-phase transition) */}
+            <div className="lg:col-span-7">
+              <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8 lg:min-h-[29rem]">
                 <motion.div
                   key={current.code}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0.25, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
@@ -460,7 +544,7 @@ export function AasOffensiveEngineSection() {
                     ))}
                   </ul>
                 </motion.div>
-              </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>
@@ -471,12 +555,44 @@ export function AasOffensiveEngineSection() {
 
 /* ---------- 06. Phase 4.3: 24-Hour Continuous Assault (#continuous-24h-assault) ---------- */
 export function AasContinuous24hSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [windowIdx, setWindowIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [inView, setInView] = useState(false);
+
   const activeWindow = AAS_STRESS_WINDOWS[windowIdx] ?? AAS_STRESS_WINDOWS[0];
+  const trackPct = ((windowIdx + 1) / AAS_STRESS_WINDOWS.length) * 100;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? false),
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!autoPlay || !inView) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      setWindowIdx((prev) => (prev + 1) % AAS_STRESS_WINDOWS.length);
+    }, 4200);
+    return () => window.clearInterval(id);
+  }, [autoPlay, inView]);
 
   return (
     <section
       id="continuous-24h-assault"
+      ref={sectionRef}
       className="chapter-violet relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
     >
       <SectionBackdrop theme="violet" texture="rings" />
@@ -491,17 +607,56 @@ export function AasContinuous24hSection() {
               24 hours of uninterrupted adversarial testing.
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-[1.68] text-[#dcdad2]">
-            Race conditions, cache poisoning, and token revocation drift only surface across real
-            time windows—not ten-minute automated scans.
-          </p>
+
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <p className="max-w-md text-sm leading-[1.68] text-[#dcdad2] lg:text-right">
+              Race conditions, cache poisoning, and token revocation drift only surface across real
+              time windows—not ten-minute automated scans.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAutoPlay((p) => !p)}
+              aria-label={autoPlay ? "Pause 24-hour cycle auto-play" : "Play 24-hour cycle auto-play"}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-3 py-1.5 font-mono text-[11px] text-[#dcdad2] transition hover:border-white/30 hover:text-white"
+            >
+              {autoPlay ? (
+                <>
+                  <Pause className="h-3 w-3" aria-hidden="true" />
+                  <span>Pause Timeline</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3" aria-hidden="true" />
+                  <span>Play Timeline</span>
+                </>
+              )}
+            </button>
+          </div>
         </ScrollReveal>
+
+        {/* Global 00h -> 24h Continuous Scrub Track */}
+        <div className="mt-10 hidden sm:block">
+          <div className="mb-2 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#a8a69e]">
+            <span>00h Continuous Start</span>
+            <span className="text-[#f3d587]">
+              Active Window: {activeWindow.hours}
+            </span>
+            <span>24h Hardening Handoff</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              animate={{ width: `${trackPct}%` }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full rounded-full bg-gradient-to-r from-[#f3d587]/70 to-[#f3d587]"
+            />
+          </div>
+        </div>
 
         {/* Interactive 24h Scrub Timeline Tabs */}
         <div
           role="tablist"
           aria-label="24-hour continuous attack schedule"
-          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
           {AAS_STRESS_WINDOWS.map((win, idx) => {
             const selected = idx === windowIdx;
@@ -511,7 +666,10 @@ export function AasContinuous24hSection() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setWindowIdx(idx)}
+                onClick={() => {
+                  setAutoPlay(false);
+                  setWindowIdx(idx);
+                }}
                 className={`flex h-full flex-col justify-between rounded-xl border p-5 text-left transition ${
                   selected
                     ? "border-amber-300/45 bg-[#151513]"
@@ -548,55 +706,52 @@ export function AasContinuous24hSection() {
         </div>
 
         {/* Active Time Window Telemetry Panel */}
-        <div className="liquid-glass-card mt-5 rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeWindow.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-6 lg:grid-cols-12 lg:items-center"
-            >
-              <div className="lg:col-span-7">
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-                  {activeWindow.hours} · {activeWindow.phase}
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-white">
-                  {activeWindow.headline}
-                </h3>
-                <p className="mt-2.5 text-sm leading-[1.68] text-[#dcdad2]">
-                  {activeWindow.summary}
-                </p>
-              </div>
+        <div className="liquid-glass-card mt-5 flex min-h-[16rem] items-center rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
+          <motion.div
+            key={activeWindow.id}
+            initial={{ opacity: 0.25, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="grid w-full gap-6 lg:grid-cols-12 lg:items-center"
+          >
+            <div className="lg:col-span-7">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+                {activeWindow.hours} · {activeWindow.phase}
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-semibold text-white">
+                {activeWindow.headline}
+              </h3>
+              <p className="mt-2.5 text-sm leading-[1.68] text-[#dcdad2]">
+                {activeWindow.summary}
+              </p>
+            </div>
 
-              <div className="space-y-3 lg:col-span-5">
-                <div className="grid grid-cols-2 gap-3">
-                  {activeWindow.telemetry.map((t) => (
-                    <div
-                      key={t.metric}
-                      className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-3.5"
-                    >
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#a8a69e]">
-                        {t.metric}
-                      </p>
-                      <p className="mt-1 font-display text-base font-semibold text-white">
-                        {t.reading}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#f3d587]">
-                    Surfaces Isolated
-                  </p>
-                  <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2]">
-                    {activeWindow.surfacesCaught.join(" · ")}
-                  </p>
-                </div>
+            <div className="space-y-3 lg:col-span-5">
+              <div className="grid grid-cols-2 gap-3">
+                {activeWindow.telemetry.map((t) => (
+                  <div
+                    key={t.metric}
+                    className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-3.5"
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#a8a69e]">
+                      {t.metric}
+                    </p>
+                    <p className="mt-1 font-display text-base font-semibold text-white">
+                      {t.reading}
+                    </p>
+                  </div>
+                ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
+              <div className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#f3d587]">
+                  Surfaces Isolated
+                </p>
+                <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2]">
+                  {activeWindow.surfacesCaught.join(" · ")}
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -668,55 +823,52 @@ export function AasDecodingSection() {
           {/* Decoded Call-Graph Readout */}
           <div className="lg:col-span-7">
             <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-7">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={trace.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                    <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#f3d587]">
-                      <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Root-Cause Decoder · {trace.entryPoint}</span>
-                    </span>
-                    <span className="font-mono text-[11px] text-[#e5b3ac]">{trace.severity}</span>
-                  </div>
+              <motion.div
+                key={trace.id}
+                initial={{ opacity: 0.25, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#f3d587]">
+                    <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Root-Cause Decoder · {trace.entryPoint}</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-[#e5b3ac]">{trace.severity}</span>
+                </div>
 
-                  <div className="mt-5 space-y-3">
-                    {trace.steps.map((st) => (
-                      <div
-                        key={st.layer}
-                        className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-4"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                          <span className="text-[#f3d587]">{st.layer}</span>
-                          <span className="text-[#a8a69e]">{st.lineRef}</span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2] sm:text-sm">
-                          {st.detail}
-                        </p>
+                <div className="mt-5 space-y-3">
+                  {trace.steps.map((st) => (
+                    <div
+                      key={st.layer}
+                      className="rounded-lg border border-white/10 bg-[#0b0c0f]/80 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="text-[#f3d587]">{st.layer}</span>
+                        <span className="text-[#a8a69e]">{st.lineRef}</span>
                       </div>
-                    ))}
-                  </div>
+                      <p className="mt-1.5 text-xs leading-[1.6] text-[#ebe9e2] sm:text-sm">
+                        {st.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
-                  <div className="mt-5 space-y-3 border-t border-white/10 pt-5 text-xs sm:text-sm">
-                    <div>
-                      <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#e5b3ac]">
-                        Decoded Bottleneck:{" "}
-                      </span>
-                      <span className="text-[#f5ecea]">{trace.bottleneck}</span>
-                    </div>
-                    <div>
-                      <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#f3d587]">
-                        Verified Fix:{" "}
-                      </span>
-                      <span className="text-[#f2f0e8]">{trace.fixSummary}</span>
-                    </div>
+                <div className="mt-5 space-y-3 border-t border-white/10 pt-5 text-xs sm:text-sm">
+                  <div>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#e5b3ac]">
+                      Decoded Bottleneck:{" "}
+                    </span>
+                    <span className="text-[#f5ecea]">{trace.bottleneck}</span>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                  <div>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#f3d587]">
+                      Verified Fix:{" "}
+                    </span>
+                    <span className="text-[#f2f0e8]">{trace.fixSummary}</span>
+                  </div>
+                </div>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -725,18 +877,18 @@ export function AasDecodingSection() {
   );
 }
 
-/* ---------- 08. Phase 4.5: Applying Futureproof Encryption & Defense (#futureproof-hardening) ---------- */
+/* ---------- 08. Phase 4.5: Sticky Layered Futureproof Shield (#futureproof-hardening) ---------- */
 export function AasHardeningStackSection() {
   const [activeLayer, setActiveLayer] = useState(0);
 
   return (
     <section
       id="futureproof-hardening"
-      className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
+      className="chapter-indigo relative scroll-mt-16 overflow-x-clip py-24 sm:py-28"
     >
       <SectionBackdrop theme="indigo" texture="grid-dark" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <ScrollReveal className="max-w-2xl">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
             Phase 4.5 · Futureproof Security Injection
@@ -745,63 +897,72 @@ export function AasHardeningStackSection() {
             Encrypted &amp; hardened in real time inside your application.
           </h2>
           <p className="mt-3 text-[15px] leading-[1.68] text-[#dcdad2]">
-            Closing today&apos;s bugs isn&apos;t enough. We inject four layered cryptographic and
-            runtime defenses built to hold as offensive AI grows stronger.
+            Closing today&apos;s bugs isn&apos;t enough. As you scroll, four cryptographic and
+            runtime defense layers lock together into an impenetrable shield.
           </p>
         </ScrollReveal>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <StickyStack className="mt-12 pb-6">
           {AAS_HARDENING_LAYERS.map((layer, idx) => {
             const selected = idx === activeLayer;
             const icons = [Lock, Binary, Activity, ShieldCheck];
             const Icon = icons[idx] ?? ShieldCheck;
             return (
-              <InteractiveCard
-                key={layer.id}
-                delay={idx * 0.05}
-                ariaPressed={selected}
-                onClick={() => setActiveLayer(idx)}
-                className={`flex h-full flex-col justify-between rounded-xl border p-6 transition sm:p-7 ${
-                  selected
-                    ? "border-amber-300/45 bg-[#151513]"
-                    : "border-white/10 bg-[#111216] hover:border-white/25"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-                      {layer.layerCode}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
+              <StickyStackCard key={layer.id} index={idx} total={AAS_HARDENING_LAYERS.length}>
+                <InteractiveCard
+                  delay={idx * 0.04}
+                  ariaPressed={selected}
+                  onClick={() => setActiveLayer(idx)}
+                  className={`rounded-xl border p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] transition sm:p-8 ${
+                    selected
+                      ? "border-amber-300/45 bg-[#151513]"
+                      : "border-white/12 bg-[#111216] hover:border-white/25"
+                  }`}
+                >
+                  <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+                    <div className="lg:col-span-6">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
+                          {layer.layerCode}
+                        </span>
+                        <Icon className="h-4 w-4 text-[#f3d587]" aria-hidden="true" />
+                      </div>
+                      <h3 className="mt-3 font-display text-2xl font-semibold text-white">
+                        {layer.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-[1.68] text-[#dcdad2]">
+                        {layer.summary}
+                      </p>
+                      <p className="mt-5 font-mono text-[11px] text-[#f3d587]">
+                        Guarantee: {layer.guarantee}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-white/10 bg-[#0b0c0f]/95 p-5 lg:col-span-6">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#a8a69e]">
+                        Controls Injected In Code
+                      </p>
+                      <ul className="mt-3.5 space-y-2.5">
+                        {layer.controls.map((ctrl) => (
+                          <li
+                            key={ctrl}
+                            className="flex items-start gap-2.5 text-xs leading-[1.6] text-[#ebe9e2] sm:text-sm"
+                          >
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#f3d587]"
+                              aria-hidden="true"
+                            />
+                            <span>{ctrl}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <h3 className="mt-3 font-display text-xl font-semibold text-white">
-                    {layer.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-[1.65] text-[#dcdad2]">{layer.summary}</p>
-
-                  <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
-                    {layer.controls.map((ctrl) => (
-                      <li
-                        key={ctrl}
-                        className="flex items-start gap-2 text-xs leading-[1.55] text-[#ebe9e2]"
-                      >
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f3d587]"
-                          aria-hidden="true"
-                        />
-                        <span>{ctrl}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <p className="mt-5 border-t border-white/10 pt-3 font-mono text-[11px] text-[#f3d587]">
-                  Guarantee: {layer.guarantee}
-                </p>
-              </InteractiveCard>
+                </InteractiveCard>
+              </StickyStackCard>
             );
           })}
-        </div>
+        </StickyStack>
       </div>
     </section>
   );
