@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { RegionCode } from "@/lib/geo";
 import { AAS_FAQS, AAS_HERO_STATS } from "@/lib/aas-config";
 import { SITE } from "@/lib/site-config";
-import { AasHeroCanvas, type LatticeMode } from "@/components/AasHeroCanvas";
+import { AasHeroCanvas } from "@/components/AasHeroCanvas";
+import { AasSectionConduit } from "@/components/AasSectionConduit";
 import {
   AasContinuous24hSection,
   AasCoverageSection,
   AasDecodingSection,
   AasHardeningStackSection,
   AasOffensiveEngineSection,
+  AasOnboardingRail,
   AasWhyMattersSection,
   AiThreatVectorsSection,
   WhatIsAasSection,
@@ -62,9 +64,40 @@ const AAS_FORM_PROPS = {
     "Covered by strict confidentiality. Mutual NDA issued before staging or sandbox access.",
 };
 
+const VECTOR_DOWNSTREAM_MAP: Record<string, { winIdx: number; traceIdx: number }> = {
+  "api-chaining": { winIdx: 0, traceIdx: 0 },
+  "race-conditions": { winIdx: 2, traceIdx: 1 },
+  "prompt-hijack": { winIdx: 1, traceIdx: 2 },
+  "webhook-auth": { winIdx: 3, traceIdx: 0 },
+  "sdk-drift": { winIdx: 0, traceIdx: 0 },
+};
+
 export function AasPage({ region }: AasPageProps) {
-  const [latticeMode, setLatticeMode] = useState<LatticeMode>("hardened");
+  const heroRef = useRef<HTMLElement>(null);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [selectedVectorId, setSelectedVectorId] = useState<string>("api-chaining");
+  const [windowIdx, setWindowIdx] = useState<number>(0);
+  const [traceIdx, setTraceIdx] = useState<number>(0);
+
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Smooth scroll handoff from 3D Hero into Section 02 (no sudden snap)
+  const heroCopyY = useTransform(heroProgress, [0, 1], [0, -24]);
+  const heroCanvasY = useTransform(heroProgress, [0, 1], [0, -34]);
+  const heroCanvasScale = useTransform(heroProgress, [0, 1], [1, 0.92]);
+  const heroCanvasOpacity = useTransform(heroProgress, [0, 0.92], [1, 0.48]);
+
+  const handleSelectVector = (id: string) => {
+    setSelectedVectorId(id);
+    const mapped = VECTOR_DOWNSTREAM_MAP[id];
+    if (mapped) {
+      setWindowIdx(mapped.winIdx);
+      setTraceIdx(mapped.traceIdx);
+    }
+  };
 
   return (
     <div className="min-h-dvh bg-[#050508] text-[#faf9f6]">
@@ -72,9 +105,10 @@ export function AasPage({ region }: AasPageProps) {
       <ChapterRail items={AAS_CHAPTERS} />
 
       <main>
-        {/* ================= 01. HERO + 3D GEODESIC DEFENSE CORE ================= */}
+        {/* ================= 01. HERO + SLOW 3D 3-TIER SERVER STACK UNDER ATTACK ================= */}
         <section
           id="hero"
+          ref={heroRef}
           className="chapter-indigo relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20"
         >
           <SectionBackdrop theme="indigo" texture="grid-dark" />
@@ -82,15 +116,16 @@ export function AasPage({ region }: AasPageProps) {
           <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <motion.div
+                style={{ y: heroCopyY }}
                 initial={{ opacity: 0.01, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-5"
               >
                 <p className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d587]">
                   Sidq Application Hardening · AAS Protocol
                 </p>
-                <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.55rem]">
+                <h1 className="font-display text-4xl font-semibold leading-[1.03] tracking-[-0.032em] text-white sm:text-5xl lg:text-[3.45rem]">
                   Your application security was built before AI learned to{" "}
                   <span className="text-[#f3d587]">chain exploits</span>.
                 </h1>
@@ -122,16 +157,20 @@ export function AasPage({ region }: AasPageProps) {
               </motion.div>
 
               <motion.div
+                style={{
+                  y: heroCanvasY,
+                  scale: heroCanvasScale,
+                  opacity: heroCanvasOpacity,
+                }}
                 initial={{ opacity: 0.01, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-7"
               >
-                <AasHeroCanvas mode={latticeMode} onModeChange={setLatticeMode} />
+                <AasHeroCanvas />
               </motion.div>
             </div>
 
-            {/* Compact Guarantee Metrics Strip */}
             <div className="mt-14 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">
               {AAS_HERO_STATS.map((stat) => (
                 <div
@@ -150,40 +189,91 @@ export function AasPage({ region }: AasPageProps) {
           </div>
         </section>
 
+        <AasSectionConduit
+          fromLabel="01 · Telemetry Surface"
+          toLabel="Why Perimeter Defenses Fail"
+          tone="light-edge"
+        />
+
         {/* ================= 02. WHY IT MATTERS ================= */}
         <AasWhyMattersSection />
+
+        <AasSectionConduit
+          fromLabel="02 · 94% Static Misses"
+          toLabel="Injecting AAS Architecture"
+          tone="light-edge"
+        />
 
         {/* ================= 03. WHAT IS AAS ================= */}
         <WhatIsAasSection />
 
+        <AasSectionConduit
+          fromLabel="03 · Target Model"
+          toLabel="Post-AI Exploit Anatomy"
+        />
+
         {/* ================= 04. HOW AI COMPROMISES APPS ================= */}
-        <AiThreatVectorsSection />
+        <AiThreatVectorsSection
+          selectedVectorId={selectedVectorId}
+          onSelectVector={handleSelectVector}
+        />
+
+        <AasSectionConduit
+          fromLabel="04 · Vector Isolated"
+          toLabel="Phase 4.1 Sandbox & 4.2 AI Engine"
+        />
 
         {/* ================= 05. PHASE 4.1 & 4.2 OFFENSIVE ENGINE ================= */}
         <AasOffensiveEngineSection />
 
+        <AasSectionConduit
+          fromLabel="05 · AI Mutation Harness"
+          toLabel="Phase 4.3 · 24h Stress Cycle"
+        />
+
         {/* ================= 06. PHASE 4.3: 24-HOUR LIVE ATTACK CYCLE ================= */}
-        <AasContinuous24hSection />
+        <AasContinuous24hSection windowIdx={windowIdx} onSelectWindow={setWindowIdx} />
+
+        <AasSectionConduit
+          fromLabel="06 · Anomalies Captured"
+          toLabel="Phase 4.4 · Root-Cause Decoder"
+        />
 
         {/* ================= 07. PHASE 4.4: DECODING VULNERABILITIES ================= */}
-        <AasDecodingSection />
+        <AasDecodingSection traceIdx={traceIdx} onSelectTrace={setTraceIdx} />
+
+        <AasSectionConduit
+          fromLabel="07 · Loopholes Mapped"
+          toLabel="Phase 4.5 · Futureproof Layers"
+        />
 
         {/* ================= 08. PHASE 4.5: FUTUREPROOF SECURITY INJECTION ================= */}
         <AasHardeningStackSection />
 
+        <AasSectionConduit
+          fromLabel="08 · 4 Layers Sealed"
+          toLabel="Stack Coverage & Rules of Engagement"
+        />
+
         {/* ================= 09. STACK COVERAGE & RULES OF ENGAGEMENT ================= */}
         <AasCoverageSection />
 
-        {/* ================= 10. OPERATOR FAQ + SCOPING INTAKE ================= */}
+        <AasSectionConduit
+          fromLabel="09 · NDA & RoE Ready"
+          toLabel="10 · Scope Your AAS Review"
+        />
+
+        {/* ================= 10. PRE-AUDIT RAIL + OPERATOR FAQ + SCOPING INTAKE ================= */}
         <section
           id="book-audit"
-          className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
+          className="chapter-indigo relative scroll-mt-16 overflow-x-clip py-24 sm:py-28"
         >
           <SectionBackdrop theme="indigo" texture="dot-dark" />
 
           <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+            <AasOnboardingRail />
+
             <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-              {/* Left Technical FAQ */}
               <div className="lg:col-span-6">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
                   Rules &amp; Questions
@@ -216,7 +306,6 @@ export function AasPage({ region }: AasPageProps) {
                 </div>
               </div>
 
-              {/* Right Confidential AAS Intake Card */}
               <div className="lg:col-span-6">
                 <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
                   <div className="mb-6 border-b border-white/10 pb-5">

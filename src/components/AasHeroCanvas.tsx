@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-
-export type LatticeMode = "hardened" | "legacy";
 
 interface Vec3 {
   x: number;
@@ -12,27 +10,28 @@ interface Vec3 {
   z: number;
 }
 
-interface SpherePoint extends Vec3 {
+interface CloudParticle extends Vec3 {
+  size: number;
+  phase: number;
   flare: number;
 }
 
-interface AttackArc {
+interface ThreatBeam {
   origin: Vec3;
-  target: Vec3;
+  impact: Vec3;
   progress: number;
   speed: number;
   label: string;
-  impactFired: boolean;
+  fired: boolean;
 }
 
-interface ImpactWave {
-  normal: Vec3;
+interface ShieldShockwave {
+  pos: Vec3;
   radius: number;
   alpha: number;
-  blocked: boolean;
 }
 
-interface Spark {
+interface DeflectEmber {
   x: number;
   y: number;
   z: number;
@@ -40,84 +39,41 @@ interface Spark {
   vy: number;
   vz: number;
   alpha: number;
-  blocked: boolean;
 }
 
-const THREAT_LABELS = [
+interface InternalPacket {
+  colIdx: number;
+  t: number;
+  speed: number;
+}
+
+const THREAT_VECTORS = [
   "AI AGENT",
   "HTTP/2 RACE",
   "API CHAIN",
   "PROMPT INJECT",
   "TOKEN REPLAY",
-  "IDOR PROBE",
 ] as const;
 
-const ORBITAL_RINGS = [
-  { rx: 0.42, rz: -0.35, radiusScale: 1.24, speed: 0.0045 },
-  { rx: -0.58, rz: 0.48, radiusScale: 1.38, speed: -0.0032 },
-  { rx: 1.18, rz: 0.22, radiusScale: 1.5, speed: 0.0024 },
+const SERVER_TIERS = [
+  { y: -0.34, halfW: 0.44, halfD: 0.44, depth: 0.075, tag: "EDGE / AUTH" },
+  { y: 0.0, halfW: 0.48, halfD: 0.48, depth: 0.085, tag: "API / LOGIC" },
+  { y: 0.36, halfW: 0.44, halfD: 0.44, depth: 0.095, tag: "CORE VAULT" },
 ] as const;
 
-function buildFibonacciSphere(count: number): SpherePoint[] {
-  const pts: SpherePoint[] = [];
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * i;
-    pts.push({
-      x: Math.cos(theta) * r,
-      y,
-      z: Math.sin(theta) * r,
-      flare: 0,
-    });
-  }
-  return pts;
-}
+const CONDUIT_OFFSETS: readonly [number, number][] = [
+  [-0.22, -0.22],
+  [0.22, -0.22],
+  [-0.22, 0.22],
+  [0.22, 0.22],
+];
 
-function buildIcosahedronVertices(): Vec3[] {
-  const t = (1 + Math.sqrt(5)) / 2;
-  const raw: [number, number, number][] = [
-    [-1, t, 0],
-    [1, t, 0],
-    [-1, -t, 0],
-    [1, -t, 0],
-    [0, -1, t],
-    [0, 1, t],
-    [0, -1, -t],
-    [0, 1, -t],
-    [t, 0, -1],
-    [t, 0, 1],
-    [-t, 0, -1],
-    [-t, 0, 1],
-  ];
-  return raw.map(([x, y, z]) => {
-    const len = Math.hypot(x, y, z);
-    return { x: x / len, y: y / len, z: z / len };
-  });
-}
-
-function buildGeodesicEdges(verts: Vec3[]): [number, number][] {
-  const edges: [number, number][] = [];
-  for (let i = 0; i < verts.length; i++) {
-    for (let j = i + 1; j < verts.length; j++) {
-      const d = Math.hypot(
-        verts[i].x - verts[j].x,
-        verts[i].y - verts[j].y,
-        verts[i].z - verts[j].z
-      );
-      if (d < 1.15) edges.push([i, j]);
-    }
-  }
-  return edges;
-}
-
-function randomUnitVec(seed: number): Vec3 {
+function seededUnit(seed: number): Vec3 {
   const u = Math.sin(seed * 12.9898) * 43758.5453;
   const v = Math.sin(seed * 78.233) * 28461.1234;
   const phi = (u - Math.floor(u)) * Math.PI * 2;
-  const cosTheta = (v - Math.floor(v)) * 1.6 - 0.8;
-  const sinTheta = Math.sqrt(Math.max(0.04, 1 - cosTheta * cosTheta));
+  const cosTheta = (v - Math.floor(v)) * 1.4 - 0.7;
+  const sinTheta = Math.sqrt(Math.max(0.05, 1 - cosTheta * cosTheta));
   return {
     x: sinTheta * Math.cos(phi),
     y: cosTheta,
@@ -125,16 +81,18 @@ function randomUnitVec(seed: number): Vec3 {
   };
 }
 
-function rotatePoint(p: Vec3, yaw: number, pitch: number): Vec3 {
+function rotate3D(p: Vec3, yaw: number, pitch: number): Vec3 {
   const cy = Math.cos(yaw);
   const sy = Math.sin(yaw);
   const x1 = p.x * cy + p.z * sy;
   const z1 = -p.x * sy + p.z * cy;
   const cp = Math.cos(pitch);
   const sp = Math.sin(pitch);
-  const y2 = p.y * cp - z1 * sp;
-  const z2 = p.y * sp + z1 * cp;
-  return { x: x1, y: y2, z: z2 };
+  return {
+    x: x1,
+    y: p.y * cp - z1 * sp,
+    z: p.y * sp + z1 * cp,
+  };
 }
 
 function project3D(
@@ -144,7 +102,7 @@ function project3D(
   scale: number,
   camDist: number
 ): { sx: number; sy: number; z: number; persp: number } {
-  const persp = camDist / Math.max(0.6, camDist - p.z);
+  const persp = camDist / Math.max(0.8, camDist - p.z);
   return {
     sx: cx + p.x * scale * persp,
     sy: cy + p.y * scale * persp,
@@ -153,49 +111,40 @@ function project3D(
   };
 }
 
-function rotateArbitrary(p: Vec3, rx: number, rz: number, spin: number): Vec3 {
-  const cs = Math.cos(spin);
-  const ss = Math.sin(spin);
-  const x0 = p.x * cs - p.z * ss;
-  const z0 = p.x * ss + p.z * cs;
-  const cx = Math.cos(rx);
-  const sx = Math.sin(rx);
-  const y1 = p.y * cx - z0 * sx;
-  const z1 = p.y * sx + z0 * cx;
-  const cz = Math.cos(rz);
-  const sz = Math.sin(rz);
-  return {
-    x: x0 * cz - y1 * sz,
-    y: x0 * sz + y1 * cz,
-    z: z1,
-  };
+function buildParticleShell(count: number): CloudParticle[] {
+  const pts: CloudParticle[] = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (i / (count - 1)) * 2;
+    const rBase = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i;
+    const layer = i % 5 === 0 ? 1.18 : i % 3 === 0 ? 0.98 : 0.88;
+    pts.push({
+      x: Math.cos(theta) * rBase * layer,
+      y: y * layer,
+      z: Math.sin(theta) * rBase * layer,
+      size: i % 5 === 0 ? 1.7 : 1.2,
+      phase: (i * 0.37) % (Math.PI * 2),
+      flare: 0,
+    });
+  }
+  return pts;
 }
 
 /**
- * Open-stage 3D Holographic Geodesic Defense Core & Live Attack Simulation.
- * Renders a depth-sorted 1,000-node 3D geodesic sphere, faceted inner application crystal,
- * three 3D gyroscopic containment gimbals, and incoming curved 3D exploit beams with
- * surface impact shockwaves (blocked in AAS Hardened mode; piercing in Legacy WAF mode).
+ * Advanced 3D Volumetric Application Architecture System under Slow-Motion AI Attack.
+ * Depicts a 3-tier extruded 3D Server Stack (Edge/Auth -> API/Logic -> Core Vault)
+ * connected by vertical data-bus conduits, enclosed inside a slow-moving particle shield
+ * intercepting curved incoming attack streams with smooth tangential shockwaves.
+ * No interactive mode toggles — runs cleanly as a cohesive living security showcase.
  */
-export function AasHeroCanvas({
-  mode,
-  onModeChange,
-}: {
-  mode: LatticeMode;
-  onModeChange: (next: LatticeMode) => void;
-}) {
+export function AasHeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const theme = useTheme();
   const [paused, setPaused] = useState(false);
-  const [blockedCount, setBlockedCount] = useState(142);
 
-  const modeRef = useRef<LatticeMode>(mode);
   const themeRef = useRef(theme);
   const pausedRef = useRef(paused);
-
-  useEffect(() => {
-    modeRef.current = mode;
-  }, [mode]);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -218,36 +167,39 @@ export function AasHeroCanvas({
     let rafId = 0;
     let inView = true;
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    let sweepWave = -1.5;
+    let scanSweep = -1.4;
 
-    const spherePts = buildFibonacciSphere(960);
-    const icoVerts = buildIcosahedronVertices();
-    const icoEdges = buildGeodesicEdges(icoVerts);
+    const cloud = buildParticleShell(1450);
 
-    const attacks: AttackArc[] = Array.from({ length: 7 }, (_, i) => {
-      const target = randomUnitVec(i + 1.7);
-      const offset = randomUnitVec(i + 19.3);
-      const len = Math.hypot(
-        target.x * 1.85 + offset.x * 0.45,
-        target.y * 1.85 + offset.y * 0.45,
-        target.z * 1.85 + offset.z * 0.45
-      );
+    const beams: ThreatBeam[] = Array.from({ length: 5 }, (_, i) => {
+      const impactDir = seededUnit(i + 2.3);
+      const impact = {
+        x: impactDir.x * 0.88,
+        y: impactDir.y * 0.88,
+        z: impactDir.z * 0.88,
+      };
+      const offset = seededUnit(i + 17.9);
+      const ox = impactDir.x * 1.75 + offset.x * 0.35;
+      const oy = impactDir.y * 1.75 + offset.y * 0.35;
+      const oz = impactDir.z * 1.75 + offset.z * 0.35;
+      const olen = Math.hypot(ox, oy, oz);
       return {
-        origin: {
-          x: ((target.x * 1.85 + offset.x * 0.45) / len) * 1.92,
-          y: ((target.y * 1.85 + offset.y * 0.45) / len) * 1.92,
-          z: ((target.z * 1.85 + offset.z * 0.45) / len) * 1.92,
-        },
-        target,
-        progress: (i * 0.16) % 1,
-        speed: 0.011 + (i % 3) * 0.0028,
-        label: THREAT_LABELS[i % THREAT_LABELS.length],
-        impactFired: false,
+        origin: { x: (ox / olen) * 1.78, y: (oy / olen) * 1.78, z: (oz / olen) * 1.78 },
+        impact,
+        progress: (i * 0.2) % 1,
+        speed: 0.0042 + (i % 3) * 0.0008, // Deliberately slow, readable motion
+        label: THREAT_VECTORS[i % THREAT_VECTORS.length],
+        fired: false,
       };
     });
 
-    const impactWaves: ImpactWave[] = [];
-    const sparks: Spark[] = [];
+    const shockwaves: ShieldShockwave[] = [];
+    const embers: DeflectEmber[] = [];
+    const packets: InternalPacket[] = Array.from({ length: 8 }, (_, i) => ({
+      colIdx: i % CONDUIT_OFFSETS.length,
+      t: (i * 0.13) % 1,
+      speed: 0.0028,
+    }));
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -284,7 +236,7 @@ export function AasHeroCanvas({
       pointer.targetY = 0;
     };
     const onCanvasClick = () => {
-      sweepWave = -1.1;
+      scanSweep = -1.1;
     };
 
     canvas.addEventListener("pointermove", onPointerMove);
@@ -292,7 +244,111 @@ export function AasHeroCanvas({
     canvas.addEventListener("click", onCanvasClick);
 
     let tick = 0;
-    let frameCounter = 0;
+
+    const drawSlab = (
+      tier: (typeof SERVER_TIERS)[number],
+      yaw: number,
+      pitch: number,
+      cx: number,
+      cy: number,
+      scale: number,
+      camDist: number,
+      isLight: boolean
+    ) => {
+      const topY = tier.y;
+      const botY = tier.y + tier.depth;
+      const hw = tier.halfW;
+      const hd = tier.halfD;
+
+      const cornersTop: Vec3[] = [
+        { x: -hw, y: topY, z: -hd },
+        { x: hw, y: topY, z: -hd },
+        { x: hw, y: topY, z: hd },
+        { x: -hw, y: topY, z: hd },
+      ];
+      const cornersBot: Vec3[] = [
+        { x: -hw, y: botY, z: -hd },
+        { x: hw, y: botY, z: -hd },
+        { x: hw, y: botY, z: hd },
+        { x: -hw, y: botY, z: hd },
+      ];
+
+      const ptTop = cornersTop.map((c) => project3D(rotate3D(c, yaw, pitch), cx, cy, scale, camDist));
+      const ptBot = cornersBot.map((c) => project3D(rotate3D(c, yaw, pitch), cx, cy, scale, camDist));
+
+      const fillTop = isLight ? "rgba(255, 255, 255, 0.78)" : "rgba(20, 26, 44, 0.78)";
+      const fillSide = isLight ? "rgba(218, 224, 240, 0.72)" : "rgba(12, 16, 28, 0.88)";
+      const strokeEdge = isLight ? "rgba(0, 22, 210, 0.45)" : "rgba(147, 197, 253, 0.42)";
+
+      // Side extrusions (draw visible front-facing faces smoothly)
+      for (let e = 0; e < 4; e++) {
+        const next = (e + 1) % 4;
+        const avgZ = (ptTop[e].z + ptTop[next].z) * 0.5;
+        if (avgZ < -0.15) continue;
+        ctx.beginPath();
+        ctx.moveTo(ptTop[e].sx, ptTop[e].sy);
+        ctx.lineTo(ptTop[next].sx, ptTop[next].sy);
+        ctx.lineTo(ptBot[next].sx, ptBot[next].sy);
+        ctx.lineTo(ptBot[e].sx, ptBot[e].sy);
+        ctx.closePath();
+        ctx.fillStyle = fillSide;
+        ctx.fill();
+        ctx.strokeStyle = strokeEdge;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+
+      // Top Isometric Plate
+      ctx.beginPath();
+      ptTop.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fillTop;
+      ctx.fill();
+      ctx.strokeStyle = isLight ? "rgba(0, 22, 210, 0.65)" : "rgba(243, 213, 135, 0.55)";
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+
+      // Internal micro-circuit grid lines inside each 3D slab
+      ctx.strokeStyle = isLight ? "rgba(0, 22, 210, 0.14)" : "rgba(147, 197, 253, 0.16)";
+      ctx.lineWidth = 0.7;
+      for (const offset of [-0.18, 0, 0.18]) {
+        const a = project3D(
+          rotate3D({ x: -hw * 0.82, y: topY, z: offset }, yaw, pitch),
+          cx,
+          cy,
+          scale,
+          camDist
+        );
+        const b = project3D(
+          rotate3D({ x: hw * 0.82, y: topY, z: offset }, yaw, pitch),
+          cx,
+          cy,
+          scale,
+          camDist
+        );
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+
+      // Crisp small tier beacon node at front edge
+      const labelPt = project3D(
+        rotate3D({ x: hw + 0.06, y: topY + tier.depth * 0.4, z: hd * 0.5 }, yaw, pitch),
+        cx,
+        cy,
+        scale,
+        camDist
+      );
+      if (labelPt.z > -0.3) {
+        ctx.font = "600 9px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillStyle = isLight ? "rgba(0, 22, 210, 0.82)" : "rgba(243, 213, 135, 0.84)";
+        ctx.fillText(tier.tag, labelPt.sx + 4, labelPt.sy + 3);
+      }
+    };
 
     const drawFrame = (advance: boolean) => {
       const w = canvas.clientWidth;
@@ -300,471 +356,294 @@ export function AasHeroCanvas({
       if (!w || !h) return;
 
       const isLight = themeRef.current === "light";
-      const isHardened = modeRef.current === "hardened";
 
-      pointer.x += (pointer.targetX - pointer.x) * 0.07;
-      pointer.y += (pointer.targetY - pointer.y) * 0.07;
+      // Gentle cursor lag for calm 3D camera sway
+      pointer.x += (pointer.targetX - pointer.x) * 0.045;
+      pointer.y += (pointer.targetY - pointer.y) * 0.045;
 
       ctx.clearRect(0, 0, w, h);
 
-      const cx = w * 0.52;
-      const cy = h * 0.48;
-      const radius = Math.min(w, h) * 0.305;
-      const camDist = 3.6;
+      const cx = w * 0.5;
+      const cy = h * 0.49;
+      const scale = Math.min(w, h) * 0.34;
+      const camDist = 4.0;
 
-      const yaw = tick * 0.0048 + pointer.x * 0.45;
-      const pitch = 0.24 + Math.sin(tick * 0.0025) * 0.1 + pointer.y * 0.34;
+      // Ultra-calm slow camera rotation (about 0.25x speed)
+      const yaw = 0.62 + tick * 0.0014 + pointer.x * 0.34;
+      const pitch = 0.34 + Math.sin(tick * 0.0009) * 0.06 + pointer.y * 0.22;
 
-      if (advance && sweepWave < 1.3) {
-        sweepWave += 0.032;
+      if (advance && scanSweep < 1.35) {
+        scanSweep += 0.016;
       }
 
-      // Soft ambient volumetric halo behind the 3D sphere
-      const halo = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.65);
-      if (isHardened) {
-        halo.addColorStop(
-          0,
-          isLight ? "rgba(0, 22, 210, 0.12)" : "rgba(243, 213, 135, 0.13)"
-        );
-        halo.addColorStop(
-          0.5,
-          isLight ? "rgba(154, 107, 22, 0.05)" : "rgba(59, 130, 246, 0.06)"
-        );
-        halo.addColorStop(1, "transparent");
-      } else {
-        halo.addColorStop(
-          0,
-          isLight ? "rgba(180, 35, 24, 0.13)" : "rgba(239, 68, 68, 0.16)"
-        );
-        halo.addColorStop(1, "transparent");
-      }
-      ctx.fillStyle = halo;
+      // Soft ambient volumetric aura around the 3D System
+      const aura = ctx.createRadialGradient(cx, cy, scale * 0.12, cx, cy, scale * 1.55);
+      aura.addColorStop(0, isLight ? "rgba(0, 22, 210, 0.11)" : "rgba(59, 130, 246, 0.13)");
+      aura.addColorStop(0.55, isLight ? "rgba(154, 107, 22, 0.05)" : "rgba(243, 213, 135, 0.06)");
+      aura.addColorStop(1, "transparent");
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.7, 0, Math.PI * 2);
+      ctx.arc(cx, cy, scale * 1.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Advance attacks & impact waves
+      // Advance slow-motion attack streams & containment shockwaves
       if (advance) {
-        attacks.forEach((arc, idx) => {
-          arc.progress += arc.speed;
-          const hitProgress = isHardened ? 0.62 : 0.92;
-          if (!arc.impactFired && arc.progress >= hitProgress) {
-            arc.impactFired = true;
-            impactWaves.push({
-              normal: { ...arc.target },
-              radius: 0.04,
-              alpha: 0.95,
-              blocked: isHardened,
-            });
-            // Illuminate nearby sphere nodes
-            spherePts.forEach((pt) => {
-              const dot =
-                pt.x * arc.target.x + pt.y * arc.target.y + pt.z * arc.target.z;
-              if (dot > 0.86) {
-                pt.flare = Math.max(pt.flare, (dot - 0.86) / 0.14);
+        beams.forEach((bm, idx) => {
+          bm.progress += bm.speed;
+          if (!bm.fired && bm.progress >= 0.72) {
+            bm.fired = true;
+            shockwaves.push({ pos: { ...bm.impact }, radius: 0.04, alpha: 0.92 });
+            cloud.forEach((pt) => {
+              const dist = Math.hypot(
+                pt.x - bm.impact.x,
+                pt.y - bm.impact.y,
+                pt.z - bm.impact.z
+              );
+              if (dist < 0.34) {
+                pt.flare = Math.max(pt.flare, 1 - dist / 0.34);
               }
             });
-            // Emit deflection or core breach sparks
-            const hitPos = isHardened
-              ? arc.target
-              : {
-                  x: arc.target.x * 0.28,
-                  y: arc.target.y * 0.28,
-                  z: arc.target.z * 0.28,
-                };
-            for (let s = 0; s < 6; s++) {
-              const rv = randomUnitVec(tick * 0.1 + s * 7.3 + idx);
-              sparks.push({
-                x: hitPos.x,
-                y: hitPos.y,
-                z: hitPos.z,
-                vx: (hitPos.x * 0.6 + rv.x) * 0.018,
-                vy: (hitPos.y * 0.6 + rv.y) * 0.018,
-                vz: (hitPos.z * 0.6 + rv.z) * 0.018,
-                alpha: 0.95,
-                blocked: isHardened,
+            for (let k = 0; k < 5; k++) {
+              const rv = seededUnit(tick * 0.04 + k * 5.7 + idx);
+              embers.push({
+                x: bm.impact.x,
+                y: bm.impact.y,
+                z: bm.impact.z,
+                vx: (bm.impact.x * 0.55 + rv.x) * 0.0085,
+                vy: (bm.impact.y * 0.55 + rv.y) * 0.0085,
+                vz: (bm.impact.z * 0.55 + rv.z) * 0.0085,
+                alpha: 0.88,
               });
             }
-            frameCounter += 1;
-            if (isHardened && frameCounter % 3 === 0) {
-              setBlockedCount((c) => c + 1);
-            }
           }
-          if (arc.progress >= hitProgress + 0.24) {
-            arc.progress = 0;
-            arc.impactFired = false;
-            const nextT = randomUnitVec(tick * 0.03 + idx * 11.7);
-            const nextOff = randomUnitVec(tick * 0.07 + idx * 3.1);
-            const len = Math.hypot(
-              nextT.x * 1.85 + nextOff.x * 0.4,
-              nextT.y * 1.85 + nextOff.y * 0.4,
-              nextT.z * 1.85 + nextOff.z * 0.4
-            );
-            arc.target = nextT;
-            arc.origin = {
-              x: ((nextT.x * 1.85 + nextOff.x * 0.4) / len) * 1.92,
-              y: ((nextT.y * 1.85 + nextOff.y * 0.4) / len) * 1.92,
-              z: ((nextT.z * 1.85 + nextOff.z * 0.4) / len) * 1.92,
-            };
+          if (bm.progress >= 1.0) {
+            bm.progress = 0;
+            bm.fired = false;
+            const nextDir = seededUnit(tick * 0.013 + idx * 14.3);
+            const nextOff = seededUnit(tick * 0.029 + idx * 4.1);
+            const ox = nextDir.x * 1.72 + nextOff.x * 0.32;
+            const oy = nextDir.y * 1.72 + nextOff.y * 0.32;
+            const oz = nextDir.z * 1.72 + nextOff.z * 0.32;
+            const olen = Math.hypot(ox, oy, oz);
+            bm.impact = { x: nextDir.x * 0.88, y: nextDir.y * 0.88, z: nextDir.z * 0.88 };
+            bm.origin = { x: (ox / olen) * 1.78, y: (oy / olen) * 1.78, z: (oz / olen) * 1.78 };
           }
+        });
+
+        packets.forEach((pk) => {
+          pk.t += pk.speed;
+          if (pk.t > 1) pk.t = 0;
         });
       }
 
-      // Draw Back Half of 3D Orbital Rings (z < 0)
-      const drawRingHalf = (backHalf: boolean) => {
-        ORBITAL_RINGS.forEach((ring, rIdx) => {
-          const steps = 72;
-          const spin = tick * ring.speed * (isHardened ? 1 : 0.45);
-          ctx.beginPath();
-          let started = false;
-          for (let s = 0; s <= steps; s++) {
-            const a = (s / steps) * Math.PI * 2;
-            const local: Vec3 = {
-              x: Math.cos(a) * ring.radiusScale,
-              y: 0,
-              z: Math.sin(a) * ring.radiusScale,
-            };
-            const tilted = rotateArbitrary(local, ring.rx, ring.rz, spin);
-            const rot = rotatePoint(tilted, yaw * 0.35, pitch * 0.35);
-            const proj = project3D(rot, cx, cy, radius, camDist);
-            const matchHalf = backHalf ? rot.z < 0 : rot.z >= 0;
-            if (matchHalf) {
-              if (!started) {
-                ctx.moveTo(proj.sx, proj.sy);
-                started = true;
-              } else {
-                ctx.lineTo(proj.sx, proj.sy);
-              }
-            } else {
-              started = false;
-            }
-          }
-          const alpha = backHalf ? 0.14 : 0.34;
-          ctx.strokeStyle = isHardened
-            ? isLight
-              ? rIdx === 0
-                ? `rgba(0, 22, 210, ${alpha})`
-                : `rgba(154, 107, 22, ${alpha})`
-              : rIdx === 0
-                ? `rgba(243, 213, 135, ${alpha})`
-                : `rgba(96, 165, 250, ${alpha})`
-            : isLight
-              ? `rgba(180, 35, 24, ${alpha})`
-              : `rgba(248, 113, 113, ${alpha})`;
-          ctx.lineWidth = backHalf ? 0.9 : 1.25;
-          ctx.stroke();
-
-          // Orbiting Scanner Node on each gimbal
-          const nodeLocal: Vec3 = {
-            x: Math.cos(spin * 2.2 + rIdx) * ring.radiusScale,
-            y: 0,
-            z: Math.sin(spin * 2.2 + rIdx) * ring.radiusScale,
-          };
-          const nRot = rotatePoint(
-            rotateArbitrary(nodeLocal, ring.rx, ring.rz, spin),
-            yaw * 0.35,
-            pitch * 0.35
-          );
-          if ((backHalf && nRot.z < 0) || (!backHalf && nRot.z >= 0)) {
-            const np = project3D(nRot, cx, cy, radius, camDist);
-            ctx.beginPath();
-            ctx.arc(np.sx, np.sy, backHalf ? 2 : 3.2, 0, Math.PI * 2);
-            ctx.fillStyle = isHardened
-              ? isLight
-                ? "#0016d2"
-                : "#f3d587"
-              : "#ef4444";
-            ctx.fill();
-          }
-        });
-      };
-
-      drawRingHalf(true);
-
-      // Draw Back-Hemisphere Geodesic Sphere Points
-      const projectedPoints = spherePts.map((pt) => {
+      // Depth-sort containment cloud particles
+      const projectedCloud = cloud.map((pt) => {
         if (advance && pt.flare > 0) {
-          pt.flare = Math.max(0, pt.flare - 0.032);
+          pt.flare = Math.max(0, pt.flare - 0.014);
         }
-        const rot = rotatePoint(pt, yaw, pitch);
-        const proj = project3D(rot, cx, cy, radius, camDist);
-        const waveDelta = Math.abs(pt.y - sweepWave);
-        const waveBoost = waveDelta < 0.14 ? 1 - waveDelta / 0.14 : 0;
-        const boost = Math.max(pt.flare, waveBoost);
-        return { ...proj, boost };
+        const rot = rotate3D(pt, yaw * 0.65, pitch * 0.5);
+        const proj = project3D(rot, cx, cy, scale, camDist);
+        const pulse =
+          0.5 + 0.5 * Math.sin(tick * 0.016 + pt.phase);
+        const sweepDist = Math.abs(pt.y - scanSweep);
+        const sweepBoost = sweepDist < 0.16 ? 1 - sweepDist / 0.16 : 0;
+        const boost = Math.max(pt.flare, sweepBoost);
+        return { ...proj, size: pt.size, pulse, boost };
       });
-      projectedPoints.sort((a, b) => a.z - b.z);
+      projectedCloud.sort((a, b) => a.z - b.z);
 
-      // Draw Inner Armored Core (Rotated Geodesic Crystal inside the shield)
-      const innerScale = radius * (isHardened ? 0.36 : 0.42);
-      const innerVerts = icoVerts.map((v) => {
-        const rot = rotatePoint(v, -yaw * 1.45, pitch * 0.85);
-        return project3D(rot, cx, cy, innerScale, camDist);
-      });
-
-      const renderSphereBatch = (front: boolean) => {
-        for (const p of projectedPoints) {
+      const drawParticleHalf = (front: boolean) => {
+        for (const p of projectedCloud) {
           if (front ? p.z < 0 : p.z >= 0) continue;
-          const depthAlpha = front
-            ? 0.34 + (p.z + 0.1) * 0.45
-            : 0.06 + Math.max(0, (p.z + 1) * 0.11);
-          const alpha = Math.min(1, depthAlpha + p.boost * 0.65);
-          const size = Math.max(0.8, (front ? 1.55 : 0.95) * p.persp + p.boost * 1.8);
+          const baseAlpha = front
+            ? 0.22 + (p.z + 0.1) * 0.28 + p.pulse * 0.08
+            : 0.05 + Math.max(0, (p.z + 1.1) * 0.08);
+          const alpha = Math.min(0.95, baseAlpha + p.boost * 0.72);
+          const radiusPx = Math.max(0.75, p.size * 0.78 * p.persp + p.boost * 1.45);
 
-          if (p.boost > 0.25 && front) {
-            ctx.fillStyle = isHardened
-              ? isLight
-                ? `rgba(0, 22, 210, ${alpha.toFixed(2)})`
-                : `rgba(243, 213, 135, ${alpha.toFixed(2)})`
-              : `rgba(248, 113, 113, ${alpha.toFixed(2)})`;
+          if (p.boost > 0.22) {
+            ctx.fillStyle = isLight
+              ? `rgba(0, 22, 210, ${alpha.toFixed(2)})`
+              : `rgba(243, 213, 135, ${alpha.toFixed(2)})`;
           } else {
-            ctx.fillStyle = isHardened
-              ? isLight
-                ? `rgba(16, 21, 38, ${alpha.toFixed(2)})`
-                : `rgba(196, 212, 242, ${alpha.toFixed(2)})`
-              : isLight
-                ? `rgba(156, 74, 66, ${alpha.toFixed(2)})`
-                : `rgba(229, 115, 115, ${alpha.toFixed(2)})`;
+            ctx.fillStyle = isLight
+              ? `rgba(16, 21, 38, ${alpha.toFixed(2)})`
+              : `rgba(165, 190, 232, ${alpha.toFixed(2)})`;
           }
           ctx.beginPath();
-          ctx.arc(p.sx, p.sy, size, 0, Math.PI * 2);
+          ctx.arc(p.sx, p.sy, radiusPx, 0, Math.PI * 2);
           ctx.fill();
         }
       };
 
-      renderSphereBatch(false);
+      // 1. Back hemisphere containment particles
+      drawParticleHalf(false);
 
-      // Draw Outer Geodesic Wireframe Mesh Facets
-      const outerMeshVerts = icoVerts.map((v) =>
-        project3D(rotatePoint(v, yaw, pitch), cx, cy, radius * 1.02, camDist)
-      );
-      icoEdges.forEach(([i, j]) => {
-        const a = outerMeshVerts[i];
-        const b = outerMeshVerts[j];
-        const avgZ = (a.z + b.z) * 0.5;
-        const alpha = avgZ > 0 ? 0.22 : 0.06;
-        ctx.strokeStyle = isHardened
-          ? isLight
-            ? `rgba(0, 22, 210, ${alpha})`
-            : `rgba(243, 213, 135, ${alpha})`
-          : `rgba(239, 68, 68, ${(alpha * 1.15).toFixed(2)})`;
-        ctx.lineWidth = avgZ > 0 ? 1.05 : 0.65;
-        ctx.setLineDash(isHardened ? [] : [5, 5]);
+      // 2. Vertical 3D Data-Bus Conduits threading all 3 Server Tiers
+      CONDUIT_OFFSETS.forEach(([ox, oz]) => {
+        const topP = project3D(rotate3D({ x: ox, y: -0.44, z: oz }, yaw, pitch), cx, cy, scale, camDist);
+        const botP = project3D(rotate3D({ x: ox, y: 0.50, z: oz }, yaw, pitch), cx, cy, scale, camDist);
+        ctx.strokeStyle = isLight ? "rgba(0, 22, 210, 0.26)" : "rgba(147, 197, 253, 0.28)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(a.sx, a.sy);
-        ctx.lineTo(b.sx, b.sy);
-        ctx.stroke();
-      });
-      ctx.setLineDash([]);
-
-      // Draw Inner Protected Application Core Crystal + Glow
-      const coreGlow = ctx.createRadialGradient(
-        cx,
-        cy,
-        2,
-        cx,
-        cy,
-        innerScale * 1.5
-      );
-      coreGlow.addColorStop(
-        0,
-        isHardened
-          ? isLight
-            ? "rgba(0, 22, 210, 0.36)"
-            : "rgba(96, 165, 250, 0.38)"
-          : "rgba(239, 68, 68, 0.45)"
-      );
-      coreGlow.addColorStop(1, "transparent");
-      ctx.fillStyle = coreGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, innerScale * 1.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      icoEdges.forEach(([i, j]) => {
-        const a = innerVerts[i];
-        const b = innerVerts[j];
-        ctx.strokeStyle = isHardened
-          ? isLight
-            ? "rgba(0, 22, 210, 0.65)"
-            : "rgba(147, 197, 253, 0.72)"
-          : "rgba(248, 113, 113, 0.85)";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(a.sx, a.sy);
-        ctx.lineTo(b.sx, b.sy);
+        ctx.moveTo(topP.sx, topP.sy);
+        ctx.lineTo(botP.sx, botP.sy);
         ctx.stroke();
       });
 
-      renderSphereBatch(true);
+      // 3. Three 3D Extruded Server Slabs (draw bottom -> middle -> top cleanly)
+      for (let tIdx = SERVER_TIERS.length - 1; tIdx >= 0; tIdx--) {
+        drawSlab(SERVER_TIERS[tIdx], yaw, pitch, cx, cy, scale, camDist, isLight);
+      }
 
-      // Draw Curved 3D Adversarial Attack Beams + Telemetry Callouts
-      attacks.forEach((arc, idx) => {
-        const rotO = rotatePoint(arc.origin, yaw * 0.45, pitch * 0.45);
-        const rotT = rotatePoint(arc.target, yaw, pitch);
-        const stopFactor = isHardened ? 1.0 : 0.28;
-        const rotDest: Vec3 = {
-          x: rotT.x * stopFactor,
-          y: rotT.y * stopFactor,
-          z: rotT.z * stopFactor,
-        };
-        const pOrigin = project3D(rotO, cx, cy, radius, camDist);
-        const pDest = project3D(rotDest, cx, cy, radius, camDist);
+      // Vertical clean internal telemetry packets moving smoothly inside conduits
+      packets.forEach((pk) => {
+        const [ox, oz] = CONDUIT_OFFSETS[pk.colIdx];
+        const py = -0.40 + pk.t * 0.86;
+        const p = project3D(rotate3D({ x: ox, y: py, z: oz }, yaw, pitch), cx, cy, scale, camDist);
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 2.2 * p.persp, 0, Math.PI * 2);
+        ctx.fillStyle = isLight ? "#0016d2" : "#93c5fd";
+        ctx.fill();
+      });
 
-        // Control point arched slightly outward in 3D space
+      // 4. Front hemisphere containment particles
+      drawParticleHalf(true);
+
+      // 5. Slow-Motion Curved 3D Attack Streams hitting the Hex Shield
+      beams.forEach((bm, idx) => {
+        const rOrigin = rotate3D(bm.origin, yaw * 0.5, pitch * 0.45);
+        const rImpact = rotate3D(bm.impact, yaw * 0.65, pitch * 0.5);
+        const pOrigin = project3D(rOrigin, cx, cy, scale, camDist);
+        const pImpact = project3D(rImpact, cx, cy, scale, camDist);
+
         const mid: Vec3 = {
-          x: (rotO.x + rotDest.x) * 0.52 + (idx % 2 === 0 ? 0.24 : -0.24),
-          y: (rotO.y + rotDest.y) * 0.52 - 0.22,
-          z: (rotO.z + rotDest.z) * 0.52,
+          x: (rOrigin.x + rImpact.x) * 0.54 + (idx % 2 === 0 ? 0.2 : -0.2),
+          y: (rOrigin.y + rImpact.y) * 0.54 - 0.18,
+          z: (rOrigin.z + rImpact.z) * 0.54,
         };
-        const pMid = project3D(mid, cx, cy, radius, camDist);
+        const pMid = project3D(mid, cx, cy, scale, camDist);
 
-        const maxT = Math.min(1, arc.progress / (isHardened ? 0.62 : 0.92));
-        const headT = Math.min(1, maxT);
-        const tailT = Math.max(0, headT - 0.34);
+        const headT = Math.min(1, bm.progress / 0.72);
+        const tailT = Math.max(0, headT - 0.38);
 
-        const bezierPt = (t: number) => {
+        const sample = (t: number) => {
           const mt = 1 - t;
           return {
-            x: mt * mt * pOrigin.sx + 2 * mt * t * pMid.sx + t * t * pDest.sx,
-            y: mt * mt * pOrigin.sy + 2 * mt * t * pMid.sy + t * t * pDest.sy,
+            x: mt * mt * pOrigin.sx + 2 * mt * t * pMid.sx + t * t * pImpact.sx,
+            y: mt * mt * pOrigin.sy + 2 * mt * t * pMid.sy + t * t * pImpact.sy,
           };
         };
 
-        // Faint full trajectory trace
-        ctx.strokeStyle = isLight ? "rgba(18, 22, 34, 0.08)" : "rgba(255, 255, 255, 0.06)";
-        ctx.lineWidth = 0.8;
+        // Faint vector path preview
+        ctx.strokeStyle = isLight ? "rgba(180, 35, 24, 0.12)" : "rgba(248, 113, 113, 0.12)";
+        ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.moveTo(pOrigin.sx, pOrigin.sy);
-        ctx.quadraticCurveTo(pMid.sx, pMid.sy, pDest.sx, pDest.sy);
+        ctx.quadraticCurveTo(pMid.sx, pMid.sy, pImpact.sx, pImpact.sy);
         ctx.stroke();
 
-        // Active glowing exploit beam tail -> head
-        const pHead = bezierPt(headT);
-        const pTail = bezierPt(tailT);
-        const beamGrad = ctx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
-        const beamCol = isHardened
-          ? isLight
-            ? "rgba(154, 107, 22, 0.95)"
-            : "rgba(243, 213, 135, 0.98)"
-          : isLight
-            ? "rgba(180, 35, 24, 0.95)"
-            : "rgba(248, 113, 113, 0.98)";
-        beamGrad.addColorStop(0, "transparent");
-        beamGrad.addColorStop(1, beamCol);
+        if (bm.progress < 0.78) {
+          const pHead = sample(headT);
+          const pTail = sample(tailT);
+          const grad = ctx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
+          grad.addColorStop(0, "transparent");
+          grad.addColorStop(
+            1,
+            isLight ? "rgba(180, 35, 24, 0.92)" : "rgba(248, 113, 113, 0.95)"
+          );
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let k = 0; k <= 12; k++) {
+            const pt = sample(tailT + ((headT - tailT) * k) / 12);
+            if (k === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
 
-        ctx.strokeStyle = beamGrad;
-        ctx.lineWidth = 2.1;
-        ctx.beginPath();
-        const segs = 12;
-        for (let k = 0; k <= segs; k++) {
-          const st = tailT + ((headT - tailT) * k) / segs;
-          const pt = bezierPt(st);
-          if (k === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
+          ctx.beginPath();
+          ctx.arc(pHead.x, pHead.y, 2.9, 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? "#b42318" : "#fca5a5";
+          ctx.fill();
         }
-        ctx.stroke();
 
-        // Bright beam plasma tip
-        ctx.beginPath();
-        ctx.arc(pHead.x, pHead.y, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = isHardened ? (isLight ? "#0016d2" : "#fff7d6") : "#ef4444";
-        ctx.fill();
-
-        // Subtle Threat Origin Tag (show 3 cleanest front-facing tags without crowding)
-        if (idx < 3 && pOrigin.z > -0.7) {
+        // Crisp threat emitter tag (only 3 clean labels without crowding)
+        if (idx < 3 && pOrigin.z > -0.8) {
           ctx.beginPath();
           ctx.arc(pOrigin.sx, pOrigin.sy, 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = isHardened
-            ? isLight
-              ? "rgba(0, 22, 210, 0.72)"
-              : "rgba(243, 213, 135, 0.78)"
-            : "rgba(248, 113, 113, 0.85)";
+          ctx.fillStyle = isLight ? "#b42318" : "#f87171";
           ctx.fill();
-
           ctx.font = "500 9.5px ui-monospace, SFMono-Regular, monospace";
-          ctx.fillStyle = isLight
-            ? "rgba(16, 21, 38, 0.74)"
-            : "rgba(220, 218, 210, 0.72)";
-          ctx.fillText(arc.label, pOrigin.sx + 7, pOrigin.sy + 3);
+          ctx.fillStyle = isLight ? "rgba(16, 21, 38, 0.76)" : "rgba(220, 218, 210, 0.76)";
+          ctx.fillText(bm.label, pOrigin.sx + 7, pOrigin.sy + 3);
         }
       });
 
-      // Draw Shield Surface Impact Shockwaves
-      for (let i = impactWaves.length - 1; i >= 0; i--) {
-        const iw = impactWaves[i];
+      // 6. Slow-Expanding Hexagonal Deflection Ripples & Gold Embers
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
         if (advance) {
-          iw.radius += 0.015;
-          iw.alpha *= 0.91;
+          sw.radius += 0.0085;
+          sw.alpha *= 0.945;
         }
-        if (iw.alpha < 0.04) {
-          impactWaves.splice(i, 1);
+        if (sw.alpha < 0.04) {
+          shockwaves.splice(i, 1);
           continue;
         }
-        const pos = iw.blocked
-          ? iw.normal
-          : { x: iw.normal.x * 0.28, y: iw.normal.y * 0.28, z: iw.normal.z * 0.28 };
-        const rot = rotatePoint(pos, yaw, pitch);
-        const proj = project3D(rot, cx, cy, radius, camDist);
-        const ringR = iw.radius * radius * 2.1 * proj.persp;
+        const rPos = rotate3D(sw.pos, yaw * 0.65, pitch * 0.5);
+        const p = project3D(rPos, cx, cy, scale, camDist);
+        const rx = sw.radius * scale * 2.2 * p.persp;
         ctx.beginPath();
         ctx.ellipse(
-          proj.sx,
-          proj.sy,
-          ringR,
-          Math.max(3, ringR * (0.45 + Math.abs(rot.z) * 0.55)),
-          Math.atan2(rot.y, rot.x),
+          p.sx,
+          p.sy,
+          rx,
+          Math.max(3, rx * (0.45 + Math.abs(rPos.z) * 0.5)),
+          Math.atan2(rPos.y, rPos.x),
           0,
           Math.PI * 2
         );
-        ctx.strokeStyle = iw.blocked
-          ? isLight
-            ? `rgba(0, 22, 210, ${iw.alpha.toFixed(2)})`
-            : `rgba(243, 213, 135, ${iw.alpha.toFixed(2)})`
-          : `rgba(239, 68, 68, ${iw.alpha.toFixed(2)})`;
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isLight
+          ? `rgba(0, 22, 210, ${sw.alpha.toFixed(2)})`
+          : `rgba(243, 213, 135, ${sw.alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.45;
         ctx.stroke();
       }
 
-      // Draw Deflection / Breach Sparks
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const em = embers[i];
         if (advance) {
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          sp.z += sp.vz;
-          sp.alpha *= 0.92;
+          em.x += em.vx;
+          em.y += em.vy;
+          em.z += em.vz;
+          em.alpha *= 0.94;
         }
-        if (sp.alpha < 0.05) {
-          sparks.splice(i, 1);
+        if (em.alpha < 0.05) {
+          embers.splice(i, 1);
           continue;
         }
-        const rot = rotatePoint(sp, yaw, pitch);
-        const p = project3D(rot, cx, cy, radius, camDist);
+        const p = project3D(rotate3D(em, yaw * 0.65, pitch * 0.5), cx, cy, scale, camDist);
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = sp.blocked
-          ? isLight
-            ? `rgba(154, 107, 22, ${sp.alpha.toFixed(2)})`
-            : `rgba(255, 240, 190, ${sp.alpha.toFixed(2)})`
-          : `rgba(248, 113, 113, ${sp.alpha.toFixed(2)})`;
+        ctx.fillStyle = isLight
+          ? `rgba(154, 107, 22, ${em.alpha.toFixed(2)})`
+          : `rgba(255, 240, 190, ${em.alpha.toFixed(2)})`;
         ctx.fill();
       }
-
-      // Front Half of 3D Orbital Rings (z >= 0)
-      drawRingHalf(false);
     };
 
-    const renderLoop = () => {
+    const loop = () => {
       if (inView && !pausedRef.current && !reduceMotion) {
         tick += 1;
         drawFrame(true);
       } else {
         drawFrame(false);
       }
-      rafId = window.requestAnimationFrame(renderLoop);
+      rafId = window.requestAnimationFrame(loop);
     };
     drawFrame(false);
-    rafId = window.requestAnimationFrame(renderLoop);
+    rafId = window.requestAnimationFrame(loop);
 
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -778,74 +657,25 @@ export function AasHeroCanvas({
 
   return (
     <div className="relative flex flex-col items-center">
-      {/* Open 3D Stage (no rigid card frame — floats natively inside hero like the Homepage Globe) */}
-      <div className="relative h-[22rem] w-full sm:h-[27rem] lg:h-[32rem]">
+      <div className="relative h-[24rem] w-full sm:h-[29rem] lg:h-[33rem]">
         <canvas
           ref={canvasRef}
-          aria-label={
-            mode === "hardened"
-              ? "Interactive 3D Geodesic Defense Sphere intercepting AI exploit beams in real time"
-              : "Legacy perimeter simulation showing multi-step exploit beams penetrating the inner core"
-          }
+          aria-label="3D multi-tier application server architecture under live AI attack with autonomous shield deflection"
           className="block h-full w-full cursor-crosshair"
         />
       </div>
 
-      {/* Sleek Floating Telemetry Pill below 3D Defense Core */}
-      <div className="relative z-20 -mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0b0c0f]/78 px-3 py-1.5 backdrop-blur-md">
-        <div
-          role="tablist"
-          aria-label="Security posture simulation"
-          className="inline-flex items-center gap-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "legacy"}
-            onClick={() => onModeChange("legacy")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
-              mode === "legacy"
-                ? "border border-[#dca59e]/45 bg-[#9c4a42]/25 text-[#f2dbd7]"
-                : "border border-white/10 text-[#a8a69e] hover:border-white/25 hover:text-white"
-            }`}
-          >
-            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Legacy WAF</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "hardened"}
-            onClick={() => onModeChange("hardened")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
-              mode === "hardened"
-                ? "border border-amber-300/45 bg-amber-300/12 text-[#f3d587]"
-                : "border border-white/10 text-[#a8a69e] hover:border-white/25 hover:text-white"
-            }`}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>AAS Hardened</span>
-          </button>
-        </div>
-
-        <span className="hidden h-3.5 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
-
-        <span
-          className={`hidden font-mono text-[11px] sm:inline ${
-            mode === "hardened" ? "text-[#dcdad2]" : "text-[#e5b3ac]"
-          }`}
-        >
-          {mode === "hardened"
-            ? `Deflected ${blockedCount}+ chains · Click 3D core`
-            : "Perimeter bypassed · Logic core exposed"}
+      {/* Minimal non-selector telemetry readout & single Pause 3D button */}
+      <div className="relative z-20 -mt-2 inline-flex flex-wrap items-center justify-center gap-3 rounded-lg border border-white/10 bg-[#0b0c0f]/75 px-3.5 py-1.5 backdrop-blur-md">
+        <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#f3d587]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f3d587]" aria-hidden="true" />
+          <span>AAS 3-TIER CORE · LIVE ATTACK DEFLECTION</span>
         </span>
-
         <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
-
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? "Play 3D attack simulation" : "Pause 3D attack simulation"}
+          aria-label={paused ? "Play 3D system simulation" : "Pause 3D system simulation"}
           className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#c8c5bc] transition hover:border-white/25 hover:text-white"
         >
           {paused ? (

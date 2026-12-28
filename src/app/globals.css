@@ -1564,3 +1564,19 @@ input[type="range"].vx-slider:focus-visible {
 :root[data-theme="light"] .brand-wordmark-text {
   fill: #101526;
 }
+
+.aas-conduit-band {
+  background-color: #07080c;
+}
+:root[data-theme="light"] .aas-conduit-band {
+  background-color: #f3f1ec;
+  border-color: rgba(18, 19, 22, 0.08);
+}
+:root[data-theme="light"] .aas-conduit-band > div:nth-child(2) {
+  background-color: #ffffff;
+  border-color: rgba(18, 19, 22, 0.12);
+  color: #4c4f57;
+}
+:root[data-theme="light"] .aas-conduit-band > div:nth-child(2) span:last-child {
+  color: #0d0e11;
+}
