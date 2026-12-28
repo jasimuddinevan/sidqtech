@@ -1,0 +1,38 @@
+import { SITE } from "@/lib/site-config";
+
+interface BrandLogoProps {
+  className?: string;
+}
+
+/**
+ * Vector wordmark sourced directly from the Sidq Brand Kit.
+ * Dark mode renders crisp monochrome white; light mode pairs the
+ * royal-cobalt square mark (#0016D2) with the ink wordmark (#101526).
+ */
+export function BrandLogo({ className = "h-6 w-auto" }: BrandLogoProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="93 175 1989 377"
+      role="img"
+      aria-label={SITE.name}
+      className={className}
+    >
+      <g className="brand-icon">
+        <path d="M93 257h147v140H93z M93 408h146v141H93z M257 408h147v141H257z" />
+        <path d="M321 175L465 247 390 397 246 325Z" />
+      </g>
+      <g className="brand-wordmark-text" fillRule="evenodd">
+        <path d="M709 328H646Q646 313 631 313H594Q577 313 577 329Q577 342 593 344L650 352Q712 360 712 420V436Q712 498 643 498H582Q516 498 516 423V410H578V422Q578 435 594 435H634Q651 435 651 419Q651 406 634 403L578 395Q516 387 516 329Q516 260 585 260H641Q709 260 709 328Z" />
+        <path d="M734 260H794V498H734Z" />
+        <path d="M818 260H937Q1012 260 1012 335V423Q1012 498 937 498H818Z M878 315V434H926Q951 434 951 410V339Q951 315 926 315Z" />
+        <path d="M1106 260H1164Q1236 260 1236 333V423Q1236 454 1226 474H1177V498H1106Q1034 498 1034 423V335Q1034 260 1106 260Z M1115 315Q1091 315 1091 339V410Q1091 434 1115 434H1156Q1175 434 1175 410V339Q1175 315 1156 315Z" />
+        <path d="M1185 482H1254V552H1185Z" />
+        <path d="M1308 260H1480V314H1424V498H1364V314H1308Z" />
+        <path d="M1497 260H1664V315H1557V349H1642V403H1557V435H1664V498H1497Z" />
+        <path d="M1874 348H1813V338Q1813 315 1790 315H1764Q1742 315 1742 338V411Q1742 434 1764 434H1790Q1813 434 1813 411V397H1874V429Q1874 498 1804 498H1750Q1681 498 1681 429V329Q1681 260 1750 260H1804Q1874 260 1874 329Z" />
+        <path d="M1893 260H1953V349H2022V260H2082V498H2022V403H1953V498H1893Z" />
+      </g>
+    </svg>
+  );
+}

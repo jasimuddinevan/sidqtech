@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ScrollProgressBar } from "@/components/ScrollReveal";
 import { ThemeToggle } from "@/components/ThemeProvider";
 
@@ -300,14 +300,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               aria-label={SITE.name}
               className="flex shrink-0 items-center py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
             >
-              <Image
-                src="/brand/sidq-logo.png"
-                alt={SITE.name}
-                width={2000}
-                height={379}
-                priority
-                className="brand-wordmark h-[22px] w-auto sm:h-[24px]"
-              />
+              <BrandLogo className="h-[22px] w-auto sm:h-[24px]" />
             </Link>
 
             {/* Desktop Navigation: Home · Product · Domains · Docs · About · Work */}

@@ -1542,10 +1542,14 @@ input[type="range"].vx-slider:focus-visible {
   color: #6b211b !important;
 }
 
-/* Adaptive brand wordmark: crisp white on obsidian dark surfaces, royal cobalt (#0016D2) in light mode */
-.brand-wordmark {
-  filter: brightness(0) invert(1);
+/* Adaptive vector wordmark: monochrome white in dark mode; royal cobalt square (#0016D2) + ink wordmark (#101526) in light mode */
+.brand-icon,
+.brand-wordmark-text {
+  fill: #ffffff;
 }
-:root[data-theme="light"] .brand-wordmark {
-  filter: none;
+:root[data-theme="light"] .brand-icon {
+  fill: #0016d2;
+}
+:root[data-theme="light"] .brand-wordmark-text {
+  fill: #101526;
 }

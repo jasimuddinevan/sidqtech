@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
+import { BrandLogo } from "@/components/BrandLogo";
 
 interface SiteFooterProps {
   region: RegionCode;
@@ -22,13 +22,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
               aria-label={SITE.name}
               className="inline-flex items-center transition-opacity hover:opacity-90"
             >
-              <Image
-                src="/brand/sidq-logo.png"
-                alt={SITE.name}
-                width={2000}
-                height={379}
-                className="brand-wordmark h-[25px] w-auto sm:h-[27px]"
-              />
+              <BrandLogo className="h-[25px] w-auto sm:h-[27px]" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-[1.68] text-[#b5b2a8]">
               {SITE.legalName} manages Meta Ads acquisition, server-side attribution, and
