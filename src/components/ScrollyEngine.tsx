@@ -70,7 +70,13 @@ export interface ChapterItem {
 /**
  * Ultra-minimal floating right-edge chapter indicator tracking active scroll section.
  */
-export function ChapterRail({ items }: { items: ChapterItem[] }) {
+export function ChapterRail({
+  items,
+  numbered = true,
+}: {
+  items: ChapterItem[];
+  numbered?: boolean;
+}) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -109,7 +115,8 @@ export function ChapterRail({ items }: { items: ChapterItem[] }) {
             className="group relative flex items-center gap-2 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             <span className="chapter-tooltip pointer-events-none absolute right-4 whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-              0{idx + 1} · {item.label}
+              {numbered ? `0${idx + 1} · ` : ""}
+              {item.label}
             </span>
             <span
               className={`block rounded-full transition-all duration-300 ${

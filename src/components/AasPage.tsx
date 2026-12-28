@@ -68,7 +68,7 @@ export function AasPage({ region }: AasPageProps) {
   return (
     <div className="min-h-dvh bg-[#050508] text-[#faf9f6]">
       <SiteHeader region={region} activePage="aas" onBookAudit={() => setAuditOpen(true)} />
-      <ChapterRail items={AAS_CHAPTERS} />
+      <ChapterRail items={AAS_CHAPTERS} numbered={false} />
 
       <main>
         {/* ================= 01. HERO + 3D GEODESIC DEFENSE CORE ================= */}
