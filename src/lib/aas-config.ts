@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const AAS_PAGE_METADATA: Metadata = {
   title: "AAS — AI-Proof Application Security",
   description:
-    "24-hour autonomous frontier AI adversarial probing in an isolated digital-twin sandbox and strictly scoped live surfaces—followed by futureproof cryptography and code-level hardening.",
+    "AI-Proof Application Security: real adversarial testing in sandbox and guarded live environments with frontier AI models, 24-hour stress cycles, bottleneck decoding, and futureproof encryption.",
   alternates: {
     canonical: "/us/aas",
     languages: {
@@ -15,338 +15,250 @@ export const AAS_PAGE_METADATA: Metadata = {
   openGraph: {
     title: "AAS — AI-Proof Application Security | Sidq Tech",
     description:
-      "Continuous 24-hour AI adversarial testing, bottleneck decoding, and real-time cryptographic hardening injected directly into your application.",
+      "Futureproof security methodology testing your application under continuous AI attacks—then encrypting and hardening your system against post-AI threats.",
   },
 };
 
-export interface AasInjectionMode {
-  id: "attack" | "decode" | "encrypt";
-  label: string;
-  headline: string;
-  detail: string;
-  targetTag: string;
-  signalNote: string;
-}
-
-export interface AasThreatVector {
-  id: string;
-  category: string;
-  title: string;
-  chain: readonly { node: string; tag: string; line: string }[];
-  exposure: string;
-  lock: string;
-}
-
-export interface AasStressWindow {
-  id: string;
-  hours: string;
-  stage: string;
-  headline: string;
-  detail: string;
-  peakLabel: string;
-  findings: readonly string[];
-}
-
-export interface AasDecodedTrace {
-  id: string;
-  severity: "Critical" | "High";
-  title: string;
-  endpoint: string;
-  hops: readonly { module: string; fileRef: string; flaw: string }[];
-  fix: string;
-}
-
-export interface AasHardeningLayer {
-  id: string;
-  scopeTag: string;
+export interface StickyNoteCard {
+  tag: string;
   title: string;
   summary: string;
-  controls: readonly string[];
-  guarantee: string;
+  points: readonly string[];
 }
 
-export const AAS_WHAT_MODES: readonly AasInjectionMode[] = [
+export const WHY_MATTERS_CARDS: readonly StickyNoteCard[] = [
   {
-    id: "attack",
-    label: "Attack",
-    headline: "Autonomous AI probes your logic like a real adversary.",
-    detail: "Continuously chains API endpoints, concurrency gaps, and prompts inside a safe mirror.",
-    targetTag: "Adversarial Harness Active",
-    signalNote: "Zero signature blindness",
-  },
-  {
-    id: "decode",
-    label: "Decode",
-    headline: "Pinpoints the exact line where a multi-step breach forms.",
-    detail: "Reconstructs raw signal noise into reproducible code paths without false positives.",
-    targetTag: "Root-Cause Graph Mapped",
-    signalNote: "Exact module isolation",
-  },
-  {
-    id: "encrypt",
-    label: "Encrypt",
-    headline: "Injects futureproof cryptography & runtime locks in code.",
-    detail: "Seals payloads, state transitions, and live telemetry directly inside your stack.",
-    targetTag: "Cryptographic Shield Engaged",
-    signalNote: "Durable under AI scale",
-  },
-] as const;
-
-export const AAS_THREAT_VECTORS: readonly AasThreatVector[] = [
-  {
-    id: "api-chaining",
-    category: "Authorization Logic",
-    title: "Multi-Step API Chaining",
-    chain: [
-      { node: "Recon", tag: "HTTP 200", line: "Infers internal org IDs" },
-      { node: "Pivot", tag: "Bypass", line: "Swaps unverified header" },
-      { node: "Extract", tag: "Critical", line: "Exports tenant records" },
-    ],
-    exposure: "Silent cross-tenant data leak",
-    lock: "Signed session tenant assertion",
-  },
-  {
-    id: "race-conditions",
-    category: "Transaction Integrity",
-    title: "Concurrency Race Bursts",
-    chain: [
-      { node: "Timing", tag: "18ms Gap", line: "Measures ledger latency" },
-      { node: "Burst", tag: "Parallel", line: "Fires synced HTTP/2 hits" },
-      { node: "Drain", tag: "Double Spend", line: "Debits settle twice" },
-    ],
-    exposure: "Direct wallet & quota loss",
-    lock: "Atomic DB locks + idempotency",
-  },
-  {
-    id: "prompt-hijack",
-    category: "AI Surface Safety",
-    title: "LLM & Agent Hijacking",
-    chain: [
-      { node: "Inject", tag: "Poisoned Doc", line: "Hides override in input" },
-      { node: "Escalate", tag: "Tool Abuse", line: "Triggers admin tool call" },
-      { node: "Exfil", tag: "Egress", line: "Leaks private RAG context" },
-    ],
-    exposure: "App agent turned data relay",
-    lock: "Isolated schema capabilities",
-  },
-  {
-    id: "webhook-auth",
-    category: "Session & Crypto",
-    title: "Token & Webhook Forgery",
-    chain: [
-      { node: "Probe", tag: "Weak Check", line: "Tests parser fallback" },
-      { node: "Replay", tag: "Forged State", line: "Re-submits old webhook" },
-      { node: "Persist", tag: "Long Grant", line: "Survives password reset" },
-    ],
-    exposure: "Unauthorized paid access",
-    lock: "Constant-time verify + nonces",
-  },
-  {
-    id: "sdk-drift",
-    category: "Infrastructure",
-    title: "Preview & Origin Drift",
-    chain: [
-      { node: "Scan", tag: "Stale Host", line: "Finds staging preview" },
-      { node: "Bypass", tag: "Origin Hit", line: "Skips edge WAF proxy" },
-      { node: "Harvest", tag: "Token Leak", line: "Pulls mis-scoped keys" },
-    ],
-    exposure: "Perimeter completely bypassed",
-    lock: "Origin cloaking + mutual TLS",
-  },
-] as const;
-
-export const AAS_OFFENSIVE_PHASES = [
-  {
-    id: "sandbox-live",
-    tag: "Sandbox & Guarded Live",
-    label: "Sandbox + Scoped Live",
-    title: "Isolated Digital-Twin Sandbox first + Strictly Scoped, Non-Destructive Live Probes.",
+    tag: "Escalating Threat",
+    title: "AI is getting stronger and more dangerous every minute.",
     summary:
-      "Production data stays untouched inside a mirrored twin while rate-capped live probes verify real edge defenses.",
-    badge: "Zero Production Mutation",
+      "Automated reasoning tools probe live systems around the clock—adapting faster than traditional release cycles can patch.",
+    points: [
+      "Offensive models test endpoints relentlessly without manual delays",
+      "Weak assumptions across features get discovered within minutes",
+    ],
   },
   {
-    id: "frontier-ai",
-    tag: "AI Adversarial Engine",
-    label: "Frontier AI Models",
-    title: "Autonomous AI reasoning probing paths human checklists never imagine.",
+    tag: "False Confidence",
+    title: "Even industry-level architecture is questionable today.",
     summary:
-      "Models read live responses, adapt tactics dynamically, and chain multi-step workflows across every role.",
-    badge: "Machine-Speed Offense",
+      "Passing compliance audits or sitting behind standard firewalls no longer guarantees an application stays safe under real pressure.",
+    points: [
+      "Conventional tools look only for known vulnerability signatures",
+      "Legitimate workflows often hide subtle gaps perimeter checks allow",
+    ],
+  },
+  {
+    tag: "Silent Exposure",
+    title: "Applications get compromised quietly before alarms fire.",
+    summary:
+      "Without crashes or downtime, valid-looking requests can slip past standard protections and reach sensitive business logic.",
+    points: [
+      "Data leaks and quota abuse happen behind normal HTTP responses",
+      "Teams uncover the breach long after customer trust takes the hit",
+    ],
   },
 ] as const;
 
-export const AAS_STRESS_WINDOWS: readonly AasStressWindow[] = [
+export const WHAT_AAS_CARDS: readonly StickyNoteCard[] = [
   {
-    id: "h0-4",
-    hours: "00h – 04h",
-    stage: "Surface Mapping",
-    headline: "Full route & role-boundary discovery",
-    detail: "Uncovers shadow APIs, permissive CORS, and hidden SSR resolvers.",
-    peakLabel: "Schema + Shadow",
-    findings: ["Shadow endpoints", "Permissive CORS", "Verbose debug headers"],
+    tag: "Methodology",
+    title: "Built specifically as an AI-proof security injection process.",
+    summary:
+      "AAS is both a practical engineering methodology and an active security service—built to protect applications beyond legacy checklists.",
+    points: [
+      "Designed for live software systems rather than generic compliance forms",
+      "Replaces static annual paperwork with direct architectural hardening",
+    ],
   },
   {
-    id: "h4-10",
-    hours: "04h – 10h",
-    stage: "Logic Chaining",
-    headline: "Multi-step privilege & prompt chaining",
-    detail: "Tests invite flows, tenant hops, and indirect agent tool abuse.",
-    peakLabel: "Multi-Step Flows",
-    findings: ["Cross-tenant IDOR", "Agent tool drift", "State bypasses"],
-  },
-  {
-    id: "h10-18",
-    hours: "10h – 18h",
-    stage: "Concurrency Storms",
-    headline: "Millisecond race bursts & cache stress",
-    detail: "Targets billing ledgers, limiter reset edges, and cache key collisions.",
-    peakLabel: "< 5ms Race Sync",
-    findings: ["Credit double-spend", "Limiter edge drift", "Cache poisoning"],
-  },
-  {
-    id: "h18-24",
-    hours: "18h – 24h",
-    stage: "Token Endurance",
-    headline: "Session decay & fail-closed verification",
-    detail: "Confirms expired JWT revocation, replay blocks, and safe error fallbacks.",
-    peakLabel: "Fail-Closed Check",
-    findings: ["Stale session tokens", "Webhook replays", "Fail-open catches"],
+    tag: "End-to-End Scope",
+    title: "From controlled real attacks straight through to encrypted defense.",
+    summary:
+      "We challenge your application with real adversarial attacks first, decode every loophole, and apply futureproof security directly in your stack.",
+    points: [
+      "Covers APIs, auth flows, billing logic, and AI tool integrations",
+      "Delivers code-level protection that stays strong as threats evolve",
+    ],
   },
 ] as const;
 
-export const AAS_DECODED_TRACES: readonly AasDecodedTrace[] = [
+export const COMPROMISE_CARDS: readonly StickyNoteCard[] = [
   {
-    id: "trace-tenant",
-    severity: "Critical",
-    title: "Cross-Workspace Export Bypass",
-    endpoint: "POST /api/v2/reports/export",
-    hops: [
-      { module: "Edge Gateway", fileRef: "auth.ts:44", flaw: "JWT valid; passes rate limiter" },
-      { module: "Handler Logic", fileRef: "export.ts:118", flaw: "Trusts x-workspace-id header" },
-      { module: "Database Query", fileRef: "reports.sql:29", flaw: "Missing tenant session join" },
+    tag: "Logic Chaining",
+    title: "Small low-risk gaps chained into full system access.",
+    summary:
+      "AI attackers combine minor endpoint leaks across requests to step past role checks and reach admin or cross-tenant data.",
+    points: [
+      "API parameter hints chained into privilege escalation",
+      "Unverified org or workspace headers trusted downstream",
     ],
-    fix: "Derive workspace strictly from signed session + Postgres RLS policy.",
   },
   {
-    id: "trace-race",
-    severity: "High",
-    title: "Parallel HTTP/2 Credit Double-Spend",
-    endpoint: "POST /api/billing/redeem",
-    hops: [
-      { module: "Concurrent Ingress", fileRef: "billing.ts:62", flaw: "Parallel hits in 2.4ms slot" },
-      { module: "Balance Check", fileRef: "credits.ts:89", flaw: "Non-locking SELECT read" },
-      { module: "Ledger Commit", fileRef: "ledger.ts:141", flaw: "Allows concurrent negative balance" },
+    tag: "Concurrency & Speed",
+    title: "Millisecond parallel requests breaking payment & quota rules.",
+    summary:
+      "Automated bursts exploit narrow database timing gaps to drain credits, abuse promotions, or bypass rate limits.",
+    points: [
+      "Synchronized HTTP/2 bursts striking before state locks settle",
+      "Webhook replays and session expiry windows left open",
     ],
-    fix: "Atomic `UPDATE ... WHERE balance >= cost` + unique idempotency key.",
   },
   {
-    id: "trace-prompt",
-    severity: "High",
-    title: "LLM Assistant Tool Escalation",
-    endpoint: "POST /api/assistant/respond",
-    hops: [
-      { module: "Retrieved Context", fileRef: "tickets.ts:51", flaw: "Hidden override in user note" },
-      { module: "Prompt Merge", fileRef: "agent.ts:74", flaw: "No trust boundary isolation" },
-      { module: "Tool Runner", fileRef: "tools.ts:19", flaw: "Executes with admin service key" },
+    tag: "AI & SDK Surfaces",
+    title: "Prompt injection and stale third-party integrations.",
+    summary:
+      "Embedded AI assistants, background webhooks, and forgotten staging environments give attackers indirect paths into your core.",
+    points: [
+      "Crafted inputs hijacking internal assistant tools",
+      "Permissive preview hosts and origin exposure outside logins",
     ],
-    fix: "Sandboxed tool scopes + strict typed schema validation per user.",
   },
 ] as const;
 
-export const AAS_HARDENING_LAYERS: readonly AasHardeningLayer[] = [
+export const SANDBOX_CARDS: readonly StickyNoteCard[] = [
   {
-    id: "crypto",
-    scopeTag: "Cryptography",
-    title: "Futureproof Field & Payload Encryption",
-    summary: "Sensitive records and service calls wrapped in rotated cryptographic envelopes.",
-    controls: [
-      "AES-256-GCM field & secret encryption",
-      "Signed webhook & API timestamp nonces",
-      "Mutual TLS edge-to-origin pinning",
+    tag: "Digital-Twin First",
+    title: "Isolated Digital-Twin Sandbox testing keeps live users untouched.",
+    summary:
+      "We replicate your routes, roles, and workflows inside an isolated sandbox before firing real exploits—so customer data stays completely safe.",
+    points: [
+      "Zero mutation risk to production customer databases",
+      "Safe environment to run aggressive adversarial sequences",
     ],
-    guarantee: "Raw leaks yield zero plaintext",
   },
   {
-    id: "atomic",
-    scopeTag: "Logic Enforcement",
-    title: "Deterministic Logic & State Locks",
-    summary: "Business rules locked atomically right inside your application queries.",
-    controls: [
-      "Session-bound tenant query isolation",
-      "Atomic concurrency & ledger locks",
-      "Least-privilege AI tool schemas",
+    tag: "Controlled Live Probes",
+    title: "Strictly scoped, non-destructive checks on real infrastructure.",
+    summary:
+      "Once sandbox baselines hold, controlled live probes validate your actual CDN, edge routing, and boundary behavior under hard guardrails.",
+    points: [
+      "Tests attack paths ordinary attackers and AI have not used yet",
+      "Instant threshold circuit-breakers guard live stability",
     ],
-    guarantee: "Chained exploits fail on hop one",
-  },
-  {
-    id: "runtime",
-    scopeTag: "Runtime Containment",
-    title: "Real-Time Behavioral Circuit Breakers",
-    summary: "Telemetry spots sequential AI probing and freezes sessions in milliseconds.",
-    controls: [
-      "Sequence anomaly scoring engine",
-      "Instant fail-closed token quarantine",
-      "Zero-secret structured security logs",
-    ],
-    guarantee: "Automated loops halted mid-flight",
-  },
-  {
-    id: "regression",
-    scopeTag: "Pipeline Assurance",
-    title: "CI/CD Adversarial Regression Gates",
-    summary: "Every discovered exploit turns into an automated pre-deploy check.",
-    controls: [
-      "Automated CI replay test suite",
-      "Pre-merge schema-drift guardrails",
-      "Post-hardening verification replay",
-    ],
-    guarantee: "Fixed loopholes stay closed",
   },
 ] as const;
 
-export const AAS_STACK_COVERAGE = [
+export const AI_OFFENSE_CARDS: readonly StickyNoteCard[] = [
   {
-    sector: "B2B SaaS & APIs",
-    scope: "Tenant isolation & GraphQL/REST hardening",
-    stack: "Next.js · Node · Go · Python · Postgres",
+    tag: "High-Compute Models",
+    title: "Deploying powerful AI models inside an offensive test environment.",
+    summary:
+      "We allocate serious compute and advanced offensive AI models to examine your application like a determined, tireless adversary.",
+    points: [
+      "Models learn your API schema, error hints, and role structure",
+      "Custom payloads synthesized per endpoint instead of generic blasts",
+    ],
   },
   {
-    sector: "FinTech & Billing",
-    scope: "Checkout concurrency locks & signed webhooks",
-    stack: "Stripe · Adyen · Ledger DBs",
+    tag: "Adaptive Iteration",
+    title: "Models adapt tactics immediately when outer defenses push back.",
+    summary:
+      "Unlike rigid scanners that halt on one blocked call, AI agents inspect why an attempt failed and rewrite their approach dynamically.",
+    points: [
+      "Probes multi-step workflows across roles and edge cases",
+      "Uncovers hidden assumptions buried deep in rapid sprints",
+    ],
+  },
+] as const;
+
+export const CONTINUOUS_24H_CARDS: readonly StickyNoteCard[] = [
+  {
+    tag: "Early Windows",
+    title: "Initial hours map every exposed route, webhook, and shadow host.",
+    summary:
+      "Sustained testing reveals undocumented endpoints, verbose debug states, and role boundaries quickly missed in manual reviews.",
+    points: [
+      "Full route discovery across REST, GraphQL, and SSR pages",
+      "Cross-role matrix testing from guest up to admin scopes",
+    ],
   },
   {
-    sector: "AI Agents & RAG",
-    scope: "Prompt boundaries & tool privilege caps",
-    stack: "LLM APIs · Vector Stores · Tool Runners",
+    tag: "Peak Load & Decay",
+    title: "Later hours catch concurrency races, cache poison, and token drift.",
+    summary:
+      "A continuous 24-hour live attack window reveals bugs that appear only when rate limiters reset, tokens refresh, or bursts collide.",
+    points: [
+      "Millisecond race storms under sustained request pressure",
+      "Expired token revocation and fail-open error verification",
+    ],
+  },
+] as const;
+
+export const DECODING_CARDS: readonly StickyNoteCard[] = [
+  {
+    tag: "Exact Path Tracing",
+    title: "Every bottleneck and loophole traced directly to the source line.",
+    summary:
+      "Instead of dumping noisy false-positive checklists, we decode exactly how each probe crossed middleware and hit application logic.",
+    points: [
+      "Clear step-by-step replay showing entry route, flaw, and DB query",
+      "Separates minor noise from genuine architectural bottlenecks",
+    ],
   },
   {
-    sector: "Web & Cloud Infra",
-    scope: "Origin cloaking, WAF pinning & secret hygiene",
-    stack: "Vercel · Cloudflare · AWS · Private Cloud",
+    tag: "Clear Prioritization",
+    title: "Ranked by real financial, data, and operational exposure.",
+    summary:
+      "Your engineering team sees what can leak tenant records, drain billing ledgers, or escalate privileges—and exactly where to seal it.",
+    points: [
+      "Actionable root-cause breakdown with line-level file references",
+      "Direct handoff ready for immediate code-level remediation",
+    ],
+  },
+] as const;
+
+export const FUTUREPROOF_SECURITY_CARDS: readonly StickyNoteCard[] = [
+  {
+    tag: "Futureproof Cryptography",
+    title: "Encrypting sensitive payloads, records, and service calls.",
+    summary:
+      "We fortify your product with strong cryptographic envelopes and signed request nonces so stolen caches or tokens stay unreadable.",
+    points: [
+      "Field-level AES-256-GCM encryption for critical user data",
+      "Strict cryptographic webhook and API request verification",
+    ],
+  },
+  {
+    tag: "Hardened Application Logic",
+    title: "Sealing authorization and state transitions inside your code.",
+    summary:
+      "Every decoded loophole is locked at its architectural boundary—forcing atomic database updates and verified server-side session scope.",
+    points: [
+      "Session-bound tenant queries blocking cross-workspace leaks",
+      "Atomic concurrency locks stopping billing and credit double-spends",
+    ],
+  },
+  {
+    tag: "Real-Time AI-Proof Defense",
+    title: "Runtime security shields built to hold against stronger future AI.",
+    summary:
+      "Your product stays protected continuously with behavioral circuit breakers and automated CI regression tests that block new loopholes before deploy.",
+    points: [
+      "Real-time anomaly detection isolating automated exploit loops fast",
+      "Automated CI security gates keeping the product strong on every update",
+    ],
   },
 ] as const;
 
 export const AAS_FAQS = [
   {
-    question: "Will AAS disrupt live customers or touch production data?",
+    question: "Will AAS disrupt live customers or alter production data?",
     answer:
-      "No. Testing starts in an isolated Digital-Twin Sandbox. Any live probes run under non-destructive, rate-capped Rules of Engagement with instant circuit-breakers.",
+      "No. Attacks start inside an isolated Digital-Twin Sandbox. Any live environment probes run under strictly scoped, non-destructive Rules of Engagement with instant latency circuit-breakers.",
   },
   {
-    question: "How does this differ from an annual pentest or vulnerability scanner?",
+    question: "How is AAS different from a regular pentest or automated scanner?",
     answer:
-      "Pentests and scanners hand you static reports on known signatures. AAS runs continuous AI probing against your business logic—and seals the code directly.",
+      "Standard tools check known CVE signatures and hand you static reports. AAS uses powerful AI models to test live business logic for 24 hours, decodes the bottlenecks, and injects strong encryption directly into your system.",
   },
   {
-    question: "Is full source code access required upfront?",
+    question: "Do we need to provide full source code upfront?",
     answer:
-      "No. Initial probing runs from staging plus OpenAPI specs. Scoped private-repo PRs happen only when injecting code-level encryption and locks.",
+      "Initial sandbox and endpoint probing can run from staging and API specs. Code access happens under mutual NDA via scoped pull requests when applying decryption fixes and futureproof security.",
   },
   {
-    question: "What happens after submitting 'Scope an AAS Review'?",
+    question: "What happens when we click 'Scope an AAS Review'?",
     answer:
-      "Within one business day you receive a threat-surface brief, mutual NDA, and proposed sandbox scope before any engagement begins.",
+      "We assess your architecture surface, critical workflows, and AI endpoints—and deliver a confidential security brief with mutual NDA and sandbox scope within one business day.",
   },
 ] as const;

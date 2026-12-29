@@ -8,11 +8,11 @@ import { AAS_FAQS } from "@/lib/aas-config";
 import { SITE } from "@/lib/site-config";
 import { AasHeroCanvas } from "@/components/AasHeroCanvas";
 import {
+  AasAiOffenseSection,
   AasContinuous24hSection,
-  AasCoverageSection,
   AasDecodingSection,
   AasHardeningStackSection,
-  AasOffensiveEngineSection,
+  AasSandboxSection,
   AasWhyMattersSection,
   AiThreatVectorsSection,
   WhatIsAasSection,
@@ -32,12 +32,12 @@ const AAS_CHAPTERS = [
   { id: "hero", label: "Overview" },
   { id: "why-it-matters", label: "Why It Matters" },
   { id: "what-is-aas", label: "What Is AAS" },
-  { id: "compromise-vectors", label: "Threat Vectors" },
-  { id: "offensive-engine", label: "Attack Engine" },
-  { id: "continuous-24h-assault", label: "24h Stress" },
-  { id: "vulnerability-decoding", label: "Decoding" },
-  { id: "futureproof-hardening", label: "Encryption" },
-  { id: "coverage-governance", label: "Stack & RoE" },
+  { id: "compromise-vectors", label: "AI Exposure" },
+  { id: "sandbox-testing", label: "Sandbox & Live" },
+  { id: "ai-model-offense", label: "AI Offense" },
+  { id: "live-24h-testing", label: "24h Testing" },
+  { id: "decoding-vulnerabilities", label: "Decoding" },
+  { id: "futureproof-security", label: "Futureproof" },
   { id: "book-audit", label: "Scope Review" },
 ];
 
@@ -57,7 +57,7 @@ const AAS_FORM_PROPS = {
   contextOptions: AAS_SCOPE_TIERS,
   goalLabel: "Critical Flows & Security Concerns",
   goalPlaceholder:
-    "Auth/tenant boundaries, billing race conditions, AI prompt safety, or pre-launch hardening",
+    "Auth boundaries, billing concurrency, AI prompt safety, or pre-launch hardening",
   confidentialNote:
     "Covered by strict confidentiality. Mutual NDA issued before staging or sandbox access.",
 };
@@ -71,7 +71,7 @@ export function AasPage({ region }: AasPageProps) {
       <ChapterRail items={AAS_CHAPTERS} numbered={false} />
 
       <main>
-        {/* ================= 01. HERO + 3D GEODESIC DEFENSE CORE ================= */}
+        {/* ================= HERO + 3D GEODESIC DEFENSE CORE ================= */}
         <section
           id="hero"
           className="chapter-indigo relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-24"
@@ -94,9 +94,9 @@ export function AasPage({ region }: AasPageProps) {
                   <span className="text-[#f3d587]">chain exploits</span>.
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-[1.7] text-[#dcdad2] sm:text-[17px]">
-                  AAS (AI-Proof Application Security) puts autonomous frontier AI adversaries
-                  against an isolated digital-twin sandbox and strictly scoped probes for 24
-                  continuous hours—then encrypts and seals every bottleneck directly in code.
+                  AAS (AI-Proof Application Security) attacks your app in an isolated sandbox and
+                  guarded live environment for 24 hours—then seals and encrypts your system against
+                  post-AI threats.
                 </p>
 
                 <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
@@ -112,7 +112,7 @@ export function AasPage({ region }: AasPageProps) {
                     />
                   </button>
                   <a
-                    href="#offensive-engine"
+                    href="#sandbox-testing"
                     className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-md border-white/15 px-6 py-3.5 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
                   >
                     <span>Inspect the Protocol</span>
@@ -132,49 +132,48 @@ export function AasPage({ region }: AasPageProps) {
           </div>
         </section>
 
-        {/* ================= WHY IT MATTERS ================= */}
+        {/* ================= 1. WHY IT MATTERS ================= */}
         <AasWhyMattersSection />
 
-        {/* ================= WHAT IS AAS ================= */}
+        {/* ================= 2. WHAT IS AAS ================= */}
         <WhatIsAasSection />
 
-        {/* ================= HOW AI COMPROMISES APPS ================= */}
+        {/* ================= 3. HOW YOUR APPLICATION COULD BE COMPROMISED ================= */}
         <AiThreatVectorsSection />
 
-        {/* ================= SANDBOX & FRONTIER AI OFFENSIVE ENGINE ================= */}
-        <AasOffensiveEngineSection />
+        {/* ================= 4.1 REAL ATTACKS IN SANDBOX / GUARDED LIVE ================= */}
+        <AasSandboxSection />
 
-        {/* ================= 24-HOUR LIVE ATTACK CYCLE ================= */}
+        {/* ================= 4.2 POWERFUL AI MODEL ATTACK ENGINE ================= */}
+        <AasAiOffenseSection />
+
+        {/* ================= 4.3 24-HOUR CONTINUOUS LIVE TESTING ================= */}
         <AasContinuous24hSection />
 
-        {/* ================= DECODING VULNERABILITIES ================= */}
+        {/* ================= 4.4 DECODING BOTTLENECKS & LOOPHOLES ================= */}
         <AasDecodingSection />
 
-        {/* ================= FUTUREPROOF SECURITY INJECTION ================= */}
+        {/* ================= 4.5 APPLYING FUTUREPROOF SECURITY ================= */}
         <AasHardeningStackSection />
 
-        {/* ================= STACK COVERAGE & RULES OF ENGAGEMENT ================= */}
-        <AasCoverageSection />
-
-        {/* ================= OPERATOR FAQ + SCOPING INTAKE ================= */}
+        {/* ================= FAQ + SCOPING INTAKE ================= */}
         <section
           id="book-audit"
-          className="chapter-indigo relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
+          className="chapter-teal relative scroll-mt-16 overflow-hidden py-24 sm:py-28"
         >
-          <SectionBackdrop theme="indigo" texture="dot-dark" />
+          <SectionBackdrop theme="teal" texture="dot-dark" />
 
           <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-              {/* Left Technical FAQ */}
               <div className="lg:col-span-6">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f3d587] sm:text-[13px]">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f3d587] sm:text-sm">
                   Rules &amp; Questions
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                   Common engineering questions.
                 </h2>
-                <p className="mt-3 text-sm leading-[1.7] text-[#c8c5bc] sm:text-[15px]">
-                  Direct answers on sandbox isolation, zero downtime, source access, and timelines.
+                <p className="mt-3 text-base leading-[1.7] text-[#c8c5bc]">
+                  Clear answers on sandbox isolation, zero downtime, source access, and timelines.
                   Security desk:{" "}
                   <a
                     href={`mailto:${SITE.email}`}
@@ -198,7 +197,6 @@ export function AasPage({ region }: AasPageProps) {
                 </div>
               </div>
 
-              {/* Right Confidential AAS Intake Card */}
               <div className="lg:col-span-6">
                 <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-6 sm:p-8">
                   <div className="mb-6 border-b border-white/10 pb-5">
@@ -210,8 +208,8 @@ export function AasPage({ region }: AasPageProps) {
                       Scope an AAS Review
                     </h3>
                     <p className="mt-1.5 text-sm leading-[1.6] text-[#c8c5bc]">
-                      Share your target environment and critical user flows. We return a threat
-                      surface brief and sandbox proposal within one business day.
+                      Share your target environment and critical flows. We return a threat surface
+                      brief and sandbox proposal within one business day.
                     </p>
                   </div>
                   <AuditForm {...AAS_FORM_PROPS} />
