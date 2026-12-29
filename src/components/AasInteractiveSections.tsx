@@ -7,7 +7,6 @@ import { ArrowRight, Check } from "lucide-react";
 import {
   AI_OFFENSE_CARDS,
   COMPROMISE_CARDS,
-  CONTINUOUS_24H_CARDS,
   DECODING_CARDS,
   FUTUREPROOF_SECURITY_CARDS,
   SANDBOX_CARDS,
@@ -834,7 +833,7 @@ export function AasAiOffenseSection() {
 }
 
 /* ---------- 4c. 24-Hour Live Assault: Scroll-Scrubbed 24h Sweep Band ---------- */
-export function AasContinuous24hSection() {
+export function AasContinuous24hSection({ onCheck }: { onCheck?: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const sweepBarRef = useRef<HTMLDivElement>(null);
   const sweepLineRef = useRef<HTMLDivElement>(null);
@@ -920,9 +919,8 @@ export function AasContinuous24hSection() {
               24 hours of uninterrupted attack and vulnerability testing.
             </h2>
           </div>
-          <p className="max-w-md text-base leading-[1.7] text-[#dcdad2]">
-            Sustained pressure exposes time-window races, cache drift, and token expiration flaws
-            quick automated scans never catch.
+          <p className="max-w-md text-base leading-[1.7] text-[#dcdad2] lg:text-right">
+            We perform real attacks on your application.
           </p>
         </div>
 
@@ -954,21 +952,54 @@ export function AasContinuous24hSection() {
 
         <div
           ref={notesRef}
-          className="mt-10 grid gap-8 border-t border-white/12 pt-8 md:grid-cols-2"
+          className="mt-10 grid gap-8 border-t border-white/12 pt-8 md:grid-cols-12 md:items-center"
         >
-          {CONTINUOUS_24H_CARDS.map((card) => (
-            <div
-              key={card.tag}
-              data-24h-note
-              className="space-y-3 will-change-[transform,opacity]"
-            >
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-                {card.tag}
-              </p>
-              <h3 className="font-display text-2xl font-semibold text-white">{card.title}</h3>
-              <p className="text-sm leading-[1.7] text-[#dcdad2] sm:text-[15px]">{card.summary}</p>
-            </div>
-          ))}
+          <div
+            data-24h-note
+            className="space-y-3 will-change-[transform,opacity] md:col-span-7"
+          >
+            <h3 className="font-display text-2xl font-semibold leading-[1.25] text-white sm:text-[1.65rem]">
+              For 24 hours, powerful AI models continuously test an isolated copy of your app in a
+              digital sandbox.
+            </h3>
+            <p className="text-sm leading-[1.7] text-[#dcdad2] sm:text-base">
+              We separate serious risks from minor issues, fix the underlying flaws, encrypt
+              sensitive data and repeat the tests.
+            </p>
+          </div>
+
+          <div
+            data-24h-note
+            className="flex flex-col items-start gap-4 will-change-[transform,opacity] md:col-span-5 md:border-l md:border-white/12 md:pl-8"
+          >
+            <h3 className="font-display text-2xl font-semibold leading-[1.25] text-white sm:text-[1.7rem]">
+              Can your app withstand the AI wave?
+            </h3>
+            {onCheck ? (
+              <button
+                type="button"
+                onClick={onCheck}
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              >
+                <span>Let us check</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <a
+                href="#book-audit"
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              >
+                <span>Let us check</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -148,7 +148,7 @@ export function AasPage({ region }: AasPageProps) {
         <AasAiOffenseSection />
 
         {/* ================= 4.3 24-HOUR CONTINUOUS LIVE TESTING ================= */}
-        <AasContinuous24hSection />
+        <AasContinuous24hSection onCheck={() => setAuditOpen(true)} />
 
         {/* ================= 4.4 DECODING BOTTLENECKS & LOOPHOLES ================= */}
         <AasDecodingSection />
