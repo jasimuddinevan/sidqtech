@@ -417,7 +417,7 @@ export function AiThreatVectorsSection() {
               </p>
             </div>
             <div className="lg:col-span-6">
-              <ThreatRadarChart />
+              <ThreatRadarChart activeIndex={activeIdx} />
             </div>
           </div>
 
@@ -823,7 +823,7 @@ export function AasAiOffenseSection() {
               ref={chartScaleRef}
               className="will-change-transform lg:col-span-7"
             >
-              <AiOffenseBarChart />
+              <AiOffenseBarChart activeIndex={selectedIdx} />
             </div>
           </div>
         </div>
@@ -836,7 +836,6 @@ export function AasAiOffenseSection() {
 export function AasContinuous24hSection({ onCheck }: { onCheck?: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const sweepBarRef = useRef<HTMLDivElement>(null);
-  const sweepLineRef = useRef<HTMLDivElement>(null);
   const notesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -851,22 +850,6 @@ export function AasContinuous24hSection({ onCheck }: { onCheck?: () => void }) {
           { scaleX: 0.05 },
           {
             scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 75%",
-              end: "bottom 55%",
-              scrub: 0.5,
-            },
-          }
-        );
-      }
-      if (sweepLineRef.current) {
-        gsap.fromTo(
-          sweepLineRef.current,
-          { left: "4%" },
-          {
-            left: "94%",
             ease: "none",
             scrollTrigger: {
               trigger: section,
@@ -942,12 +925,6 @@ export function AasContinuous24hSection({ onCheck }: { onCheck?: () => void }) {
 
         <div className="relative mt-4">
           <Continuous24hStreamChart />
-          <div
-            ref={sweepLineRef}
-            aria-hidden="true"
-            style={{ left: "4%" }}
-            className="pointer-events-none absolute top-14 bottom-6 hidden w-px bg-gradient-to-b from-amber-300/0 via-amber-300/65 to-amber-300/0 sm:block"
-          />
         </div>
 
         <div
