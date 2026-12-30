@@ -14,18 +14,25 @@ const GEO_ROUTED_PATHS = new Set<string>([
   "/meta-ads",
   "/web-design",
   "/post-ai-application-security",
+  "/seo-in-core-software-system",
 ]);
 
 const LEGACY_AAS_PATHS = new Set<string>(["/aas", "/us/aas", "/bd/aas"]);
+const LEGACY_SEO_PATHS = new Set<string>(["/seo", "/us/seo", "/bd/seo"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
-  // Permanent 308 redirect from legacy /aas shortcuts to canonical URL
+  // Permanent 308 redirect from legacy /aas and /seo shortcuts to canonical URLs
   if (LEGACY_AAS_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/post-ai-application-security";
+    return NextResponse.redirect(targetUrl, 308);
+  }
+  if (LEGACY_SEO_PATHS.has(cleanPath)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/seo-in-core-software-system";
     return NextResponse.redirect(targetUrl, 308);
   }
 
@@ -46,6 +53,14 @@ export function proxy(request: NextRequest) {
   ) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/post-ai-application-security";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+  if (
+    pathname === "/bd/seo-in-core-software-system" ||
+    pathname === "/bd/seo-in-core-software-system/"
+  ) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/seo-in-core-software-system";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -121,8 +136,13 @@ export const config = {
     "/bd/web-design",
     "/post-ai-application-security",
     "/bd/post-ai-application-security",
+    "/seo-in-core-software-system",
+    "/bd/seo-in-core-software-system",
     "/aas",
     "/us/aas",
     "/bd/aas",
+    "/seo",
+    "/us/seo",
+    "/bd/seo",
   ],
 };

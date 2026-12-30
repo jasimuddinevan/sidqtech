@@ -19,12 +19,12 @@ import {
   ScrollReveal,
 } from "@/components/ScrollReveal";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
-import { ChapterFrame, ChapterRail, ScrollyPillars } from "@/components/ScrollyEngine";
+import { ChapterFrame, ScrollyPillars } from "@/components/ScrollyEngine";
 import { InteractiveCard } from "@/components/InteractiveCard";
 import { StickyStack, StickyStackCard } from "@/components/StickyStack";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
-import { AuditForm, AuditModal } from "@/components/AuditModal";
+import { AuditModal } from "@/components/AuditModal";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { MetaCreativeFunnel } from "@/components/MetaCreativeFunnel";
 import { ClientReferencesSticky, RoadmapStickyBand } from "@/components/MetaStickySections";
@@ -34,17 +34,6 @@ interface MetaAdsPageProps {
 }
 
 const SPARK_BARS = [28, 36, 31, 48, 44, 59, 64, 72, 68, 86, 92, 100];
-
-const META_CHAPTERS = [
-  { id: "hero", label: "Overview" },
-  { id: "system", label: "Approach" },
-  { id: "engine", label: "Method" },
-  { id: "creative-funnel", label: "Creative" },
-  { id: "calculator", label: "Economics" },
-  { id: "case-studies", label: "Work" },
-  { id: "process", label: "Timeline" },
-  { id: "book-audit", label: "Contact" },
-];
 
 export function MetaAdsPage({ region }: MetaAdsPageProps) {
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
@@ -66,7 +55,6 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
         activePage="meta-ads"
         onBookAudit={() => setAuditOpen(true)}
       />
-      <ChapterRail items={META_CHAPTERS} />
 
       <main>
         {/* ================= HERO (3D Signal Topology) ================= */}
@@ -436,54 +424,119 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
         {/* ================= 90-DAY EXECUTION TIMELINE (Sticky Scrubbed Focus) ================= */}
         <RoadmapStickyBand />
 
-        {/* ================= FAQ ================= */}
-        <section id="faq" className="chapter-indigo relative scroll-mt-24 overflow-hidden py-24 sm:py-28">
-          <SectionBackdrop theme="indigo" texture="grid-dark" />
-          <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <h2
-                id="meta-faq-heading"
-                className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl"
-              >
-                Common questions.
-              </h2>
-            </ScrollReveal>
-
-            <div className="faq-accordion mt-10 space-y-3" aria-labelledby="meta-faq-heading">
-              {META_FAQS.map((faq, idx) => (
-                <details key={faq.question} open={idx === 0}>
-                  <summary className="text-[15px] font-medium text-white sm:text-base">{faq.question}</summary>
-                  <div className="px-5 pb-5 pl-[3.15rem] text-sm leading-[1.68] text-[#dbd9d1]">
-                    {faq.answer}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= CONTACT / REVIEW ================= */}
+        {/* ================= CONTACT / REVIEW CTA ================= */}
         <section
           id="book-audit"
           className="chapter-teal relative scroll-mt-24 overflow-hidden py-24 sm:py-28"
         >
-          <SectionBackdrop theme="aurora" texture="dot-dark" />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="liquid-glass-card rounded-xl p-7 sm:p-10 lg:p-14">
-              <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-5">
-                  <h2 className="font-display text-3xl font-semibold tracking-[-0.028em] text-white sm:text-4xl">
-                    Request an account review.
+          <SectionBackdrop theme="teal" texture="dot-dark" />
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0.01, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="liquid-glass-card rounded-2xl border border-white/12 p-7 sm:p-11 lg:p-14"
+            >
+              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                <div className="lg:col-span-7">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f3d587] sm:text-sm">
+                    Contribution-Margin Paid Social
+                  </p>
+                  <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.03em] leading-[1.1] text-white sm:text-4xl lg:text-[2.65rem]">
+                    Let&apos;s audit your Meta Ads account{" "}
+                    <span className="text-[#f3d587]">
+                      and scale real net contribution margin.
+                    </span>
                   </h2>
-                  <p className="mt-4 text-sm leading-[1.68] text-[#dbd9d1] sm:text-base">
-                    Share your storefront and monthly Meta spend. We will reply with a practical
-                    diagnostic covering wasted spend, signal loss, and next-step priorities.
+                  <p className="mt-4 max-w-xl text-base leading-[1.7] text-[#dcdad2]">
+                    Share your storefront and monthly ad spend in a quick scoping window. We locate
+                    wasted audience overlap, weak CAPI match signals, and creative fatigue holding
+                    back profitable scale.
+                  </p>
+
+                  <p className="mt-6 text-xs text-stone-300">
+                    Free account diagnostic within 24 hours
+                    <span aria-hidden="true" className="mx-2 text-[#f3d587]">
+                      ·
+                    </span>
+                    Optional 20-min strategy walkthrough right after submit
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-white/10 bg-[#070812]/85 p-5 sm:p-7 lg:col-span-7">
-                  <AuditForm />
+                <div className="lg:col-span-5">
+                  <div className="rounded-xl border border-white/12 bg-white/[0.04] p-6 sm:p-8">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
+                      Confidential Account Scoping
+                    </p>
+                    <h3 className="mt-2 font-display text-xl font-semibold text-white">
+                      Request an Account Review
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#c8c5bc]">
+                      Share your basic storefront and spend details first—then optionally choose a
+                      walkthrough slot inside the same window.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setAuditOpen(true)}
+                      className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-6 py-4 text-sm font-semibold text-[#050508] transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                    >
+                      <span>Start Account Review</span>
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <p className="mt-3.5 text-center text-[11px] text-stone-400">
+                      Zero obligation · No lock-in retainers
+                    </p>
+                  </div>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ================= FAQ ================= */}
+        <section
+          id="faq"
+          className="chapter-indigo relative scroll-mt-24 overflow-hidden border-t border-white/8 py-24 sm:py-28"
+        >
+          <SectionBackdrop theme="indigo" texture="grid-dark" />
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+              <div className="lg:sticky lg:top-28 lg:col-span-4">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f3d587] sm:text-sm">
+                  Rules &amp; Questions
+                </p>
+                <h2
+                  id="meta-faq-heading"
+                  className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl"
+                >
+                  Common questions.
+                </h2>
+                <p className="mt-3 text-base leading-[1.7] text-[#c8c5bc]">
+                  Clear answers on ad-account ownership, tracking integrity, creative sprints, and
+                  pacing minimums.
+                </p>
+              </div>
+
+              <div
+                className="faq-accordion faq-hairline lg:col-span-8"
+                aria-labelledby="meta-faq-heading"
+              >
+                {META_FAQS.map((faq, idx) => (
+                  <details key={faq.question} open={idx === 0}>
+                    <summary className="text-[15px] font-medium text-white sm:text-base">
+                      {faq.question}
+                    </summary>
+                    <div className="pb-5 pl-[2.05rem] pr-3 text-sm leading-[1.7] text-[#dbd9d1]">
+                      {faq.answer}
+                    </div>
+                  </details>
+                ))}
               </div>
             </div>
           </div>
@@ -498,7 +551,12 @@ export function MetaAdsPage({ region }: MetaAdsPageProps) {
         onClose={() => setSelectedStudy(null)}
         onBookAudit={() => setAuditOpen(true)}
       />
-      <AuditModal open={auditOpen} onClose={() => setAuditOpen(false)} />
+      <AuditModal
+        open={auditOpen}
+        onClose={() => setAuditOpen(false)}
+        title="Request an Account Review"
+        subtitle="Confidential Meta Ads and margin audit delivered within one business day."
+      />
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage?: "home" | "meta-ads" | "web-design" | "aas" | "docs";
+  activePage?: "home" | "meta-ads" | "web-design" | "aas" | "seo" | "docs";
   onBookAudit?: () => void;
 }
 
@@ -84,6 +84,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
   const aasHref = localizedPath(region, "/post-ai-application-security");
+  const seoHref = localizedPath(region, "/seo-in-core-software-system");
 
   const productColumns: readonly MegaColumn[] = [
     {
@@ -106,7 +107,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       rowOneTitle: "All Products",
       rowOne: [
         { label: "Meta Ads", href: metaHref },
-        { label: "Architectural SEO", href: `${homeHref}#software-seo` },
+        { label: "Architectural SEO", href: seoHref },
         { label: "Web Engineering", href: webHref },
         { label: "AAS - AI-Proof Application Security", href: aasHref },
       ],

@@ -12,6 +12,11 @@ export const ALLOWED_SPEND_TIERS = [
   "Multi-Tenant / FinTech",
   "AI Agent / RAG Stack",
   "Enterprise Custom",
+  "Next.js / React Stack",
+  "Custom SaaS Platform",
+  "Shopify / Headless Commerce",
+  "WordPress / Legacy CMS",
+  "Enterprise Multi-Region",
 ] as const;
 
 type SpendTier = (typeof ALLOWED_SPEND_TIERS)[number];

@@ -13,6 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 interface TriPracticeSystemProps {
   metaHref: string;
   webHref: string;
+  seoHref: string;
   onRequestSeoReview: () => void;
 }
 
@@ -64,12 +65,12 @@ const SEO_SHORT_LABELS: Record<string, string> = {
 export function TriPracticeSystem({
   metaHref,
   webHref,
+  seoHref,
   onRequestSeoReview,
 }: TriPracticeSystemProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastIdxRef = useRef(0);
@@ -114,7 +115,7 @@ export function TriPracticeSystem({
             trigger: section,
             start: "top 88%",
             end: "top 16%",
-            scrub: 0.5,
+            scrub: 0.85,
           },
         }
       );
@@ -130,8 +131,8 @@ export function TriPracticeSystem({
 
       const tl = gsap.timeline({ paused: true });
       const transitions = [
-        { from: 0, to: 1, start: 0.22, dur: 0.16 },
-        { from: 1, to: 2, start: 0.62, dur: 0.16 },
+        { from: 0, to: 1, start: 0.16, dur: 0.26 },
+        { from: 1, to: 2, start: 0.56, dur: 0.26 },
       ];
       transitions.forEach(({ from, to, start, dur }) => {
         if (slides[from]) {
@@ -155,19 +156,16 @@ export function TriPracticeSystem({
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=1950",
+        end: "+=2200",
         pin: true,
-        scrub: 0.55,
+        scrub: 1.0,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = p < 0.3 ? 0 : p < 0.7 ? 1 : 2;
+          const idx = p < 0.29 ? 0 : p < 0.69 ? 1 : 2;
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveIndex(idx);
-          }
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleY(${p})`;
           }
         },
       });
@@ -318,32 +316,17 @@ export function TriPracticeSystem({
           </div>
         </div>
 
-        {/* Hairline Index Rows (with vertical pinned scroll bar) + Equal-Height Shared Stage */}
+        {/* Hairline Index Rows + Equal-Height Shared Stage */}
         <div
           id="software-seo"
           className="mt-8 grid scroll-mt-24 gap-8 border-t border-stone-900/14 pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-10"
         >
           <div
             id="web-design"
-            className="relative flex flex-col justify-between pl-5 lg:col-span-5 lg:h-[32.5rem]"
+            className="relative flex flex-col justify-between lg:col-span-5 lg:h-[32.5rem]"
             role="tablist"
             aria-label="Core practices"
           >
-            {/* Vertical sticky scroll progress track matching OperatingTheatre */}
-            <div
-              aria-hidden="true"
-              className="absolute bottom-4 left-0 top-4 w-[2px] rounded-full bg-stone-900/12"
-            >
-              <div
-                ref={progressBarRef}
-                style={{
-                  transform: `scaleY(${(activeIndex + 1) / PRACTICES.length})`,
-                  transformOrigin: "top",
-                }}
-                className="h-full w-full rounded-full bg-[#9a6b16] transition-transform duration-150 lg:transition-none"
-              />
-            </div>
-
             {PRACTICES.map((item) => {
               const active = activePractice === item.id;
               return (
@@ -353,14 +336,14 @@ export function TriPracticeSystem({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActivePractice(item.id)}
-                  className={`group relative flex flex-1 flex-col justify-center w-full border-b border-stone-900/12 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
+                  className={`group relative flex flex-1 flex-col justify-center w-full border-b border-stone-900/12 py-5 text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
                     active ? "opacity-100" : "opacity-60 hover:opacity-95"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="practice-active-bar"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                       className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#9a6b16]"
                       aria-hidden="true"
                     />
@@ -496,7 +479,7 @@ export function TriPracticeSystem({
                           title={layer.title}
                           aria-label={layer.title}
                           onClick={() => setSeoLayerId(layer.id)}
-                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 font-sans text-[11.5px] font-medium transition backdrop-blur-sm ${
+                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 font-sans text-[11.5px] font-medium transition-all duration-500 ease-out backdrop-blur-sm ${
                             selected
                               ? "border-[#f2dca2]/55 bg-[#f2dca2]/14 text-[#f2dca2]"
                               : "border-white/12 bg-white/[0.05] text-stone-200/85 hover:border-white/25 hover:bg-white/[0.09]"
@@ -542,9 +525,13 @@ export function TriPracticeSystem({
                   </div>
 
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-                    <p className="font-sans text-[12px] text-stone-300/85">
-                      Dedicated SEO practice page launching next.
-                    </p>
+                    <Link
+                      href={seoHref}
+                      className="inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-[#f2dca2] underline underline-offset-4 transition-colors duration-300 hover:text-white"
+                    >
+                      <span>Explore Core Software SEO</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                     <button
                       type="button"
                       onClick={onRequestSeoReview}

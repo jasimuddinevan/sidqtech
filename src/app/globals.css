@@ -1065,8 +1065,11 @@ input[type="range"].vx-slider:focus-visible {
 }
 
 /* Borders & primary inverted buttons in light mode */
+:root[data-theme="light"] .border-amber-300\/60,
+:root[data-theme="light"] .border-amber-300\/50,
 :root[data-theme="light"] .border-amber-300\/45,
 :root[data-theme="light"] .border-amber-300\/35,
+:root[data-theme="light"] .border-amber-300\/30,
 :root[data-theme="light"] .border-amber-300\/25 {
   border-color: rgba(154, 107, 22, 0.42) !important;
 }

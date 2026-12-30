@@ -76,6 +76,7 @@ export function HomePage({ region }: HomePageProps) {
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
   const aasHref = localizedPath(region, "/post-ai-application-security");
+  const seoHref = localizedPath(region, "/seo-in-core-software-system");
 
   return (
     <div className="min-h-dvh bg-[#080808] text-[#faf9f6]">
@@ -256,6 +257,7 @@ export function HomePage({ region }: HomePageProps) {
         <TriPracticeSystem
           metaHref={metaHref}
           webHref={webHref}
+          seoHref={seoHref}
           onRequestSeoReview={() => setAuditOpen(true)}
         />
 

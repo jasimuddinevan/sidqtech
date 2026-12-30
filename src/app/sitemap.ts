@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/us/web-design", priority: 0.85 },
     { path: "/post-ai-application-security", priority: 0.9 },
     { path: "/us/post-ai-application-security", priority: 0.9 },
+    { path: "/seo-in-core-software-system", priority: 0.9 },
+    { path: "/us/seo-in-core-software-system", priority: 0.9 },
     { path: "/docs", priority: 0.85 },
     ...getAllDocsArticles().map((article) => ({
       path: `/docs/${article.slug}`,

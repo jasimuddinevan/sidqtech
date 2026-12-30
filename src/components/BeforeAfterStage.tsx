@@ -119,7 +119,6 @@ export function BeforeAfterStage() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bridgeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const afterRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -149,7 +148,7 @@ export function BeforeAfterStage() {
             trigger: section,
             start: "top 88%",
             end: "top 16%",
-            scrub: 0.5,
+            scrub: 0.85,
           },
         }
       );
@@ -174,9 +173,9 @@ export function BeforeAfterStage() {
 
       const tl = gsap.timeline({ paused: true });
       const stops = [
-        { from: 0, to: 1, start: 0.17, dur: 0.12 },
-        { from: 1, to: 2, start: 0.44, dur: 0.12 },
-        { from: 2, to: 3, start: 0.71, dur: 0.12 },
+        { from: 0, to: 1, start: 0.14, dur: 0.2 },
+        { from: 1, to: 2, start: 0.42, dur: 0.2 },
+        { from: 2, to: 3, start: 0.7, dur: 0.2 },
       ];
 
       stops.forEach(({ from, to, start, dur }) => {
@@ -217,19 +216,16 @@ export function BeforeAfterStage() {
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=2350",
+        end: "+=2550",
         pin: true,
-        scrub: 0.55,
+        scrub: 1.0,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = p < 0.23 ? 0 : p < 0.5 ? 1 : p < 0.77 ? 2 : 3;
+          const idx = p < 0.24 ? 0 : p < 0.52 ? 1 : p < 0.8 ? 2 : 3;
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveIndex(idx);
-          }
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${p})`;
           }
         },
       });
@@ -325,7 +321,7 @@ export function BeforeAfterStage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSelect(idx)}
-                    className={`rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    className={`rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                       active
                         ? "preserve-light border-[#f3d587]/65 bg-[#f3d587]/15 text-[#f3d587]"
                         : "border-white/12 bg-white/[0.03] text-[#dbd9d1] hover:border-white/28 hover:text-white"
@@ -338,23 +334,8 @@ export function BeforeAfterStage() {
             </div>
           </div>
 
-          {/* Continuous Horizontal Scroll Progress Rail */}
-          <div
-            aria-hidden="true"
-            className="mt-7 hidden h-[2px] w-full overflow-hidden rounded-full bg-white/10 lg:block"
-          >
-            <div
-              ref={progressBarRef}
-              style={{
-                transform: `scaleX(${(activeIndex + 1) / SCENARIOS.length})`,
-                transformOrigin: "left",
-              }}
-              className="h-full w-full rounded-full bg-[#f3d587]"
-            />
-          </div>
-
           {/* Unified Zero-Drag Side-by-Side Stage (desktop scrub-stacked, mobile clean vertical) */}
-          <div className="relative mt-6 lg:min-h-[24.5rem]">
+          <div className="relative mt-8 lg:min-h-[24.5rem]">
             {SCENARIOS.map((scenario, idx) => {
               const isActive = idx === activeIndex;
               return (

@@ -56,7 +56,7 @@ export function WhatHappensNextSection() {
               trigger: section,
               start: "top 68%",
               end: "center 42%",
-              scrub: 0.45,
+              scrub: 0.85,
             },
           }
         );
@@ -75,7 +75,7 @@ export function WhatHappensNextSection() {
             trigger: section,
             start: "top 66%",
             end: "center 40%",
-            scrub: 0.45,
+            scrub: 0.85,
           },
         }
       );

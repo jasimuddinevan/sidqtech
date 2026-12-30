@@ -68,7 +68,7 @@ export function OperatingModelSection() {
                     delay={idx * 0.06}
                     ariaPressed={selected}
                     onClick={() => setActiveId(pillar.id)}
-                    className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-all duration-200 sm:p-7 ${
+                    className={`flex h-full flex-col justify-between rounded-xl border p-6 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-7 ${
                       selected
                         ? "border-amber-300/50 bg-[#151513] opacity-100"
                         : "border-white/12 bg-[#111216] opacity-75 hover:border-white/25 hover:opacity-100"
@@ -112,7 +112,7 @@ export function OperatingModelSection() {
                   {selected && (
                     <motion.span
                       layoutId="framework-caret"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                       className="pointer-events-none mx-auto hidden h-3 w-[2px] bg-[#f3d587] lg:block"
                       aria-hidden="true"
                     />
@@ -128,10 +128,17 @@ export function OperatingModelSection() {
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0.01, y: 12 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+              }}
+              exit={{
+                opacity: 0.01,
+                y: -8,
+                transition: { duration: 0.24, ease: "easeIn" },
+              }}
               className="grid gap-4 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-3">
@@ -168,7 +175,7 @@ export function OperatingModelSection() {
           <div className="mt-6 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
             <motion.div
               animate={{ width: `${progressPct}%` }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="h-full bg-[#f3d587]"
             />
           </div>
@@ -188,7 +195,7 @@ export function OperatingModelSection() {
                   role="tab"
                   aria-selected={current}
                   onClick={() => setPhaseIdx(idx)}
-                  className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                  className={`rounded-xl border p-4 text-left transition-all duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                     current
                       ? "border-amber-300/45 bg-[#151513] text-white"
                       : "border-white/10 bg-[#111216] text-[#dbd9d1] hover:border-white/25"
@@ -221,10 +228,17 @@ export function OperatingModelSection() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.step}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0.01, y: 10 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                }}
+                exit={{
+                  opacity: 0.01,
+                  y: -8,
+                  transition: { duration: 0.24, ease: "easeIn" },
+                }}
                 className="grid gap-5 lg:grid-cols-12 lg:items-center"
               >
                 <p className="text-sm leading-[1.68] text-[#e5e3db] lg:col-span-6">
@@ -286,7 +300,7 @@ export function ProblemSolutionSection() {
                   aria-selected={active}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => setSelectedId(item.id)}
-                  className={`relative flex w-full items-start justify-between gap-4 overflow-hidden rounded-xl border p-5 text-left transition-all ${
+                  className={`relative flex w-full items-start justify-between gap-4 overflow-hidden rounded-xl border p-5 text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     active
                       ? "border-amber-300/50 bg-[#151513] text-white opacity-100"
                       : "border-white/10 bg-[#111216] text-[#dbd9d1] opacity-78 hover:border-white/25 hover:text-white hover:opacity-100"
@@ -295,7 +309,7 @@ export function ProblemSolutionSection() {
                   {active && (
                     <motion.span
                       layoutId="problem-indicator"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                       className="absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-[#f3d587]"
                       aria-hidden="true"
                     />
@@ -329,10 +343,17 @@ export function ProblemSolutionSection() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={current.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0.01, y: 12 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  exit={{
+                    opacity: 0.01,
+                    y: -8,
+                    transition: { duration: 0.24, ease: "easeIn" },
+                  }}
                   className="flex h-full flex-col justify-between"
                 >
                   <div>
@@ -549,7 +570,7 @@ export function ReportingContrastSection() {
                     role="tab"
                     aria-selected={view === "sidq"}
                     onClick={() => setView("sidq")}
-                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition-colors duration-500 ${
                       view === "sidq"
                         ? "preserve-light text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
@@ -558,7 +579,7 @@ export function ReportingContrastSection() {
                     {view === "sidq" && (
                       <motion.span
                         layoutId="reporting-toggle-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                         className="absolute inset-0 rounded bg-[#0d0e11]"
                         aria-hidden="true"
                       />
@@ -570,7 +591,7 @@ export function ReportingContrastSection() {
                     role="tab"
                     aria-selected={view === "typical"}
                     onClick={() => setView("typical")}
-                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`relative rounded px-3 py-1.5 text-xs font-semibold transition-colors duration-500 ${
                       view === "typical"
                         ? "preserve-light text-white"
                         : "text-[#494b52] hover:text-[#0d0e11]"
@@ -579,7 +600,7 @@ export function ReportingContrastSection() {
                     {view === "typical" && (
                       <motion.span
                         layoutId="reporting-toggle-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                         className="absolute inset-0 rounded bg-[#0d0e11]"
                         aria-hidden="true"
                       />
@@ -592,10 +613,17 @@ export function ReportingContrastSection() {
               <AnimatePresence mode="wait">
                 <motion.ul
                   key={view}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0.01, y: 12 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  exit={{
+                    opacity: 0.01,
+                    y: -8,
+                    transition: { duration: 0.24, ease: "easeIn" },
+                  }}
                   className="mt-6 space-y-4"
                 >
                   {(view === "sidq"

@@ -18,16 +18,10 @@ export function IndustriesMotionBand() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastIdxRef = useRef(0);
   const [activeId, setActiveId] = useState<string>(HOME_INDUSTRIES[0].id);
-
-  const activeIdx = Math.max(
-    0,
-    HOME_INDUSTRIES.findIndex((item) => item.id === activeId)
-  );
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -51,7 +45,7 @@ export function IndustriesMotionBand() {
             trigger: section,
             start: "top 88%",
             end: "top 18%",
-            scrub: 0.5,
+            scrub: 0.85,
           },
         }
       );
@@ -74,9 +68,9 @@ export function IndustriesMotionBand() {
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=2050",
+        end: "+=2250",
         pin: true,
-        scrub: 0.55,
+        scrub: 1.0,
         onUpdate: (self) => {
           const p = self.progress;
           applyFlexFromProgress(p);
@@ -84,9 +78,6 @@ export function IndustriesMotionBand() {
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveId(HOME_INDUSTRIES[idx].id);
-          }
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${p})`;
           }
         },
       });
@@ -147,23 +138,8 @@ export function IndustriesMotionBand() {
             </p>
           </div>
 
-          {/* Horizontal sticky scroll progress track */}
-          <div
-            aria-hidden="true"
-            className="mt-7 hidden h-[2px] w-full overflow-hidden rounded-full bg-stone-900/10 lg:block"
-          >
-            <div
-              ref={progressBarRef}
-              style={{
-                transform: `scaleX(${(activeIdx + 1) / HOME_INDUSTRIES.length})`,
-                transformOrigin: "left",
-              }}
-              className="h-full w-full rounded-full bg-[#9a6b16] transition-transform duration-150 lg:transition-none"
-            />
-          </div>
-
           {/* Desktop Expanding Accordion Panels — flexGrow driven directly by scroll */}
-          <div className="mt-6 hidden gap-3 lg:flex lg:min-h-[19rem]">
+          <div className="mt-8 hidden gap-3 lg:flex lg:min-h-[19rem]">
             {HOME_INDUSTRIES.map((ind, idx) => {
               const active = ind.id === activeId;
               const metrics = ind.primaryMetric.split("·").map((m) => m.trim());
@@ -194,13 +170,13 @@ export function IndustriesMotionBand() {
 
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity duration-300 ${
+                      className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity duration-500 ${
                         active ? "text-[#f3d587] opacity-100" : "text-[#5a5c62] opacity-70"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
+                        className={`h-1.5 w-1.5 rounded-full transition-colors duration-500 ${
                           active ? "bg-[#f3d587]" : "bg-[#9a6b16]/50"
                         }`}
                       />

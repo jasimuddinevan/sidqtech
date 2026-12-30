@@ -34,7 +34,7 @@ export function EditorialLedger() {
               trigger: section,
               start: "top 86%",
               end: "top 34%",
-              scrub: 0.5,
+              scrub: 0.85,
             },
           }
         );
@@ -54,7 +54,7 @@ export function EditorialLedger() {
               trigger: section,
               start: "top 72%",
               end: "center 45%",
-              scrub: 0.5,
+              scrub: 0.85,
             },
           }
         );

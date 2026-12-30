@@ -459,7 +459,6 @@ export function OperatingTheatre() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastIdxRef = useRef(0);
@@ -487,7 +486,7 @@ export function OperatingTheatre() {
             trigger: section,
             start: "top 88%",
             end: "top 16%",
-            scrub: 0.5,
+            scrub: 0.85,
           },
         }
       );
@@ -504,9 +503,9 @@ export function OperatingTheatre() {
       const tl = gsap.timeline({ paused: true });
       // Normalized 0..1 timeline with calm holds and continuous scrubbed cross-glides
       const transitions = [
-        { from: 0, to: 1, start: 0.17, dur: 0.13 },
-        { from: 1, to: 2, start: 0.44, dur: 0.13 },
-        { from: 2, to: 3, start: 0.71, dur: 0.13 },
+        { from: 0, to: 1, start: 0.14, dur: 0.2 },
+        { from: 1, to: 2, start: 0.42, dur: 0.2 },
+        { from: 2, to: 3, start: 0.7, dur: 0.2 },
       ];
       transitions.forEach(({ from, to, start, dur }) => {
         if (slides[from]) {
@@ -530,19 +529,16 @@ export function OperatingTheatre() {
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=2300",
+        end: "+=2500",
         pin: true,
-        scrub: 0.55,
+        scrub: 1.0,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = p < 0.235 ? 0 : p < 0.505 ? 1 : p < 0.775 ? 2 : 3;
+          const idx = p < 0.24 ? 0 : p < 0.52 ? 1 : p < 0.8 ? 2 : 3;
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveIndex(idx);
-          }
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleY(${p})`;
           }
         },
       });
@@ -602,22 +598,7 @@ export function OperatingTheatre() {
                 One continuous path from leak to scale.
               </h2>
 
-              <div className="relative mt-8 pl-6">
-                {/* Continuous vertical scroll progress track */}
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-2 left-0 top-2 w-[2px] rounded-full bg-white/10"
-                >
-                  <div
-                    ref={progressBarRef}
-                    style={{
-                      transform: `scaleY(${(activeIndex + 1) / STAGES.length})`,
-                      transformOrigin: "top",
-                    }}
-                    className="h-full w-full rounded-full bg-[#f3d587] transition-transform duration-150 lg:transition-none"
-                  />
-                </div>
-
+              <div className="mt-8">
                 <div className="space-y-4">
                   {STAGES.map((stage, idx) => {
                     const isActive = idx === activeIndex;

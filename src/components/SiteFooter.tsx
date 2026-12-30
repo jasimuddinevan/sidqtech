@@ -12,6 +12,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
   const aasHref = localizedPath(region, "/post-ai-application-security");
+  const seoHref = localizedPath(region, "/seo-in-core-software-system");
 
   return (
     <footer className="border-t border-white/10 bg-[#070709]">
@@ -40,6 +41,11 @@ export function SiteFooter({ region }: SiteFooterProps) {
                 <li>
                   <Link href={metaHref} className="transition hover:text-white">
                     Meta Ads
+                  </Link>
+                </li>
+                <li>
+                  <Link href={seoHref} className="transition hover:text-white">
+                    Architectural SEO
                   </Link>
                 </li>
                 <li>

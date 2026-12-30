@@ -17,7 +17,6 @@ export function OperatorSlideStack() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastIdxRef = useRef(0);
@@ -45,7 +44,7 @@ export function OperatorSlideStack() {
             trigger: section,
             start: "top 88%",
             end: "top 16%",
-            scrub: 0.5,
+            scrub: 0.85,
           },
         }
       );
@@ -61,8 +60,8 @@ export function OperatorSlideStack() {
 
       const tl = gsap.timeline({ paused: true });
       const transitions = [
-        { from: 0, to: 1, start: 0.2, dur: 0.2 },
-        { from: 1, to: 2, start: 0.6, dur: 0.2 },
+        { from: 0, to: 1, start: 0.16, dur: 0.26 },
+        { from: 1, to: 2, start: 0.56, dur: 0.26 },
       ];
       transitions.forEach(({ from, to, start, dur }) => {
         if (slides[from]) {
@@ -86,19 +85,16 @@ export function OperatorSlideStack() {
       const trigger = ScrollTrigger.create({
         trigger: pinEl,
         start: "top top",
-        end: "+=2100",
+        end: "+=2250",
         pin: true,
-        scrub: 0.6,
+        scrub: 1.0,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
-          const idx = p < 0.3 ? 0 : p < 0.7 ? 1 : 2;
+          const idx = p < 0.29 ? 0 : p < 0.69 ? 1 : 2;
           if (idx !== lastIdxRef.current) {
             lastIdxRef.current = idx;
             setActiveIndex(idx);
-          }
-          if (barRef.current) {
-            barRef.current.style.transform = `scaleY(${p})`;
           }
         },
       });
@@ -159,21 +155,8 @@ export function OperatorSlideStack() {
                 and shipped code directly.
               </p>
 
-              {/* Progress rail + jump controls */}
-              <div className="relative mt-9 space-y-3 pl-5">
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-1 left-0 top-1 w-[2px] rounded-full bg-stone-900/12"
-                >
-                  <div
-                    ref={barRef}
-                    style={{
-                      transform: `scaleY(${(activeIndex + 1) / LEADERSHIP_ROLES.length})`,
-                      transformOrigin: "top",
-                    }}
-                    className="h-full w-full rounded-full bg-[#9a6b16]"
-                  />
-                </div>
+              {/* Role jump controls */}
+              <div className="mt-9 space-y-3">
                 {LEADERSHIP_ROLES.map((item, idx) => {
                   const selected = idx === activeIndex;
                   return (

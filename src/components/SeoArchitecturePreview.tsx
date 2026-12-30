@@ -86,7 +86,7 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveId(layer.id)}
-                className={`relative rounded-xl border p-5 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
+                className={`relative rounded-xl border p-5 text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] ${
                   selected
                     ? "border-[#9a6b16]/55 bg-[#fffdf7] opacity-100 shadow-[0_12px_28px_-16px_rgba(154,107,22,0.3)]"
                     : "border-stone-900/10 bg-[#f6f4ef] opacity-75 hover:border-stone-900/22 hover:opacity-100"
@@ -95,7 +95,7 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
                 {selected && (
                   <motion.span
                     layoutId="seo-layer-rail"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    transition={{ type: "spring", stiffness: 210, damping: 28, mass: 0.9 }}
                     className="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-[#9a6b16]"
                     aria-hidden="true"
                   />
@@ -129,10 +129,17 @@ export function SeoArchitecturePreview({ onRequestReview }: SeoArchitecturePrevi
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0.01, y: 12 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              opacity: 0.01,
+              y: -8,
+              transition: { duration: 0.24, ease: "easeIn" },
+            }}
             className="grid gap-7 lg:grid-cols-12 lg:items-center"
           >
             {/* Left Engineering Scope */}
