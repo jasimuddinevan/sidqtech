@@ -75,7 +75,7 @@ export function HomePage({ region }: HomePageProps) {
 
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
-  const aasHref = localizedPath(region, "/aas");
+  const aasHref = localizedPath(region, "/post-ai-application-security");
 
   return (
     <div className="min-h-dvh bg-[#080808] text-[#faf9f6]">

@@ -11,7 +11,7 @@ export function SiteFooter({ region }: SiteFooterProps) {
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
-  const aasHref = localizedPath(region, "/aas");
+  const aasHref = localizedPath(region, "/post-ai-application-security");
 
   return (
     <footer className="border-t border-white/10 bg-[#070709]">

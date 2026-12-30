@@ -1516,10 +1516,14 @@ input[type="range"].vx-slider:focus-visible {
   color: #e6e4dc !important;
 }
 
-/* Ensure GuidedReviewForm selected spend chip keeps high contrast in light mode */
-:root[data-theme="light"] #book-audit button.preserve-light {
+/* Ensure GuidedReviewForm and Modal selection pills keep high contrast in light mode */
+:root[data-theme="light"] #book-audit button.preserve-light,
+:root[data-theme="light"] dialog.case-modal button.preserve-light {
   background-color: #0d0e11 !important;
   border-color: #0d0e11 !important;
+  color: #faf9f6 !important;
+}
+:root[data-theme="light"] dialog.case-modal button.preserve-light span {
   color: #faf9f6 !important;
 }
 :root[data-theme="light"] #problems button.preserve-light {

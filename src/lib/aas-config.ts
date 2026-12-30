@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 
 export const AAS_PAGE_METADATA: Metadata = {
-  title: "AAS — AI-Proof Application Security",
+  title: "Post-AI Application Security — AAS",
   description:
-    "AI-Proof Application Security: real adversarial testing in sandbox and guarded live environments with frontier AI models, 24-hour stress cycles, bottleneck decoding, and futureproof encryption.",
+    "Post-AI Application Security (AAS): real adversarial testing in sandbox and guarded live environments with frontier AI models, 24-hour stress cycles, bottleneck decoding, and futureproof encryption.",
   alternates: {
-    canonical: "/us/aas",
+    canonical: "/us/post-ai-application-security",
     languages: {
-      "en-US": "/us/aas",
-      "en-BD": "/us/aas",
-      "x-default": "/us/aas",
+      "en-US": "/us/post-ai-application-security",
+      "en-BD": "/us/post-ai-application-security",
+      "x-default": "/us/post-ai-application-security",
     },
   },
   openGraph: {
-    title: "AAS — AI-Proof Application Security | Sidq Tech",
+    title: "Post-AI Application Security (AAS) | Sidq Tech",
     description:
       "Futureproof security methodology testing your application under continuous AI attacks—then encrypting and hardening your system against post-AI threats.",
   },

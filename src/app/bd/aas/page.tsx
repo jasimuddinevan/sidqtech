@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-export default function BdAasRedirectPage() {
-  redirect("/us/aas");
+export default function LegacyBdAasRedirectPage() {
+  permanentRedirect("/us/post-ai-application-security");
 }

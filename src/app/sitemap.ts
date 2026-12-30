@@ -11,8 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/us/meta-ads", priority: 0.95 },
     { path: "/web-design", priority: 0.85 },
     { path: "/us/web-design", priority: 0.85 },
-    { path: "/aas", priority: 0.9 },
-    { path: "/us/aas", priority: 0.9 },
+    { path: "/post-ai-application-security", priority: 0.9 },
+    { path: "/us/post-ai-application-security", priority: 0.9 },
     { path: "/docs", priority: 0.85 },
     ...getAllDocsArticles().map((article) => ({
       path: `/docs/${article.slug}`,

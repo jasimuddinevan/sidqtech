@@ -23,6 +23,8 @@ interface ReviewPayload {
   spend: SpendTier;
   goal: string;
   source: string;
+  meetingSlot?: string;
+  meetingTimezone?: string;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -70,6 +72,10 @@ function validateBody(input: unknown): { data?: ReviewPayload; error?: string; i
   const spendRaw = typeof record.spend === "string" ? record.spend.trim() : "";
   const goal = typeof record.goal === "string" ? record.goal.trim().slice(0, 1500) : "";
   const source = typeof record.source === "string" ? record.source.trim().slice(0, 120) : "/";
+  const meetingSlot =
+    typeof record.meetingSlot === "string" ? record.meetingSlot.trim().slice(0, 120) : "";
+  const meetingTimezone =
+    typeof record.meetingTimezone === "string" ? record.meetingTimezone.trim().slice(0, 80) : "";
 
   if (name.length < 2 || name.length > 120) {
     return { error: "Please enter your full name." };
@@ -95,6 +101,8 @@ function validateBody(input: unknown): { data?: ReviewPayload; error?: string; i
       spend: spendRaw as SpendTier,
       goal,
       source: source || "/",
+      ...(meetingSlot ? { meetingSlot } : {}),
+      ...(meetingTimezone ? { meetingTimezone } : {}),
     },
   };
 }
@@ -120,18 +128,23 @@ export async function POST(request: Request) {
 
   // Compatible with custom webhooks, Google Sheets Apps Script, Zapier/Make, and Slack Incoming Webhooks
   const outboundPayload = {
-    event: "review_request",
+    event: data.meetingSlot ? "meeting_scheduled" : "review_request",
     brand: SITE.name,
     submittedAt,
     ...data,
     text: [
-      `*New Free Review Request — ${SITE.name}*`,
+      data.meetingSlot
+        ? `*Walkthrough Slot Booked — ${SITE.name}*`
+        : `*New Free Review Request — ${SITE.name}*`,
       `• *Name:* ${data.name}`,
       `• *Email:* ${data.email}`,
       `• *Website:* ${data.website}`,
-      `• *Monthly Spend:* ${data.spend}`,
+      `• *Scope / Spend:* ${data.spend}`,
       `• *Page:* ${data.source}`,
-      data.goal ? `• *Bottleneck:* ${data.goal}` : null,
+      data.meetingSlot
+        ? `• *Preferred Meeting Slot:* ${data.meetingSlot}${data.meetingTimezone ? ` (${data.meetingTimezone})` : ""}`
+        : null,
+      data.goal ? `• *Focus / Bottleneck:* ${data.goal}` : null,
     ]
       .filter(Boolean)
       .join("\n"),

@@ -1,8 +1,5 @@
-import { AasPage } from "@/components/AasPage";
-import { AAS_PAGE_METADATA } from "@/lib/aas-config";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata = AAS_PAGE_METADATA;
-
-export default function UsAasPage() {
-  return <AasPage region="us" />;
+export default function LegacyUsAasRedirectPage() {
+  permanentRedirect("/us/post-ai-application-security");
 }

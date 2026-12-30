@@ -9,10 +9,25 @@ import {
   type RegionCode,
 } from "@/lib/geo";
 
-const GEO_ROUTED_PATHS = new Set<string>(["/", "/meta-ads", "/web-design", "/aas"]);
+const GEO_ROUTED_PATHS = new Set<string>([
+  "/",
+  "/meta-ads",
+  "/web-design",
+  "/post-ai-application-security",
+]);
+
+const LEGACY_AAS_PATHS = new Set<string>(["/aas", "/us/aas", "/bd/aas"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+
+  // Permanent 308 redirect from legacy /aas shortcuts to canonical URL
+  if (LEGACY_AAS_PATHS.has(cleanPath)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/post-ai-application-security";
+    return NextResponse.redirect(targetUrl, 308);
+  }
 
   // Always send /bd/* specialty pages straight to /us/* until dedicated BD pages launch
   if (pathname === "/bd/meta-ads" || pathname === "/bd/meta-ads/") {
@@ -25,9 +40,12 @@ export function proxy(request: NextRequest) {
     targetUrl.pathname = "/us/web-design";
     return NextResponse.redirect(targetUrl, 307);
   }
-  if (pathname === "/bd/aas" || pathname === "/bd/aas/") {
+  if (
+    pathname === "/bd/post-ai-application-security" ||
+    pathname === "/bd/post-ai-application-security/"
+  ) {
     const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/aas";
+    targetUrl.pathname = "/us/post-ai-application-security";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -73,7 +91,7 @@ export function proxy(request: NextRequest) {
 
   const targetPath = localizedPath(
     resolvedRegion,
-    pathname as "/" | "/meta-ads" | "/web-design" | "/aas"
+    pathname as "/" | "/meta-ads" | "/web-design" | "/post-ai-application-security"
   );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;
@@ -95,5 +113,16 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/meta-ads", "/bd/meta-ads", "/web-design", "/bd/web-design"],
+  matcher: [
+    "/",
+    "/meta-ads",
+    "/bd/meta-ads",
+    "/web-design",
+    "/bd/web-design",
+    "/post-ai-application-security",
+    "/bd/post-ai-application-security",
+    "/aas",
+    "/us/aas",
+    "/bd/aas",
+  ],
 };

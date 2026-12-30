@@ -83,7 +83,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
   const webHref = localizedPath(region, "/web-design");
-  const aasHref = localizedPath(region, "/aas");
+  const aasHref = localizedPath(region, "/post-ai-application-security");
 
   const productColumns: readonly MegaColumn[] = [
     {
