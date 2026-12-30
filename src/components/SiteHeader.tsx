@@ -7,7 +7,6 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ScrollProgressBar } from "@/components/ScrollReveal";
 import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
@@ -279,8 +278,6 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
   return (
     <>
-      <ScrollProgressBar />
-
       <header
         onMouseLeave={scheduleCloseMenus}
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${

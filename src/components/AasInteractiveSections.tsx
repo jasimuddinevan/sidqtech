@@ -417,7 +417,7 @@ export function AiThreatVectorsSection() {
               </p>
             </div>
             <div className="lg:col-span-6">
-              <ThreatRadarChart activeIndex={activeIdx} />
+              <ThreatRadarChart activeIndex={activeIdx} onSelectIndex={handleSelect} />
             </div>
           </div>
 
@@ -823,7 +823,7 @@ export function AasAiOffenseSection() {
               ref={chartScaleRef}
               className="will-change-transform lg:col-span-7"
             >
-              <AiOffenseBarChart activeIndex={selectedIdx} />
+              <AiOffenseBarChart activeIndex={selectedIdx} onSelectIndex={handleSelect} />
             </div>
           </div>
         </div>
@@ -864,17 +864,17 @@ export function AasContinuous24hSection({ onCheck }: { onCheck?: () => void }) {
         const items = notesRef.current.querySelectorAll<HTMLElement>("[data-24h-note]");
         gsap.fromTo(
           items,
-          { y: 26, opacity: 0.2 },
+          { y: 20, opacity: 0.35 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.2,
+            stagger: 0.14,
             ease: "none",
             scrollTrigger: {
               trigger: notesRef.current,
-              start: "top 92%",
-              end: "top 58%",
-              scrub: 0.5,
+              start: "top 96%",
+              end: "top 78%",
+              scrub: 0.45,
             },
           }
         );

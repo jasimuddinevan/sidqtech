@@ -18,7 +18,6 @@ import {
   WhatIsAasSection,
 } from "@/components/AasInteractiveSections";
 import { AuditForm, AuditModal } from "@/components/AuditModal";
-import { ChapterRail } from "@/components/ScrollyEngine";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { SectionBackdrop } from "@/components/SectionBackdrop";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -27,19 +26,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 interface AasPageProps {
   region: RegionCode;
 }
-
-const AAS_CHAPTERS = [
-  { id: "hero", label: "Overview" },
-  { id: "why-it-matters", label: "Why It Matters" },
-  { id: "what-is-aas", label: "What Is AAS" },
-  { id: "compromise-vectors", label: "AI Exposure" },
-  { id: "sandbox-testing", label: "Sandbox & Live" },
-  { id: "ai-model-offense", label: "AI Offense" },
-  { id: "live-24h-testing", label: "24h Testing" },
-  { id: "decoding-vulnerabilities", label: "Decoding" },
-  { id: "futureproof-security", label: "Futureproof" },
-  { id: "book-audit", label: "Scope Review" },
-];
 
 const AAS_SCOPE_TIERS = [
   "Single App / MVP",
@@ -68,7 +54,6 @@ export function AasPage({ region }: AasPageProps) {
   return (
     <div className="min-h-dvh bg-[#050508] text-[#faf9f6]">
       <SiteHeader region={region} activePage="aas" onBookAudit={() => setAuditOpen(true)} />
-      <ChapterRail items={AAS_CHAPTERS} numbered={false} />
 
       <main>
         {/* ================= HERO + 3D GEODESIC DEFENSE CORE ================= */}

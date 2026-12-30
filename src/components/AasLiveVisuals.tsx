@@ -1,12 +1,37 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AasOpticalViewport } from "@/components/AasOpticalViewport";
 
-/* ---------- 1. Why It Matters: 3D Extruded Dual-Ribbon Escalation Chart ---------- */
+function OpticalStageCard({
+  title,
+  status,
+  heightClass,
+  children,
+}: {
+  title: string;
+  status: ReactNode;
+  heightClass: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="aas-3d-stage overflow-hidden rounded-2xl border border-white/10 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.82)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-1">
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
+          {title}
+        </span>
+        <span className="font-mono text-xs text-[#c8c5bc]">{status}</span>
+      </div>
+      <div className={`w-full ${heightClass}`}>{children}</div>
+    </div>
+  );
+}
+
+/* ---------- 1. Why It Matters: Single-Frame 3D Volumetric Escalation Chart ---------- */
 export function LiveEscalationChart() {
   return (
-    <div className="rounded-xl border border-stone-900/12 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(18,19,22,0.16)] sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-900/10 pb-3">
+    <div className="overflow-hidden rounded-2xl border border-stone-900/10 bg-white shadow-[0_22px_52px_-28px_rgba(18,19,22,0.16)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-900/8 px-5 py-3.5">
         <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#9a6b16]">
           Live Risk Telemetry
         </span>
@@ -16,7 +41,7 @@ export function LiveEscalationChart() {
         </span>
       </div>
 
-      <div className="h-[230px] w-full">
+      <div className="h-[255px] w-full px-1 pb-2 sm:h-[280px] sm:px-3">
         <AasOpticalViewport
           kind="escalation"
           ariaLabel="3D volumetric telemetry comparing surging AI attack capability against static defense ceiling"
@@ -27,155 +52,143 @@ export function LiveEscalationChart() {
   );
 }
 
-/* ---------- 2. What Is AAS: 3D Optical Injection Topology ---------- */
+/* ---------- 2. What Is AAS: Flush Borderless 3D Injection Topology ---------- */
 export function AasInjectionFlowGraph() {
   return (
-    <div className="liquid-glass-card overflow-hidden rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          AAS Injection Topology
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Continuous Loop</span>
-      </div>
-      <div className="aas-3d-stage h-[260px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="injection"
-          ariaLabel="3D optical topology of AAS security injection from Application through AI Probing and Loophole Decoding to Encrypted Core"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="AAS Injection Topology"
+      status="Continuous Loop"
+      heightClass="h-[275px] sm:h-[310px]"
+    >
+      <AasOpticalViewport
+        kind="injection"
+        ariaLabel="3D optical topology of AAS security injection from Application through AI Probing and Loophole Decoding to Encrypted Core"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 3. Compromise Vectors: 3D Volumetric Pentagon Threat Radar ---------- */
-export function ThreatRadarChart({ activeIndex = 0 }: { activeIndex?: number }) {
+/* ---------- 3. Compromise Vectors: Interactive 3D Threat Radar ---------- */
+export function ThreatRadarChart({
+  activeIndex = 0,
+  onSelectIndex,
+}: {
+  activeIndex?: number;
+  onSelectIndex?: (idx: number) => void;
+}) {
   return (
-    <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          Real-Time Attack Surface Radar
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Continuous AI Probes</span>
-      </div>
-      <div className="aas-3d-stage h-[270px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="radar"
-          activeIndex={activeIndex}
-          ariaLabel="3D five-axis attack surface radar tracking AI attack reach across API chaining, race bursts, prompt hijack, token replay, and origin drift"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="Real-Time Attack Surface Radar"
+      status="Continuous AI Probes"
+      heightClass="h-[285px] sm:h-[310px]"
+    >
+      <AasOpticalViewport
+        kind="radar"
+        activeIndex={activeIndex}
+        onSelectIndex={onSelectIndex}
+        ariaLabel="3D five-axis attack surface radar tracking AI attack reach across API chaining, race bursts, prompt hijack, token replay, and origin drift"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 4. Sandbox & Guarded Live: 3D Digital-Twin Containment Topology ---------- */
+/* ---------- 4. Sandbox & Guarded Live: Flush 3D Digital-Twin Topology ---------- */
 export function SandboxTwinFlowGraph() {
   return (
-    <div className="liquid-glass-card overflow-hidden rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          Sandbox &amp; Guarded Live Topology
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Zero Customer Mutation</span>
-      </div>
-      <div className="aas-3d-stage h-[260px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="sandbox"
-          ariaLabel="3D optical topology isolating production traffic and guarded live checks from real attack suites inside a sandbox twin"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="Sandbox & Guarded Live Topology"
+      status="Zero Customer Mutation"
+      heightClass="h-[275px] sm:h-[310px]"
+    >
+      <AasOpticalViewport
+        kind="sandbox"
+        ariaLabel="3D optical topology isolating production traffic and guarded live checks from real attack suites inside a sandbox twin"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 5. AI Model Offense: 3D Isometric Extruded Compute Pillars ---------- */
-export function AiOffenseBarChart({ activeIndex = 0 }: { activeIndex?: number }) {
+/* ---------- 5. AI Model Offense: Interactive 3D Isometric Compute Pillars ---------- */
+export function AiOffenseBarChart({
+  activeIndex = 0,
+  onSelectIndex,
+}: {
+  activeIndex?: number;
+  onSelectIndex?: (idx: number) => void;
+}) {
   return (
-    <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          AI Attack Compute Stream
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Frontier Payloads Active</span>
-      </div>
-      <div className="aas-3d-stage h-[240px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="offense"
-          activeIndex={activeIndex}
-          ariaLabel="3D isometric bar comparison of adaptive AI offensive depth versus static scanners across API logic, auth flows, concurrency, and LLM prompts"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="AI Attack Compute Stream"
+      status="Frontier Payloads Active"
+      heightClass="h-[260px] sm:h-[290px]"
+    >
+      <AasOpticalViewport
+        kind="offense"
+        activeIndex={activeIndex}
+        onSelectIndex={onSelectIndex}
+        ariaLabel="3D isometric bar comparison of adaptive AI offensive depth versus static scanners across API logic, auth flows, concurrency, and LLM prompts"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 6. 24-Hour Live Assault: 3D Extruded 24h Stress Telemetry Chart ---------- */
+/* ---------- 6. 24-Hour Live Assault: Edge-to-Edge 3D 24h Stress Chart ---------- */
 export function Continuous24hStreamChart() {
   return (
-    <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          24-Hour Stress Telemetry
-        </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#c8c5bc]">
+    <OpticalStageCard
+      title="24-Hour Stress Telemetry"
+      status={
+        <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#f3d587] animate-pulse" aria-hidden="true" />
           <span>Continuous Live Stress</span>
         </span>
-      </div>
-      <div className="aas-3d-stage h-[245px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="stress24h"
-          ariaLabel="3D volumetric telemetry chart tracking adversarial concurrency and edge state probes across a 24-hour stress cycle"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+      }
+      heightClass="h-[260px] sm:h-[290px]"
+    >
+      <AasOpticalViewport
+        kind="stress24h"
+        ariaLabel="3D volumetric telemetry chart tracking adversarial concurrency and edge state probes across a 24-hour stress cycle"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 7. Decoding Vulnerabilities: 3D Live Exploit Trace Topology ---------- */
+/* ---------- 7. Decoding Vulnerabilities: Flush 3D Exploit Trace Topology ---------- */
 export function DecodedCallFlowGraph({ traceIndex }: { traceIndex: number }) {
   return (
-    <div className="liquid-glass-card overflow-hidden rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          Live Exploit Trace Graph
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Root-Cause Isolation</span>
-      </div>
-      <div className="aas-3d-stage h-[230px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="trace"
-          activeIndex={traceIndex}
-          ariaLabel="3D exploit trace visualization isolating exact request path, unlocked loophole, and sealed remediation fix"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="Live Exploit Trace Graph"
+      status="Root-Cause Isolation"
+      heightClass="h-[250px] sm:h-[280px]"
+    >
+      <AasOpticalViewport
+        kind="trace"
+        activeIndex={traceIndex}
+        ariaLabel="3D exploit trace visualization isolating exact request path, unlocked loophole, and sealed remediation fix"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }
 
-/* ---------- 8. Futureproof Security: 3D Extruded Fortification Curve ---------- */
+/* ---------- 8. Futureproof Security: Flush 3D Fortification Curve ---------- */
 export function HardeningResilienceChart() {
   return (
-    <div className="liquid-glass-card rounded-xl border border-white/12 bg-[#111216] p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f3d587]">
-          Futureproof Fortification Curve
-        </span>
-        <span className="font-mono text-xs text-[#c8c5bc]">Real-Time Product Strength</span>
-      </div>
-      <div className="aas-3d-stage h-[230px] w-full rounded-lg border border-white/10">
-        <AasOpticalViewport
-          kind="hardening"
-          ariaLabel="3D volumetric defense curve showing protection climbing from Baseline through Encrypted and Logic Locked to AI-Proof while exploit surface drops"
-          buttonTone="dark"
-        />
-      </div>
-    </div>
+    <OpticalStageCard
+      title="Futureproof Fortification Curve"
+      status="Real-Time Product Strength"
+      heightClass="h-[250px] sm:h-[275px]"
+    >
+      <AasOpticalViewport
+        kind="hardening"
+        ariaLabel="3D volumetric defense curve showing protection climbing from Baseline through Encrypted and Logic Locked to AI-Proof while exploit surface drops"
+        buttonTone="dark"
+      />
+    </OpticalStageCard>
   );
 }

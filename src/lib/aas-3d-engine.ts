@@ -17,9 +17,13 @@ export interface OpticalRenderState {
   height: number;
   time: number;
   progress: number;
-  tilt: number;
+  tiltX: number;
+  tiltY: number;
   active: number;
+  activeSmooth: number;
+  pulse: number;
   inspectX: number | null;
+  hoveredIdx: number | null;
   isLight: boolean;
 }
 
@@ -108,7 +112,7 @@ const LIGHT_HERO_PALETTE: Palette = {
 };
 
 const TAU = Math.PI * 2;
-const { sin, cos, PI, min, max, round } = Math;
+const { sin, cos, PI, min, max, round, hypot } = Math;
 
 const clamp01 = (x: number) => min(1, max(0, x));
 const arr = <T,>(n: number, fn: (idx: number) => T): T[] =>
@@ -128,10 +132,105 @@ function createProjector(x: number, y: number, r: number, a: number, e = 0.44): 
   ];
 }
 
+function getTopologyNodes(kind: "injection" | "sandbox" | "trace", active: number, pal: Palette) {
+  const traceNames = [
+    ["Report export", "Workspace trust", "Tenant guard"],
+    ["Billing redeem", "Non-lock read", "Atomic DB lock"],
+    ["Assistant call", "Flat privileges", "Tool isolation"],
+  ][max(0, min(2, active))];
+
+  if (kind === "trace") {
+    return [
+      [0.16, 0.5, traceNames[0], pal.blue],
+      [0.5, 0.5, traceNames[1], pal.red],
+      [0.84, 0.5, traceNames[2], pal.mint],
+    ] as [number, number, string, string][];
+  }
+  if (kind === "sandbox") {
+    return [
+      [0.18, 0.25, "Production", pal.mint],
+      [0.18, 0.72, "Guarded live", pal.blue],
+      [0.53, 0.48, "Sandbox twin", pal.gold],
+      [0.85, 0.48, "Attack suite", pal.red],
+    ] as [number, number, string, string][];
+  }
+  return [
+    [0.14, 0.48, "Application", pal.blue],
+    [0.5, 0.235, "AI stress probe", pal.gold],
+    [0.5, 0.71, "Decode flaws", pal.red],
+    [0.86, 0.48, "Encrypted core", pal.mint],
+  ] as [number, number, string, string][];
+}
+
+function getRadarGeometry(W: number, H: number) {
+  const x = W * 0.5;
+  const y = H * 0.48;
+  const R = min(W * 0.345, H * 0.42);
+  const pt = (angle: number, rad: number, z = 0): Pt2 => [
+    x + sin(angle) * rad * R,
+    y - cos(angle) * rad * R * 0.7 - z,
+  ];
+  return { x, y, R, pt };
+}
+
 /**
- * Shared 2D Canvas 3D Optical Drawing Helper & Scene Renderer
- * Adapted directly from Sidq-AAS-Pro-3D optics scenes with theme awareness.
+ * Hit-tests interactive targets inside radar, pillar bars, and 3D node topologies
+ * so cursor hovers and clicks can drive bidirectional card synchronization.
  */
+export function hitTestOpticalScene(
+  kind: OpticalSceneKind,
+  W: number,
+  H: number,
+  px: number | null,
+  py: number | null
+): number | null {
+  if (px === null || py === null || !W || !H) return null;
+
+  if (kind === "radar") {
+    const { R, pt } = getRadarGeometry(W, H);
+    const threshold = max(36, R * 0.42);
+    let best: number | null = null;
+    let bestDist = Infinity;
+    for (let k = 0; k < 5; k++) {
+      const ang = (k * TAU) / 5;
+      const tip = pt(ang, 0.92, 12);
+      const lbl = pt(ang, 1.3, 11);
+      const d = min(hypot(px - tip[0], py - tip[1]), hypot(px - lbl[0], py - lbl[1]));
+      if (d < threshold && d < bestDist) {
+        best = k;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  if (kind === "offense") {
+    if (py < 24 || py > H - 10) return null;
+    const colW = W / 4;
+    const idx = Math.floor(px / colW);
+    return idx >= 0 && idx < 4 ? idx : null;
+  }
+
+  if (kind === "injection" || kind === "sandbox" || kind === "trace") {
+    const nodes = getTopologyNodes(kind, 0, DARK_PALETTE);
+    const narrow = W < 615;
+    const scale = min(narrow ? 24 : 44, W / 13);
+    const threshold = max(40, scale * 1.9);
+    let best: number | null = null;
+    let bestDist = Infinity;
+    nodes.forEach(([u, v], j) => {
+      const d = hypot(px - u * W, py - v * H);
+      if (d < threshold && d < bestDist) {
+        best = j;
+        bestDist = d;
+      }
+    });
+    return best;
+  }
+
+  return null;
+}
+
 class OpticalBrush {
   constructor(
     private ctx: CanvasRenderingContext2D,
@@ -267,18 +366,8 @@ class OpticalBrush {
       this.path([mixPt(top[j], base[j], 0.84), mixPt(top[k], base[k], 0.84)], `${c}83`, 0.7);
       this.path([top[j], base[j]], `${c}cd`, 1);
     }
-    this.path(
-      top,
-      `${c}ef`,
-      1,
-      this.ramp(top[0], top[2], this.pal.white, c, "#0d1628", c)
-    );
-    this.path(
-      rim,
-      "#020b1890",
-      0.8,
-      this.ramp(top[3], top[1], `${c}90`, fill, fill, `${c}a8`)
-    );
+    this.path(top, `${c}ef`, 1, this.ramp(top[0], top[2], this.pal.white, c, "#0d1628", c));
+    this.path(rim, "#020b1890", 0.8, this.ramp(top[3], top[1], `${c}90`, fill, fill, `${c}a8`));
     this.path([top[3], top[0], top[1]], "#ffffff9a", 0.75);
     return top;
   }
@@ -304,16 +393,17 @@ class OpticalBrush {
 }
 
 function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRenderState, pal: Palette) {
-  const { width: W, height: H, time, progress: p, tilt, isLight } = st;
+  const { width: W, height: H, time, progress: p, tiltX, tiltY, pulse, isLight } = st;
   const r = min(W / 2.38, H / 2.06);
   const x = W / 2;
   const y = H * 0.62 + sin(time * 0.85) * 3;
-  const a = 0.65 + p * 0.8 + tilt * 0.38 + 0.09 * sin(time * 0.37);
-  const proj = createProjector(x, y, r, a, 0.43 + p * 0.2);
+  const a = 0.65 + p * 0.8 + tiltX * 0.42 + 0.09 * sin(time * 0.37);
+  const elev = max(0.28, min(0.76, 0.43 + p * 0.2 + tiltY * 0.14));
+  const proj = createProjector(x, y, r, a, elev);
 
   b.glow([x, y - r * 0.25], r * 1.12, isLight ? "#245bdb18" : "#30528d65");
   for (let j = 0; j < 390; j++) {
-    ctx.globalAlpha = (isLight ? 0.22 : 0.45) + 0.28 * sin(time + j);
+    ctx.globalAlpha = (isLight ? 0.2 : 0.42) + 0.26 * sin(time + j);
     b.dot(
       [W * (0.5 + 0.5 * sin(j * 34.57)), H * (0.5 + 0.5 * cos(j * 67.13))],
       0.45 + (j % 4) * 0.2,
@@ -326,7 +416,7 @@ function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRen
     arr(91, (j) => proj(radius * cos(start + (span * j) / 90), radius * sin(start + (span * j) / 90), z));
 
   b.disk(proj, 1.02, -0.155, pal.blue);
-  b.ticks(proj, 1.12, 160, `${pal.blue}9d`, -0.15);
+  b.ticks(proj, 1.12, 160, `${pal.blue}5a`, -0.15);
 
   for (let k = 0; k < 4; k++) {
     b.path(arc(0.82 + 0.075 * k, -0.15), `${pal.blue}40`, 1);
@@ -381,9 +471,10 @@ function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRen
     }
   }
 
+  const pulseSurge = pulse < 1.3 ? max(0, 1 - pulse / 1.3) : 0;
   const center = proj(0, 0, zTop + 0.04);
   b.block(proj, 0.25, zTop, 0.036, pal.gold, pal.chipDie);
-  b.glow(center, r * 0.37, isLight ? "#9a6b1633" : "#ffcc603d");
+  b.glow(center, r * (0.37 + pulseSurge * 0.24), isLight ? "#9a6b1633" : "#ffcc603d");
 
   ctx.save();
   ctx.translate(center[0], center[1]);
@@ -403,7 +494,7 @@ function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRen
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, rr, PI, TAU);
-  ctx.ellipse(x, y, rr, rr * (0.43 + p * 0.2), 0, 0, PI);
+  ctx.ellipse(x, y, rr, rr * elev, 0, 0, PI);
   ctx.closePath();
   ctx.clip();
   const glass = ctx.createRadialGradient(x, y, rr * 0.38, x, y, rr);
@@ -431,9 +522,22 @@ function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRen
       const pt = dome(u, v);
       const next = dome(nxt, v);
       const peak = dome((u + nxt) / 2, d);
-      b.path([pt, next, peak, pt], `${pal.blue}39`, 0.56);
-      if ((k + j) % 5 === 0) b.dot(pt, 1.1, isLight ? "#1d4ed855" : "#bdeaff9a");
+      b.path([pt, next, peak, pt], `${pal.blue}32`, 0.52);
+      if ((k + j) % 5 === 0) b.dot(pt, 1.05, isLight ? "#1d4ed850" : "#bdeaff88");
     }
+  }
+
+  // Click-triggered radial shockwave sweeping over the dome latitude
+  if (pulseSurge > 0.01) {
+    const shockAng = (1 - pulseSurge) * (PI * 0.48);
+    ctx.globalAlpha = pulseSurge * 0.85;
+    b.path(
+      arc(R * cos(shockAng), R * sin(shockAng), -a, PI),
+      pal.gold,
+      2.2
+    );
+    b.path(arc(R * (1 + (1 - pulseSurge) * 0.24), -0.05), pal.mint, 1.3);
+    ctx.globalAlpha = 1;
   }
 
   const scan = (time * 0.13 + p * 0.8) % 1;
@@ -468,12 +572,13 @@ function drawHero(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRen
 }
 
 function drawChart(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRenderState, pal: Palette) {
-  const { kind, width: W, height: H, progress: p, inspectX } = st;
+  const { kind, width: W, height: H, time, progress: p, inspectX } = st;
   const light = kind === "escalation";
   const clock = kind === "stress24h";
   const ink = light ? "#4d5b67" : pal.ink;
   const c = light ? "#ae391d" : clock ? pal.gold : pal.mint;
   const d = light ? "#4064a1" : clock ? pal.blue : pal.red;
+  const breathe = 1 + 0.22 * sin(time * 2.4);
 
   const seriesA = light
     ? arr(8, (j) => round(28 + 9 * j + 6 * sin(0.65 * j)))
@@ -566,7 +671,7 @@ function drawChart(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRe
       0.8,
       `${col}24`
     );
-    b.flare(edge, col, 15);
+    b.flare(edge, col, 15 * breathe);
     return round(sample(cursor));
   };
 
@@ -593,16 +698,10 @@ function drawChart(b: OpticalBrush, ctx: CanvasRenderingContext2D, st: OpticalRe
 }
 
 function drawRadar(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
-  const { width: W, height: H, time, progress: p, active } = st;
-  const x = W * 0.5;
-  const y = H * 0.48;
-  const R = min(W * 0.345, H * 0.42);
-  const pt = (j: number, rad: number, z = 0): Pt2 => [
-    x + sin((j * TAU) / 5) * rad * R,
-    y - cos((j * TAU) / 5) * rad * R * 0.7 - z,
-  ];
-  const ring = (rad: number, z = 0) => arr(5, (j) => pt(j, rad, z));
-  const deck = createProjector(x, y, R, 0, 0.7);
+  const { width: W, height: H, time, progress: p, activeSmooth, tiltX, tiltY, hoveredIdx } = st;
+  const { x, y, R, pt } = getRadarGeometry(W, H);
+  const ring = (rad: number, z = 0) => arr(5, (j) => pt((j * TAU) / 5, rad, z));
+  const deck = createProjector(x, y, R, tiltX * 0.22, clamp01(0.68 + tiltY * 0.08));
 
   b.disk(deck, 1.038, -0.085, pal.blue);
   b.ticks(deck, 1.06, 100, `${pal.blue}88`);
@@ -619,10 +718,10 @@ function drawRadar(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
   }
   b.path([[x, y], deck(cos(angle), sin(angle), 0)], `${pal.blue}aa`, 1.2);
   for (let j = 1; j <= 5; j++) b.path(ring(j / 5), "#7095c950", 1, "#0d1b2a22");
-  for (let j = 0; j < 5; j++) b.path([[x, y], pt(j, 1)], `${pal.blue}58`);
+  for (let j = 0; j < 5; j++) b.path([[x, y], pt((j * TAU) / 5, 1)], `${pal.blue}58`);
 
   const drawLayer = (data: number[], col: string, zDepth: number) => {
-    const pts = data.map((v, j) => pt(j, v / 100, zDepth));
+    const pts = data.map((v, j) => pt((j * TAU) / 5, v / 100, zDepth));
     pts.forEach((aPt, j) => {
       const bPt = pts[(j + 1) % 5];
       b.path(
@@ -634,35 +733,42 @@ function drawRadar(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
     });
     b.path(pts, col, 1.6, b.ramp([x - R, y], [x + R, y], `${col}55`, `${col}0e`, `${col}4c`));
     pts.forEach((aPt, j) => {
+      const prox = max(0, 1 - Math.abs(activeSmooth - j));
+      const hoverBoost = hoveredIdx === j ? 4 : 0;
       b.path([[x, y - zDepth], aPt], `${col}64`, 0.8);
-      b.flare(aPt, col, j === active ? 14 : 8);
+      b.flare(aPt, col, 8 + 6 * prox + hoverBoost);
     });
   };
 
   drawLayer([42, 35, 28, 46, 40], pal.blue, 6);
   drawLayer(
-    [86, 82, 88, 79, 84].map((v, j) => v * (0.7 + 0.3 * p) + (j === active ? 7 : 0)),
+    [86, 82, 88, 79, 84].map((v, j) => {
+      const prox = max(0, 1 - Math.abs(activeSmooth - j));
+      return v * (0.7 + 0.3 * p) + 7 * prox + (hoveredIdx === j ? 4 : 0);
+    }),
     pal.gold,
     12 + 12 * p
   );
 
-  const clampedActive = max(0, min(4, active));
-  const beam = pt(clampedActive, 0.82, 16);
-  b.path([[x, y], beam], pal.gold, 1.8);
-  b.glow(beam, 20, `${pal.gold}bb`);
+  // Smoothly glides the active target beam between pentagon spokes
+  const targetAng = (max(0, min(4, activeSmooth)) * TAU) / 5;
+  const beam = pt(targetAng, 0.84, 16);
+  b.path([[x, y], beam], pal.gold, 1.9);
+  b.glow(beam, 22, `${pal.gold}bb`);
 
   const labels = ["API chaining", "Race bursts", "Prompt hijack", "Token replay", "Origin drift"];
   labels.forEach((s, k) => {
-    const labelPt = pt(k, 1.3, 11);
+    const labelPt = pt((k * TAU) / 5, 1.3, 11);
     const u = labelPt[0];
     const v = labelPt[1] + (k === 2 || k === 3 ? 9 : 0);
-    b.text(s, min(W - 42, max(42, u)), v, k === clampedActive ? pal.gold : pal.white, 10, W * 0.28);
+    const isLit = Math.round(activeSmooth) === k || hoveredIdx === k;
+    b.text(s, min(W - 42, max(42, u)), v, isLit ? pal.gold : pal.white, hoveredIdx === k ? 11 : 10, W * 0.28);
   });
   b.legend("AI attack reach", "Perimeter coverage", pal.gold, pal.blue);
 }
 
 function drawBars(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
-  const { width: W, height: H, time, progress: p, tilt, active } = st;
+  const { width: W, height: H, time, progress: p, tiltX, tiltY, activeSmooth, hoveredIdx } = st;
   const names = ["API logic", "Auth flow", "Concurrency", "LLM prompts"];
   const groups = [
     [68, 74, 80, 71],
@@ -673,11 +779,14 @@ function drawBars(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
     const x = (W * (j + 0.5)) / 4;
     const scale = min(26, W * 0.042);
     const bottom = H - 55;
-    const proj = createProjector(x, bottom, scale, 0.48 + tilt * 0.15, 0.39);
-    const isActiveGroup = active === Math.floor(j / 2);
+    const proj = createProjector(x, bottom, scale, 0.48 + tiltX * 0.18, clamp01(0.39 + tiltY * 0.08));
+    const groupIdx = Math.floor(j / 2);
+    const activeWeight = max(0, 1 - Math.abs(activeSmooth - groupIdx));
+    const isHovered = hoveredIdx === j;
+    const diskCol = activeWeight > 0.45 || isHovered ? pal.gold : pal.blue;
 
-    b.disk(proj, 1.66, -0.2, isActiveGroup ? pal.gold : pal.blue);
-    b.block(proj, 1.36, -0.16, 0.16, "#425a76", "#1a293d", 0.79);
+    b.disk(proj, 1.66, -0.2, diskCol);
+    b.block(proj, 1.36, -0.16, 0.16, isHovered ? pal.gold : "#425a76", "#1a293d", 0.79);
 
     groups.forEach((data, k) => {
       const offset = (k ? 1 : -1) * 0.69;
@@ -691,55 +800,34 @@ function drawBars(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
         b.path([shifted(-0.46, 0.46, z), shifted(0.46, 0.46, z), shifted(0.46, -0.46, z)], `${c}77`, 0.9);
       }
       const top = shifted(0, 0, barH);
-      b.glow(top, scale, `${c}60`);
+      b.glow(top, scale * (isHovered ? 1.35 : 0.85 + 0.25 * activeWeight), `${c}66`);
       const scan = barH * ((time * 0.3 + j * 0.2) % 1);
       b.path(
         [shifted(-0.46, 0.46, scan), shifted(0.46, 0.46, scan), shifted(0.46, -0.46, scan)],
         c,
-        1.6
+        isHovered ? 2.1 : 1.6
       );
-      b.flare(shifted(0.46, 0.46, barH), c, 9);
-      if (p > 0.03) b.text(String(round((barH * scale * 100) / (H - 88))), top[0], top[1] - (k ? 12 : 16), c, 10);
+      b.flare(shifted(0.46, 0.46, barH), c, isHovered ? 12 : 9);
+      if (p > 0.03) {
+        b.text(String(round((barH * scale * 100) / (H - 88))), top[0], top[1] - (k ? 12 : 16), c, isHovered ? 11 : 10);
+      }
     });
-    b.text(name, x, H - 34, isActiveGroup ? pal.gold : pal.white, 10, W / 4 - 4);
+    b.text(name, x, H - 34, activeWeight > 0.45 || isHovered ? pal.gold : pal.white, 10, W / 4 - 4);
   });
 
   b.legend("AI offensive depth", "Static scanner depth", pal.gold, pal.blue);
 }
 
 function drawTopology(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
-  const { kind, width: W, height: H, time, progress: p, tilt, active } = st;
+  const { kind, width: W, height: H, time, progress: p, tiltX, tiltY, active, pulse, hoveredIdx } = st;
   const trace = kind === "trace";
   const twin = kind === "sandbox";
+  const topoKind = kind === "trace" ? "trace" : kind === "sandbox" ? "sandbox" : "injection";
   const narrow = W < 615;
   const scale = min(narrow ? 24 : 44, W / 13);
+  const swoosh = pulse < 1 ? sin(pulse * PI) * 0.16 : 0;
 
-  const traceNames = [
-    ["Report export", "Workspace trust", "Tenant guard"],
-    ["Billing redeem", "Non-lock read", "Atomic DB lock"],
-    ["Assistant call", "Flat privileges", "Tool isolation"],
-  ][max(0, min(2, active))];
-
-  const nodes: [number, number, string, string][] = trace
-    ? [
-        [0.16, 0.5, traceNames[0], pal.blue],
-        [0.5, 0.5, traceNames[1], pal.red],
-        [0.84, 0.5, traceNames[2], pal.mint],
-      ]
-    : twin
-      ? [
-          [0.18, 0.25, "Production", pal.mint],
-          [0.18, 0.72, "Guarded live", pal.blue],
-          [0.53, 0.48, "Sandbox twin", pal.gold],
-          [0.85, 0.48, "Attack suite", pal.red],
-        ]
-      : [
-          [0.14, 0.48, "Application", pal.blue],
-          [0.5, 0.235, "AI stress probe", pal.gold],
-          [0.5, 0.71, "Decode flaws", pal.red],
-          [0.86, 0.48, "Encrypted core", pal.mint],
-        ];
-
+  const nodes = getTopologyNodes(topoKind, active, pal);
   const routes: [number, number, string][] = trace
     ? [
         [0, 1, "Decoded flaw"],
@@ -763,6 +851,7 @@ function drawTopology(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
     const aPt = centers[j];
     const bPt = centers[k];
     const c = nodes[k][3];
+    const linkLit = hoveredIdx === j || hoveredIdx === k;
     const q = clamp01(p * 1.8 - (trace ? idx * 0.8 : twin ? idx * 0.4 : idx >= 2 ? 0.8 : 0));
     const mid = mixPt(aPt, bPt, 0.5);
     const at = (t: number): Pt2 => [
@@ -771,68 +860,78 @@ function drawTopology(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
     ];
     const strip = arr(51, (n) => at(n / 50));
     b.path(strip, "#070d17", 10);
-    b.path(strip, `${c}42`, 7);
+    b.path(strip, `${c}${linkLit ? "72" : "42"}`, linkLit ? 8 : 7);
     b.path(strip, "#0e1727", 4);
-    b.path(strip.slice(0, 1 + Math.floor(50 * q)), c, 1.5);
+    b.path(strip.slice(0, 1 + Math.floor(50 * q)), c, linkLit ? 2 : 1.5);
 
-    for (let h = 0; h < 3; h++) {
-      const f = (time * 0.27 + idx * 0.21 + h / 3) % 1;
+    const streamCount = linkLit ? 4 : 3;
+    for (let h = 0; h < streamCount; h++) {
+      const f = (time * (linkLit ? 0.34 : 0.27) + idx * 0.21 + h / streamCount) % 1;
       if (f > q) continue;
       const pt = at(f);
       b.path([at(max(0, f - 0.055)), pt], c, 2.7);
-      b.flare(pt, c, 11);
+      b.flare(pt, c, linkLit ? 13 : 11);
     }
-    if (!narrow) b.text(label, mid[0], mid[1] - 17, c, 10, W * 0.145);
+    if (!narrow) b.text(label, mid[0], mid[1] - 17, linkLit ? pal.white : c, 10, W * 0.145);
   });
 
   nodes.forEach(([, , label, c], j) => {
     const [nx, ny] = centers[j];
-    const focus = clamp01(1 - Math.abs(p - j / (nodes.length - 1)) * 3);
-    const proj = createProjector(nx, ny, scale, 0.68 + 0.14 * sin(time * 0.6 + j) + tilt * 0.3, 0.45);
-    b.glow([nx, ny], scale * 1.9, `${c}42`);
+    const isHovered = hoveredIdx === j;
+    const focus = clamp01(1 - Math.abs(p - j / (nodes.length - 1)) * 3) + (isHovered ? 0.35 : 0);
+    const hoverScale = scale * (isHovered ? 1.09 : 1);
+    const hoverLift = isHovered ? 0.08 : 0;
+    const proj = createProjector(
+      nx,
+      ny - (isHovered ? 4 : 0),
+      hoverScale,
+      0.68 + 0.14 * sin(time * 0.6 + j) + tiltX * 0.34 + swoosh,
+      clamp01(0.45 + tiltY * 0.09)
+    );
+    b.glow([nx, ny], hoverScale * (isHovered ? 2.25 : 1.9), `${c}${isHovered ? "66" : "42"}`);
     b.disk(proj, 1.31, -0.24, c);
 
     for (let k = 0; k < 2; k++) {
-      const u = k * PI + time * 0.5;
-      b.path(arr(23, (n) => proj(1.34 * cos(u + n * 0.042), 1.34 * sin(u + n * 0.042), -0.24)), c, 1.4);
+      const u = k * PI + time * (isHovered ? 0.8 : 0.5);
+      b.path(arr(23, (n) => proj(1.34 * cos(u + n * 0.042), 1.34 * sin(u + n * 0.042), -0.24)), c, isHovered ? 1.8 : 1.4);
     }
     b.block(proj, 0.86, -0.23, 0.22, c);
 
     if (twin && j === 2) {
       for (let l = 0; l < 20; l++) {
         const u = (l * TAU) / 20;
-        b.path([proj(cos(u), sin(u), 0), proj(cos(u), sin(u), 1.03)], `${pal.gold}44`, 0.8);
+        b.path([proj(cos(u), sin(u), 0), proj(cos(u), sin(u), 1.03 + hoverLift)], `${pal.gold}44`, 0.8);
       }
     }
 
     if (trace && j === 1) {
       for (let k = 0; k < 8; k++) {
         const ang = (k * PI) / 4 + time * 0.3;
-        const q = 0.46 + 0.26 * sin(p * PI);
+        const q = 0.46 + 0.26 * sin(p * PI) + hoverLift * 0.6;
         const Q: ProjectFn = (u, v, z) => proj(u + q * cos(ang), v + q * sin(ang), z);
         b.block(Q, 0.15, 0.07, 0.34 + 0.21 * cos(k * 2 + time), c, "#8e362d");
       }
-      b.glow(proj(0, 0, 0.32), scale * 0.72, `${pal.red}99`);
+      b.glow(proj(0, 0, 0.32), hoverScale * 0.72, `${pal.red}99`);
     } else if (c === pal.mint && (!twin || j !== 0)) {
-      b.block(proj, 0.46, 0, 0.54, c, "#135149");
+      b.block(proj, 0.46, hoverLift, 0.54, c, "#135149");
       for (let k = 0; k < 7; k++) {
         b.path(
-          arr(28, (n) => proj(0.29 * cos((n * PI) / 27), k * 0.035, 0.56 + 0.43 * sin((n * PI) / 27))),
+          arr(28, (n) => proj(0.29 * cos((n * PI) / 27), k * 0.035, 0.56 + hoverLift + 0.43 * sin((n * PI) / 27))),
           pal.mint,
           1.4
         );
       }
-      b.dot(proj(0, 0.46, 0.31), 2, pal.mint);
+      b.dot(proj(0, 0.46, 0.31 + hoverLift), 2, pal.mint);
     } else if ((twin && j === 3) || (kind === "injection" && j === 1)) {
       for (let k = 0; k < 5; k++) {
-        const z = 0.12 + k * 0.15;
+        const z = 0.12 + hoverLift + k * 0.15;
         b.path(arr(55, (n) => proj(0.56 * cos((n * TAU) / 54), 0.56 * sin((n * TAU) / 54), z)), c, 1.1, `${c}16`);
         b.dot(proj(0.56 * cos(time * 2 + k), 0.56 * sin(time * 2 + k), z), 2, pal.white);
       }
-      b.glow(proj(0, 0, 0.48), scale * 0.64, `${c}aa`);
+      b.glow(proj(0, 0, 0.48 + hoverLift), hoverScale * 0.64, `${c}aa`);
     } else {
       for (let k = 0; k < 3; k++) {
-        const z = 0.06 + k * (0.19 + 0.13 * focus);
+        const z = 0.06 + hoverLift + k * (0.19 + 0.13 * focus);
         b.block(proj, 0.61 - k * 0.06, z, 0.115, c, k === 2 ? `${c}aa` : "#1a2c40");
         for (let l = -1; l <= 1; l++) b.dot(proj(l * 0.18, 0.61 - k * 0.06, z + 0.06), 1.1, c);
       }
@@ -840,10 +939,10 @@ function drawTopology(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
 
     if (c === pal.mint || (twin && j === 2)) {
       for (let l = 0; l < 3; l++) {
-        b.path(arr(65, (n) => proj(0.98 * cos((n * TAU) / 64), 0.98 * sin((n * TAU) / 64), 0.2 + l * 0.22)), `${c}99`, 1);
+        b.path(arr(65, (n) => proj(0.98 * cos((n * TAU) / 64), 0.98 * sin((n * TAU) / 64), 0.2 + hoverLift + l * 0.22)), `${c}99`, 1);
       }
     }
-    b.text(label, nx, ny + scale * 0.92 + 11, c, narrow ? 11 : 12, W * (trace ? 0.3 : 0.27));
+    b.text(label, nx, ny + hoverScale * 0.92 + 12, isHovered ? pal.white : c, isHovered ? 12 : narrow ? 11 : 12, W * (trace ? 0.3 : 0.27));
   });
 
   if (trace && !narrow) {
@@ -852,10 +951,10 @@ function drawTopology(b: OpticalBrush, st: OpticalRenderState, pal: Palette) {
       "POST /billing/redeem    →    Non-lock read    →    Atomic DB lock",
       "POST /assistant/respond    →    Flat privileges    →    Isolated tool scope",
     ][max(0, min(2, active))];
-    b.text(caption, W / 2, H - 19, "#b2c6db", 11, W * 0.94);
+    b.text(caption, W / 2, H - 18, "#b2c6db", 11, W * 0.94);
   }
   if (trace) {
-    b.text(["Workspace export", "Parallel billing", "LLM tool scope"][max(0, min(2, active))], W / 2, 24, pal.gold, 12);
+    b.text(["Workspace export", "Parallel billing", "LLM tool scope"][max(0, min(2, active))], W / 2, 22, pal.gold, 12);
   }
   if (narrow) {
     b.text(routes[min(routes.length - 1, Math.floor(p * routes.length))][2], W / 2, H - 11, pal.white, 10);

@@ -5,6 +5,7 @@ import { Pause, Play } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import {
   computeOpticalProgress,
+  hitTestOpticalScene,
   renderOpticalScene,
   type OpticalSceneKind,
 } from "@/lib/aas-3d-engine";
@@ -29,20 +30,22 @@ interface AasOpticalViewportProps {
   kind: OpticalSceneKind;
   ariaLabel: string;
   activeIndex?: number;
+  onSelectIndex?: (idx: number) => void;
   className?: string;
   canvasClassName?: string;
   buttonTone?: "dark" | "light" | "adaptive";
 }
 
 /**
- * Reusable interactive 3D optical viewport managing responsive DPR scaling,
- * IntersectionObserver viewport pausing, scroll-driven reveals, pointer scrub/tilt,
- * and WCAG-compliant Pause/Play control.
+ * Interactive 3D optical viewport managing responsive DPR scaling,
+ * IntersectionObserver pausing, smooth eased state/cursor damping,
+ * 2-axis tilt, click pulses, and bidirectional target selection.
  */
 export function AasOpticalViewport({
   kind,
   ariaLabel,
   activeIndex = 0,
+  onSelectIndex,
   className = "",
   canvasClassName = "",
   buttonTone = "dark",
@@ -56,11 +59,14 @@ export function AasOpticalViewport({
     getServerReducedMotionSnapshot
   );
   const [manualPause, setManualPause] = useState<boolean | null>(null);
+  const [hoverInteractive, setHoverInteractive] = useState(false);
   const paused = manualPause ?? reduceMotion;
 
   const pausedRef = useRef(paused);
   const themeRef = useRef(theme);
   const activeRef = useRef(activeIndex);
+  const selectCbRef = useRef(onSelectIndex);
+  const triggerPulseRef = useRef<() => void>(() => {});
   const wakeupRef = useRef<() => void>(() => {});
 
   const isChart = kind === "escalation" || kind === "stress24h" || kind === "hardening";
@@ -71,9 +77,15 @@ export function AasOpticalViewport({
   }, [theme]);
 
   useEffect(() => {
+    selectCbRef.current = onSelectIndex;
+  }, [onSelectIndex]);
+
+  useEffect(() => {
+    const changed = activeRef.current !== activeIndex;
     activeRef.current = activeIndex;
+    if (changed && kind === "trace") triggerPulseRef.current();
     wakeupRef.current();
-  }, [activeIndex]);
+  }, [activeIndex, kind]);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -97,9 +109,17 @@ export function AasOpticalViewport({
     let time = 0;
     let progress = 0;
     let target = 0;
-    let mouseTilt = 0;
-    let tilt = 0;
-    let inspectX: number | null = null;
+    let mouseTiltX = 0;
+    let mouseTiltY = 0;
+    let tiltX = 0;
+    let tiltY = 0;
+    let activeSmooth = activeRef.current;
+    let pulse = 1.6;
+    let targetInspectX: number | null = null;
+    let smoothInspectX: number | null = null;
+    let pointerX: number | null = null;
+    let pointerY: number | null = null;
+    let hoveredIdx: number | null = null;
 
     const queue = () => {
       if (visible && !rafId && !document.hidden && width > 0 && height > 0) {
@@ -107,13 +127,38 @@ export function AasOpticalViewport({
       }
     };
 
+    triggerPulseRef.current = () => {
+      pulse = 0;
+      queue();
+    };
+
     const drawFrame = (dt: number) => {
       if (!width || !height) return;
-      if (!pausedRef.current) time += dt;
-      const smooth = pausedRef.current || !hasPainted ? 1 : 1 - Math.exp(-dt * 15);
-      progress += (target - progress) * smooth;
+      if (!pausedRef.current) {
+        time += dt;
+        if (pulse < 1.55) pulse += dt * 1.15;
+      }
+
+      const dampFast = pausedRef.current || !hasPainted ? 1 : 1 - Math.exp(-dt * 14);
+      const dampTilt = pausedRef.current || !hasPainted ? 1 : 1 - Math.exp(-dt * 9.5);
+
+      progress += (target - progress) * dampFast;
       if (Math.abs(progress - target) < 0.0005) progress = target;
-      tilt += (mouseTilt - tilt) * 0.14;
+
+      tiltX += (mouseTiltX - tiltX) * dampTilt;
+      tiltY += (mouseTiltY - tiltY) * dampTilt;
+
+      activeSmooth += (activeRef.current - activeSmooth) * (pausedRef.current ? 1 : 1 - Math.exp(-dt * 9));
+      if (Math.abs(activeRef.current - activeSmooth) < 0.001) activeSmooth = activeRef.current;
+
+      if (targetInspectX === null) {
+        smoothInspectX = null;
+      } else if (smoothInspectX === null || pausedRef.current) {
+        smoothInspectX = targetInspectX;
+      } else {
+        smoothInspectX += (targetInspectX - smoothInspectX) * (1 - Math.exp(-dt * 18));
+      }
+
       hasPainted = true;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -123,9 +168,13 @@ export function AasOpticalViewport({
         height,
         time,
         progress,
-        tilt,
+        tiltX,
+        tiltY,
         active: activeRef.current,
-        inspectX,
+        activeSmooth,
+        pulse,
+        inspectX: smoothInspectX,
+        hoveredIdx,
         isLight: themeRef.current === "light",
       });
     };
@@ -137,12 +186,12 @@ export function AasOpticalViewport({
       prevNow = now;
       drawFrame(dt);
 
-      const stillMoving = !pausedRef.current && (!isChart || progress !== target);
-      if (stillMoving) queue();
+      if (!pausedRef.current) queue();
     };
 
     const updateScroll = () => {
-      inspectX = null;
+      targetInspectX = null;
+      smoothInspectX = null;
       target = computeOpticalProgress(wrap, kind);
       if (pausedRef.current || !visible || !hasPainted) progress = target;
       queue();
@@ -183,29 +232,80 @@ export function AasOpticalViewport({
     io.observe(wrap);
     ro.observe(wrap);
 
+    const updatePointerHit = () => {
+      hoveredIdx = hitTestOpticalScene(kind, width, height, pointerX, pointerY);
+      const canClickTarget =
+        Boolean(selectCbRef.current) &&
+        hoveredIdx !== null &&
+        (kind === "offense" || (kind === "radar" && hoveredIdx < 3));
+      setHoverInteractive(Boolean(canClickTarget || kind === "hero"));
+    };
+
     const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      pointerX = px;
+      pointerY = py;
+
       if (isChart) {
-        inspectX = e.clientX - canvas.getBoundingClientRect().left;
+        targetInspectX = px;
         if (!visible) return;
         drawFrame(0);
         queue();
         return;
       }
-      if (e.pointerType === "mouse" && width > 0) {
-        mouseTilt = (e.clientX - canvas.getBoundingClientRect().left) / width - 0.5;
-      }
-    };
 
-    const onPointerDown = (e: PointerEvent) => {
-      if (!isChart) return;
-      inspectX = e.clientX - canvas.getBoundingClientRect().left;
-      drawFrame(0);
+      if (e.pointerType === "mouse" && width > 0 && height > 0) {
+        mouseTiltX = px / width - 0.5;
+        mouseTiltY = py / height - 0.5;
+      }
+      updatePointerHit();
       queue();
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      pointerX = px;
+      pointerY = py;
+
+      if (isChart) {
+        targetInspectX = px;
+        smoothInspectX = px;
+        drawFrame(0);
+        queue();
+        return;
+      }
+
+      if (kind === "hero") {
+        pulse = 0;
+        drawFrame(0);
+        queue();
+        return;
+      }
+
+      const hit = hitTestOpticalScene(kind, width, height, px, py);
+      if (hit !== null && selectCbRef.current) {
+        if (kind === "offense") {
+          selectCbRef.current(Math.floor(hit / 2));
+        } else if (kind === "radar" && hit < 3) {
+          selectCbRef.current(hit);
+        } else if (kind === "trace" && hit < 3) {
+          selectCbRef.current(hit);
+        }
+      }
+    };
+
     const onPointerLeave = () => {
-      mouseTilt = 0;
-      inspectX = null;
+      mouseTiltX = 0;
+      mouseTiltY = 0;
+      targetInspectX = null;
+      pointerX = null;
+      pointerY = null;
+      hoveredIdx = null;
+      setHoverInteractive(false);
       drawFrame(0);
       queue();
     };
@@ -232,6 +332,7 @@ export function AasOpticalViewport({
     resize();
 
     return () => {
+      triggerPulseRef.current = () => {};
       wakeupRef.current = () => {};
       window.cancelAnimationFrame(rafId);
       io.disconnect();
@@ -249,6 +350,12 @@ export function AasOpticalViewport({
   const useLightBtn =
     buttonTone === "light" || (buttonTone === "adaptive" && theme === "light");
 
+  const cursorClass = isChart
+    ? "cursor-crosshair"
+    : hoverInteractive
+      ? "cursor-pointer"
+      : "";
+
   return (
     <div
       ref={wrapRef}
@@ -259,13 +366,13 @@ export function AasOpticalViewport({
         role="img"
         aria-label={ariaLabel}
         style={{ touchAction: "pan-y pinch-zoom" }}
-        className={`block h-full w-full ${isChart ? "cursor-crosshair" : ""} ${canvasClassName}`}
+        className={`block h-full w-full ${cursorClass} ${canvasClassName}`}
       />
       <button
         type="button"
         onClick={() => setManualPause(!paused)}
         aria-label={paused ? "Play animation" : "Pause animation"}
-        className={`absolute top-2 right-2 z-10 grid h-7 w-7 place-items-center rounded-full border transition-opacity opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`absolute top-2.5 right-3 z-10 grid h-7 w-7 place-items-center rounded-full border transition-opacity opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 ${
           useLightBtn
             ? "border-stone-900/15 bg-white/90 text-[#36383f] shadow-sm focus-visible:outline-[#9a6b16]"
             : "border-[#8193b4]/35 bg-[#131921]/85 text-[#e2e8f0] focus-visible:outline-[#f3d587]"

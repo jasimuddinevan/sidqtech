@@ -1567,14 +1567,25 @@ input[type="range"].vx-slider:focus-visible {
 
 /* ---------- AAS 3D Optical Canvas Studio Stage ---------- */
 .aas-3d-stage {
-  background: radial-gradient(ellipse at 50% 75%, #18283c, #090f19 78%);
-  box-shadow: inset 0 0 0 1px rgba(200, 223, 255, 0.08);
+  background: radial-gradient(ellipse at 50% 65%, #162438 0%, #090e18 76%, #070b13 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(200, 223, 255, 0.06),
+    0 24px 64px -28px rgba(0, 0, 0, 0.85);
 }
 
 :root[data-theme="light"] .aas-3d-stage {
-  background: radial-gradient(ellipse at 50% 75%, #162438, #080d16 80%) !important;
-  border-color: rgba(16, 21, 38, 0.14) !important;
+  background: radial-gradient(ellipse at 50% 65%, #17263b 0%, #0a101b 82%) !important;
+  border-color: rgba(16, 21, 38, 0.16) !important;
   box-shadow:
-    inset 0 0 0 1px rgba(200, 223, 255, 0.1),
-    0 14px 30px -18px rgba(16, 21, 38, 0.32) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 22px 48px -24px rgba(16, 21, 38, 0.34) !important;
+}
+
+:root[data-theme="light"] .aas-3d-stage .text-\[\#f3d587\] {
+  color: #f3d587 !important;
+}
+
+:root[data-theme="light"] .aas-3d-stage .text-\[\#c8c5bc\] {
+  color: #cbd5e1 !important;
 }
