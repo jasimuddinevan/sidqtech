@@ -10,7 +10,7 @@ interface SiteFooterProps {
 export function SiteFooter({ region }: SiteFooterProps) {
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
-  const webHref = localizedPath(region, "/web-design");
+  const webHref = localizedPath(region, "/web-engineering");
   const aasHref = localizedPath(region, "/post-ai-application-security");
   const seoHref = localizedPath(region, "/seo-in-core-software-system");
 

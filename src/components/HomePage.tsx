@@ -74,7 +74,7 @@ export function HomePage({ region }: HomePageProps) {
   const heroGlobeOpacity = useTransform(heroProgress, [0, 0.9], [1, 0.42]);
 
   const metaHref = localizedPath(region, "/meta-ads");
-  const webHref = localizedPath(region, "/web-design");
+  const webHref = localizedPath(region, "/web-engineering");
   const aasHref = localizedPath(region, "/post-ai-application-security");
   const seoHref = localizedPath(region, "/seo-in-core-software-system");
 

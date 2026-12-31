@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage?: "home" | "meta-ads" | "web-design" | "aas" | "seo" | "docs";
+  activePage?: "home" | "meta-ads" | "web-engineering" | "web-design" | "aas" | "seo" | "docs";
   onBookAudit?: () => void;
 }
 
@@ -82,7 +82,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
   const homeHref = localizedPath(region, "/");
   const metaHref = localizedPath(region, "/meta-ads");
-  const webHref = localizedPath(region, "/web-design");
+  const webHref = localizedPath(region, "/web-engineering");
   const aasHref = localizedPath(region, "/post-ai-application-security");
   const seoHref = localizedPath(region, "/seo-in-core-software-system");
 
@@ -93,7 +93,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       rowOne: [
         { label: "Home", href: homeHref },
         { label: "Meta Ads", href: metaHref },
-        { label: "Web Design", href: webHref },
+        { label: "Web Engineering", href: webHref },
       ],
       rowTwoTitle: "Company",
       rowTwo: [

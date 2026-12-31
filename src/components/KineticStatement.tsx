@@ -6,12 +6,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface StatementWord {
+export interface StatementWord {
   text: string;
   accent?: boolean;
 }
 
-const STATEMENT_WORDS: readonly StatementWord[] = [
+const DEFAULT_STATEMENT_WORDS: readonly StatementWord[] = [
   { text: "Most" },
   { text: "agencies" },
   { text: "sell" },
@@ -39,16 +39,34 @@ const STATEMENT_WORDS: readonly StatementWord[] = [
   { text: "engine.", accent: true },
 ];
 
+export interface KineticStatementProps {
+  id?: string;
+  eyebrow?: string;
+  words?: readonly StatementWord[];
+  footerLeft?: string;
+  footerRight?: string;
+  showFooter?: boolean;
+}
+
 /**
  * Apple / Stripe style Word-by-Word Scroll Illumination Hook.
  * Zero card boxes—pure giant typography lit word-by-word at reading pace as you scroll.
  */
-export function KineticStatement() {
+export function KineticStatement({
+  id = "statement",
+  eyebrow = "The Standard",
+  words = DEFAULT_STATEMENT_WORDS,
+  footerLeft = "Scroll to inspect the system",
+  footerRight = "Diagnose → Build → Report → Compound",
+  showFooter = true,
+}: KineticStatementProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    const heading = headingRef.current;
+    if (!section || !heading) return;
 
     const mm = gsap.matchMedia();
 
@@ -65,10 +83,10 @@ export function KineticStatement() {
           ease: "none",
           stagger: 0.08,
           scrollTrigger: {
-            trigger: section,
-            start: "top 72%",
-            end: "bottom 42%",
-            scrub: 0.6,
+            trigger: heading,
+            start: "top 88%",
+            end: "bottom 66%",
+            scrub: 0.5,
           },
         }
       );
@@ -84,7 +102,7 @@ export function KineticStatement() {
 
   return (
     <section
-      id="statement"
+      id={id}
       ref={sectionRef}
       className="kinetic-section relative overflow-hidden py-28 sm:py-36 lg:py-44"
     >
@@ -94,11 +112,14 @@ export function KineticStatement() {
       />
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <p className="mb-8 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f3d587]">
-          The Standard
+          {eyebrow}
         </p>
 
-        <h2 className="font-display text-[clamp(2rem,4.5vw,3.9rem)] font-semibold leading-[1.12] tracking-[-0.032em] text-white">
-          {STATEMENT_WORDS.map((word, idx) => (
+        <h2
+          ref={headingRef}
+          className="font-display text-[clamp(2rem,4.5vw,3.9rem)] font-semibold leading-[1.12] tracking-[-0.032em] text-white"
+        >
+          {words.map((word, idx) => (
             <span
               key={`${word.text}-${idx}`}
               data-kw
@@ -111,12 +132,14 @@ export function KineticStatement() {
           ))}
         </h2>
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-white/10 pt-7 text-xs font-medium text-[#b5b2a8] sm:text-sm">
-          <span>Scroll to inspect the system</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
-            Diagnose → Build → Report → Compound
-          </span>
-        </div>
+        {showFooter && (
+          <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-white/10 pt-7 text-xs font-medium text-[#b5b2a8] sm:text-sm">
+            <span>{footerLeft}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f3d587]">
+              {footerRight}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

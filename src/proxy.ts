@@ -12,19 +12,20 @@ import {
 const GEO_ROUTED_PATHS = new Set<string>([
   "/",
   "/meta-ads",
-  "/web-design",
+  "/web-engineering",
   "/post-ai-application-security",
   "/seo-in-core-software-system",
 ]);
 
 const LEGACY_AAS_PATHS = new Set<string>(["/aas", "/us/aas", "/bd/aas"]);
 const LEGACY_SEO_PATHS = new Set<string>(["/seo", "/us/seo", "/bd/seo"]);
+const LEGACY_WEB_PATHS = new Set<string>(["/web-design", "/us/web-design", "/bd/web-design"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
-  // Permanent 308 redirect from legacy /aas and /seo shortcuts to canonical URLs
+  // Permanent 308 redirect from legacy /aas, /seo, and /web-design shortcuts to canonical URLs
   if (LEGACY_AAS_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/post-ai-application-security";
@@ -35,6 +36,11 @@ export function proxy(request: NextRequest) {
     targetUrl.pathname = "/us/seo-in-core-software-system";
     return NextResponse.redirect(targetUrl, 308);
   }
+  if (LEGACY_WEB_PATHS.has(cleanPath)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/web-engineering";
+    return NextResponse.redirect(targetUrl, 308);
+  }
 
   // Always send /bd/* specialty pages straight to /us/* until dedicated BD pages launch
   if (pathname === "/bd/meta-ads" || pathname === "/bd/meta-ads/") {
@@ -42,9 +48,9 @@ export function proxy(request: NextRequest) {
     targetUrl.pathname = "/us/meta-ads";
     return NextResponse.redirect(targetUrl, 307);
   }
-  if (pathname === "/bd/web-design" || pathname === "/bd/web-design/") {
+  if (pathname === "/bd/web-engineering" || pathname === "/bd/web-engineering/") {
     const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/web-design";
+    targetUrl.pathname = "/us/web-engineering";
     return NextResponse.redirect(targetUrl, 307);
   }
   if (
@@ -106,7 +112,12 @@ export function proxy(request: NextRequest) {
 
   const targetPath = localizedPath(
     resolvedRegion,
-    pathname as "/" | "/meta-ads" | "/web-design" | "/post-ai-application-security"
+    pathname as
+      | "/"
+      | "/meta-ads"
+      | "/web-engineering"
+      | "/post-ai-application-security"
+      | "/seo-in-core-software-system"
   );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;
@@ -132,7 +143,10 @@ export const config = {
     "/",
     "/meta-ads",
     "/bd/meta-ads",
+    "/web-engineering",
+    "/bd/web-engineering",
     "/web-design",
+    "/us/web-design",
     "/bd/web-design",
     "/post-ai-application-security",
     "/bd/post-ai-application-security",

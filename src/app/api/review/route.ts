@@ -17,6 +17,11 @@ export const ALLOWED_SPEND_TIERS = [
   "Shopify / Headless Commerce",
   "WordPress / Legacy CMS",
   "Enterprise Multi-Region",
+  "Flagship Web Platform",
+  "High-Velocity Conversion Site",
+  "Headless Edge Commerce",
+  "AI-Native Web Application",
+  "Enterprise Custom Architecture",
 ] as const;
 
 type SpendTier = (typeof ALLOWED_SPEND_TIERS)[number];

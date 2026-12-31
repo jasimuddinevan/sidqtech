@@ -34,14 +34,14 @@ export function localizedPath(
   basePath:
     | "/"
     | "/meta-ads"
-    | "/web-design"
+    | "/web-engineering"
     | "/post-ai-application-security"
     | "/seo-in-core-software-system"
 ): string {
   if (basePath === "/") return `/${region}`;
   if (
     (basePath === "/meta-ads" ||
-      basePath === "/web-design" ||
+      basePath === "/web-engineering" ||
       basePath === "/post-ai-application-security" ||
       basePath === "/seo-in-core-software-system") &&
     region === "bd"
@@ -62,8 +62,15 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
   if (clean === "/meta-ads" || clean === "/us/meta-ads" || clean === "/bd/meta-ads") {
     return "/us/meta-ads";
   }
-  if (clean === "/web-design" || clean === "/us/web-design" || clean === "/bd/web-design") {
-    return "/us/web-design";
+  if (
+    clean === "/web-engineering" ||
+    clean === "/us/web-engineering" ||
+    clean === "/bd/web-engineering" ||
+    clean === "/web-design" ||
+    clean === "/us/web-design" ||
+    clean === "/bd/web-design"
+  ) {
+    return "/us/web-engineering";
   }
   if (
     clean === "/post-ai-application-security" ||
