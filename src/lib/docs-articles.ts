@@ -12,6 +12,8 @@ export interface DocSection {
   codeLines?: readonly string[];
 }
 
+export type DocArticleStatus = "published" | "draft";
+
 export interface DocArticle {
   slug: string;
   title: string;
@@ -22,6 +24,11 @@ export interface DocArticle {
   author: string;
   authorRole: string;
   featured?: boolean;
+  status?: DocArticleStatus;
+  seoTitle?: string;
+  seoDescription?: string;
+  createdAt?: string;
+  updatedAt?: string;
   takeaways: readonly string[];
   sections: readonly DocSection[];
 }

@@ -11,7 +11,15 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SiteHeaderProps {
   region: RegionCode;
-  activePage?: "home" | "meta-ads" | "web-engineering" | "web-design" | "aas" | "seo" | "docs";
+  activePage?:
+    | "home"
+    | "meta-ads"
+    | "web-engineering"
+    | "web-design"
+    | "aas"
+    | "seo"
+    | "domains"
+    | "docs";
   onBookAudit?: () => void;
 }
 
@@ -85,6 +93,26 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   const webHref = localizedPath(region, "/web-engineering");
   const aasHref = localizedPath(region, "/post-ai-application-security");
   const seoHref = localizedPath(region, "/seo-in-core-software-system");
+  const domainsHref = localizedPath(region, "/domains");
+  const whoisHref = localizedPath(region, "/domains/whois");
+
+  const isProductPage =
+    activePage === "meta-ads" ||
+    activePage === "web-engineering" ||
+    activePage === "web-design" ||
+    activePage === "seo" ||
+    activePage === "aas";
+
+  const activeProductHref =
+    activePage === "meta-ads"
+      ? metaHref
+      : activePage === "web-engineering" || activePage === "web-design"
+        ? webHref
+        : activePage === "seo"
+          ? seoHref
+          : activePage === "aas"
+            ? aasHref
+            : null;
 
   const productColumns: readonly MegaColumn[] = [
     {
@@ -92,8 +120,8 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       rowOneTitle: "Pages",
       rowOne: [
         { label: "Home", href: homeHref },
-        { label: "Meta Ads", href: metaHref },
-        { label: "Web Engineering", href: webHref },
+        { label: "Domains", href: domainsHref },
+        { label: "ROI Calculator", href: `${metaHref}#calculator` },
       ],
       rowTwoTitle: "Company",
       rowTwo: [
@@ -115,11 +143,12 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
     },
     {
       heading: "Resources",
-      rowOneTitle: "Diagnostics",
+      rowOneTitle: "Domains & Cloud",
       rowOne: [
-        { label: "ROI Calculator", href: `${metaHref}#calculator` },
-        { label: "Before / After Leaks", href: `${homeHref}#problems` },
-        { label: "First 90 Days", href: `${metaHref}#process` },
+        { label: "Domains & WHOIS", href: whoisHref },
+        { label: "Own a domain", href: domainsHref },
+        { label: "Web server hosting", href: `${domainsHref}#infrastructure` },
+        { label: "Private cloud computing", href: `${domainsHref}#infrastructure` },
       ],
       rowTwoTitle: "Playbooks",
       rowTwo: [
@@ -128,7 +157,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       ],
     },
     {
-      heading: "Docs (Blog)",
+      heading: "Docs",
       rowOneTitle: "Architecture",
       rowOne: [
         { label: "All Docs & Articles", href: "/docs" },
@@ -137,65 +166,40 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
       ],
       rowTwoTitle: "Engineering & Security",
       rowTwo: [
-        { label: "Core Web Vitals CI Gates", href: "/docs/core-web-vitals-ci-gates" },
-        { label: "Clean Geo-IP & SEO", href: "/docs/architectural-seo-geo-routing" },
-        { label: "AI-Proof Security Notes", href: "/docs/ai-proof-application-security-aas" },
+        { label: "Web Engineering Architecture", href: webHref },
+        { label: "System-Level Software SEO", href: seoHref },
+        { label: "Post-AI Security (AAS)", href: aasHref },
       ],
     },
   ];
 
   const domainsColumns: readonly MegaColumn[] = [
     {
-      heading: "Domain Custody",
-      rowOneTitle: "Ownership & Registry",
+      heading: "Domain Ownership",
+      rowOneTitle: "Registration & WHOIS",
       rowOne: [
-        { label: "Own a domain", href: `${homeHref}#book-audit` },
-        { label: "Custodial Domain Transfer", href: `${homeHref}#book-audit` },
+        { label: "Own a domain (Registration)", href: domainsHref },
+        { label: "Check Live WHOIS", href: whoisHref },
       ],
-      rowTwoTitle: "Title & Protection",
-      rowTwo: [
-        { label: "Sovereign WHOIS & Lock", href: `${homeHref}#book-audit` },
-        { label: "Stealth Asset Acquisition", href: `${homeHref}#book-audit` },
-      ],
+      rowTwo: [],
     },
     {
-      heading: "Cloud & Servers",
-      rowOneTitle: "Hosting & Compute",
+      heading: "Hosting & Cloud",
+      rowOneTitle: "Compute",
       rowOne: [
-        { label: "Web server hosting", href: `${webHref}#book-audit` },
-        { label: "Private cloud computing", href: `${homeHref}#book-audit` },
+        { label: "Web server hosting", href: `${domainsHref}#infrastructure` },
+        { label: "Private cloud computing", href: `${domainsHref}#infrastructure` },
       ],
-      rowTwoTitle: "Edge & Runtime",
-      rowTwo: [
-        { label: "Anycast Edge Runtime", href: `${webHref}` },
-        { label: "Sub-Second SSR Compute", href: "/docs/core-web-vitals-ci-gates" },
-      ],
+      rowTwo: [],
     },
     {
-      heading: "Signal & DNS",
-      rowOneTitle: "Resolution Plane",
+      heading: "Edge & Protection",
+      rowOneTitle: "Network & Security",
       rowOne: [
-        { label: "Authoritative Edge DNS", href: `${homeHref}#software-seo` },
-        { label: "Geo-Split Traffic Routing", href: "/docs/architectural-seo-geo-routing" },
+        { label: "Anycast Edge Runtime", href: `${webHref}#global-scale` },
+        { label: "Application Shield (AAS)", href: aasHref },
       ],
-      rowTwoTitle: "Trust & Delivery",
-      rowTwo: [
-        { label: "Zero-Bounce Mail Fabric", href: `${homeHref}#book-audit` },
-        { label: "Strict TLS & Certificate Mesh", href: `${homeHref}#book-audit` },
-      ],
-    },
-    {
-      heading: "Server Shield",
-      rowOneTitle: "Continuity & Defense",
-      rowOne: [
-        { label: "WAF & Layer-7 Shield", href: "/docs/ai-proof-application-security-aas" },
-        { label: "Point-in-Time Snapshots", href: `${homeHref}#book-audit` },
-      ],
-      rowTwoTitle: "Technical Specs",
-      rowTwo: [
-        { label: "Clean Geo-IP & SEO", href: "/docs/architectural-seo-geo-routing" },
-        { label: "Request Provisioning", href: `${homeHref}#book-audit` },
-      ],
+      rowTwo: [],
     },
   ];
 
@@ -276,6 +280,10 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
   };
 
   const activeMegaMenu = openMenu ? megaMenuConfigs[openMenu] : null;
+  const hasRowTwo = Boolean(
+    activeMegaMenu?.columns.some((col) => Boolean(col.rowTwoTitle && col.rowTwo.length > 0))
+  );
+  const megaGridCols = activeMegaMenu?.columns.length === 3 ? "grid-cols-3" : "grid-cols-4";
 
   return (
     <>
@@ -327,10 +335,12 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     setOpenMenu((prev) => (prev === "product" ? null : "product"))
                   }
                   onFocus={() => showMenu("product")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                    openMenu === "product"
-                      ? "bg-white/8 text-white"
-                      : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    isProductPage
+                      ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-6 after:h-px after:bg-amber-300"
+                      : openMenu === "product"
+                        ? "bg-white/8 text-white"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <span>Product</span>
@@ -345,18 +355,19 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
 
               {/* Domains Hover Mega-Menu Trigger */}
               <div onMouseEnter={() => showMenu("domains")} className="relative">
-                <button
-                  type="button"
+                <Link
+                  href={domainsHref}
+                  aria-current={activePage === "domains" ? "page" : undefined}
                   aria-expanded={openMenu === "domains"}
                   aria-controls="domains-mega-menu"
-                  onClick={() =>
-                    setOpenMenu((prev) => (prev === "domains" ? null : "domains"))
-                  }
                   onFocus={() => showMenu("domains")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                    openMenu === "domains"
-                      ? "bg-white/8 text-white"
-                      : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  onClick={() => setOpenMenu(null)}
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13.5px] font-medium tracking-[0.014em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    activePage === "domains"
+                      ? "text-white after:absolute after:bottom-1 after:left-3.5 after:right-6 after:h-px after:bg-amber-300"
+                      : openMenu === "domains"
+                        ? "bg-white/8 text-white"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <span>Domains</span>
@@ -366,7 +377,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     }`}
                     aria-hidden="true"
                   />
-                </button>
+                </Link>
               </div>
 
               {/* Docs Hover Mega-Menu Trigger + Direct Route Link */}
@@ -472,7 +483,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
               >
                 <div className="mega-menu-panel font-mega rounded-xl border border-white/10 bg-[#0a0b0e]/96 px-8 py-9 backdrop-blur-2xl lg:px-11 lg:py-10">
                   {/* Column Titles */}
-                  <div className="grid grid-cols-4 gap-8">
+                  <div className={`grid ${megaGridCols} gap-8`}>
                     {activeMegaMenu.columns.map((col) => (
                       <p
                         key={col.heading}
@@ -483,70 +494,92 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     ))}
                   </div>
 
-                  {/* Row 1 across all 4 columns */}
-                  <div className="mega-divider mt-5 grid grid-cols-4 gap-8 border-b border-white/[0.07] pb-8">
+                  {/* Row 1 across all columns */}
+                  <div
+                    className={`mt-5 grid ${megaGridCols} gap-8 ${
+                      hasRowTwo ? "mega-divider border-b border-white/[0.07] pb-8" : "pb-2"
+                    }`}
+                  >
                     {activeMegaMenu.columns.map((col) => (
                       <div key={`${col.heading}-r1`}>
                         <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
                           {col.rowOneTitle}
                         </p>
                         <ul className="mt-3 space-y-1">
-                          {col.rowOne.map((item) => (
-                            <li key={item.label}>
-                              <Link
-                                href={item.href}
-                                onClick={() => setOpenMenu(null)}
-                                className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
-                              >
-                                {item.label}
-                              </Link>
-                            </li>
-                          ))}
+                          {col.rowOne.map((item) => {
+                            const active =
+                              activeProductHref === item.href ||
+                              (activePage === "domains" && item.href === domainsHref);
+                            return (
+                              <li key={item.label}>
+                                <Link
+                                  href={item.href}
+                                  aria-current={active ? "page" : undefined}
+                                  onClick={() => setOpenMenu(null)}
+                                  className={`mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] ${
+                                    active ? "text-[#f3d587]" : "text-[#d8d6cf] hover:text-white"
+                                  }`}
+                                >
+                                  {item.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     ))}
                   </div>
 
-                  {/* Row 2 across all 4 columns */}
-                  <div className="grid grid-cols-4 gap-8 pt-8">
-                    {activeMegaMenu.columns.map((col) => (
-                      <div key={`${col.heading}-r2`}>
-                        {col.rowTwoTitle && col.rowTwo.length > 0 && (
-                          <>
-                            <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
-                              {col.rowTwoTitle}
-                            </p>
-                            <ul className="mt-3 space-y-1">
-                              {col.rowTwo.map((item) => (
-                                <li key={item.label}>
-                                  <Link
-                                    href={item.href}
-                                    onClick={() => setOpenMenu(null)}
-                                    className="mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] text-[#d8d6cf] hover:text-white"
-                                  >
-                                    {item.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  {/* Optional Row 2 when defined */}
+                  {hasRowTwo && (
+                    <div className={`grid ${megaGridCols} gap-8 pt-8`}>
+                      {activeMegaMenu.columns.map((col) => (
+                        <div key={`${col.heading}-r2`}>
+                          {col.rowTwoTitle && col.rowTwo.length > 0 && (
+                            <>
+                              <p className="mega-row-label text-[11px] font-medium text-[#7e7d78]">
+                                {col.rowTwoTitle}
+                              </p>
+                              <ul className="mt-3 space-y-1">
+                                {col.rowTwo.map((item) => {
+                                  const active = activeProductHref === item.href;
+                                  return (
+                                    <li key={item.label}>
+                                      <Link
+                                        href={item.href}
+                                        aria-current={active ? "page" : undefined}
+                                        onClick={() => setOpenMenu(null)}
+                                        className={`mega-link block -mx-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium leading-[1.35] tracking-[0.005em] ${
+                                          active
+                                            ? "text-[#f3d587]"
+                                            : "text-[#d8d6cf] hover:text-white"
+                                        }`}
+                                      >
+                                        {item.label}
+                                      </Link>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Subtle architectural bottom hairline */}
-                  <div className="mega-divider mt-9 flex items-center justify-between border-t border-white/[0.07] pt-5 text-[11.5px]">
+                  <div className="mega-divider mt-8 flex items-center justify-between border-t border-white/[0.07] pt-5 text-[11.5px]">
                     <span className="mega-muted text-[#8a8880]">
                       {SITE.legalName} · Direct Operator Architecture
                     </span>
-                    <a
-                      href={`mailto:${SITE.email}`}
+                    <Link
+                      href="/docs"
                       onClick={() => setOpenMenu(null)}
                       className="mega-link -mx-2 rounded-md px-2 py-1 text-[#c8c5bc] hover:text-white"
                     >
-                      {SITE.email}
-                    </a>
+                      Engineering Docs
+                    </Link>
                   </div>
                 </div>
               </motion.div>
@@ -579,7 +612,11 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     type="button"
                     aria-expanded={mobileProductOpen}
                     onClick={() => setMobileProductOpen((prev) => !prev)}
-                    className="flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium text-slate-300 hover:bg-white/5"
+                    className={`flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium ${
+                      isProductPage
+                        ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
+                        : "text-slate-300 hover:bg-white/5"
+                    }`}
                   >
                     <span>Product</span>
                     <ChevronDown
@@ -620,7 +657,11 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                     type="button"
                     aria-expanded={mobileDomainsOpen}
                     onClick={() => setMobileDomainsOpen((prev) => !prev)}
-                    className="flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium text-slate-300 hover:bg-white/5"
+                    className={`flex w-full items-center justify-between rounded-md px-3.5 py-2.5 text-left text-sm font-medium ${
+                      activePage === "domains"
+                        ? "bg-amber-300/12 text-white ring-1 ring-amber-300/30"
+                        : "text-slate-300 hover:bg-white/5"
+                    }`}
                   >
                     <span>Domains</span>
                     <ChevronDown
@@ -632,7 +673,7 @@ export function SiteHeader({ region, activePage, onBookAudit }: SiteHeaderProps)
                   </button>
                   {mobileDomainsOpen && (
                     <div className="mt-1 space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                      {domainsColumns.slice(0, 2).map((col) => (
+                      {domainsColumns.map((col) => (
                         <div key={col.heading}>
                           <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[#f3d587]">
                             {col.heading}

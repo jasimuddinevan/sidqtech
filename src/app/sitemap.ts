@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site-config";
-import { getAllDocsArticles } from "@/lib/docs-articles";
+import { getPublishedDocsArticles } from "@/lib/docs-repo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const articles = await getPublishedDocsArticles();
+
   const routes = [
     { path: "/", priority: 1.0 },
     { path: "/us", priority: 1.0 },
@@ -15,10 +17,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/us/post-ai-application-security", priority: 0.9 },
     { path: "/seo-in-core-software-system", priority: 0.9 },
     { path: "/us/seo-in-core-software-system", priority: 0.9 },
+    { path: "/domains", priority: 0.85 },
+    { path: "/us/domains", priority: 0.85 },
+    { path: "/domains/whois", priority: 0.8 },
+    { path: "/us/domains/whois", priority: 0.8 },
     { path: "/docs", priority: 0.85 },
-    ...getAllDocsArticles().map((article) => ({
+    ...articles.map((article) => ({
       path: `/docs/${article.slug}`,
       priority: 0.75,
+      lastModified: article.updatedAt ? new Date(article.updatedAt) : undefined,
     })),
     { path: "/privacy", priority: 0.3 },
     { path: "/terms", priority: 0.3 },
@@ -28,6 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE.domain}${route.path}`,
     changeFrequency: "weekly",
     priority: route.priority,
-    lastModified: new Date(),
+    lastModified: "lastModified" in route && route.lastModified ? route.lastModified : new Date(),
   }));
 }

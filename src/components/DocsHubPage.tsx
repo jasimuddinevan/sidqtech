@@ -5,18 +5,20 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Search } from "lucide-react";
 import {
   DOC_CATEGORIES,
-  getAllDocsArticles,
   type DocArticle,
   type DocCategory,
 } from "@/lib/docs-articles";
 
+interface DocsHubPageProps {
+  articles: readonly DocArticle[];
+}
+
 /**
  * Editorial Docs / Blog Hub Index (`/docs`).
  * Designed for calm engineering & operator readability (Vercel / Stripe Press style)
- * and backed cleanly by typed helpers so connecting a future CMS/DB takes one swap.
+ * and backed cleanly by D1 + static fallback data passed from the server route.
  */
-export function DocsHubPage() {
-  const articles = getAllDocsArticles();
+export function DocsHubPage({ articles }: DocsHubPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<"All" | DocCategory>("All");
   const [query, setQuery] = useState("");
 

@@ -37,13 +37,17 @@ export function localizedPath(
     | "/web-engineering"
     | "/post-ai-application-security"
     | "/seo-in-core-software-system"
+    | "/domains"
+    | "/domains/whois"
 ): string {
   if (basePath === "/") return `/${region}`;
   if (
     (basePath === "/meta-ads" ||
       basePath === "/web-engineering" ||
       basePath === "/post-ai-application-security" ||
-      basePath === "/seo-in-core-software-system") &&
+      basePath === "/seo-in-core-software-system" ||
+      basePath === "/domains" ||
+      basePath === "/domains/whois") &&
     region === "bd"
   ) {
     return `/us${basePath}`;
@@ -91,6 +95,26 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
     clean === "/bd/seo"
   ) {
     return "/us/seo-in-core-software-system";
+  }
+  if (
+    clean === "/domains/whois" ||
+    clean === "/us/domains/whois" ||
+    clean === "/bd/domains/whois" ||
+    clean === "/domain/whois" ||
+    clean === "/us/domain/whois" ||
+    clean === "/bd/domain/whois"
+  ) {
+    return "/us/domains/whois";
+  }
+  if (
+    clean === "/domains" ||
+    clean === "/us/domains" ||
+    clean === "/bd/domains" ||
+    clean === "/domain" ||
+    clean === "/us/domain" ||
+    clean === "/bd/domain"
+  ) {
+    return "/us/domains";
   }
   return `/${targetRegion}`;
 }

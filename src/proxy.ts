@@ -15,11 +15,19 @@ const GEO_ROUTED_PATHS = new Set<string>([
   "/web-engineering",
   "/post-ai-application-security",
   "/seo-in-core-software-system",
+  "/domains",
+  "/domains/whois",
 ]);
 
 const LEGACY_AAS_PATHS = new Set<string>(["/aas", "/us/aas", "/bd/aas"]);
 const LEGACY_SEO_PATHS = new Set<string>(["/seo", "/us/seo", "/bd/seo"]);
 const LEGACY_WEB_PATHS = new Set<string>(["/web-design", "/us/web-design", "/bd/web-design"]);
+const LEGACY_DOMAIN_PATHS = new Set<string>(["/domain", "/us/domain", "/bd/domain"]);
+const LEGACY_DOMAIN_WHOIS_PATHS = new Set<string>([
+  "/domain/whois",
+  "/us/domain/whois",
+  "/bd/domain/whois",
+]);
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -39,6 +47,16 @@ export function proxy(request: NextRequest) {
   if (LEGACY_WEB_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/web-engineering";
+    return NextResponse.redirect(targetUrl, 308);
+  }
+  if (LEGACY_DOMAIN_WHOIS_PATHS.has(cleanPath)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/domains/whois";
+    return NextResponse.redirect(targetUrl, 308);
+  }
+  if (LEGACY_DOMAIN_PATHS.has(cleanPath)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/domains";
     return NextResponse.redirect(targetUrl, 308);
   }
 
@@ -67,6 +85,17 @@ export function proxy(request: NextRequest) {
   ) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/seo-in-core-software-system";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+
+  if (pathname === "/bd/domains/whois" || pathname === "/bd/domains/whois/") {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/domains/whois";
+    return NextResponse.redirect(targetUrl, 307);
+  }
+  if (pathname === "/bd/domains" || pathname === "/bd/domains/") {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = "/us/domains";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -118,6 +147,8 @@ export function proxy(request: NextRequest) {
       | "/web-engineering"
       | "/post-ai-application-security"
       | "/seo-in-core-software-system"
+      | "/domains"
+      | "/domains/whois"
   );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;
@@ -152,6 +183,16 @@ export const config = {
     "/bd/post-ai-application-security",
     "/seo-in-core-software-system",
     "/bd/seo-in-core-software-system",
+    "/domains",
+    "/bd/domains",
+    "/domains/whois",
+    "/bd/domains/whois",
+    "/domain",
+    "/us/domain",
+    "/bd/domain",
+    "/domain/whois",
+    "/us/domain/whois",
+    "/bd/domain/whois",
     "/aas",
     "/us/aas",
     "/bd/aas",

@@ -1542,6 +1542,7 @@ input[type="range"].vx-slider:focus-visible {
   border-color: #9a6b16 !important;
 }
 :root[data-theme="light"] input[type="text"],
+:root[data-theme="light"] input[type="password"],
 :root[data-theme="light"] input[type="search"],
 :root[data-theme="light"] input[type="email"],
 :root[data-theme="light"] input[type="url"],
@@ -1550,6 +1551,19 @@ input[type="range"].vx-slider:focus-visible {
   background-color: #ffffff !important;
   border-color: rgba(18, 19, 22, 0.14) !important;
   color: #0d0e11 !important;
+}
+:root[data-theme="light"] .text-emerald-200,
+:root[data-theme="light"] .text-emerald-300 {
+  color: #166534 !important;
+}
+:root[data-theme="light"] .text-red-200,
+:root[data-theme="light"] .text-red-300 {
+  color: #991b1b !important;
+}
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: rgba(248, 113, 113, 0.72) !important;
 }
 :root[data-theme="light"] form [role="alert"] {
   background-color: #fdf3f2 !important;

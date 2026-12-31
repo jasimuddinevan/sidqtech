@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { getAllDocsArticles, getDocArticleBySlug } from "@/lib/docs-articles";
+import { getAllDocsArticles } from "@/lib/docs-articles";
+import { getPublishedDocBySlug, getPublishedDocsArticles } from "@/lib/docs-repo";
 
 export function generateStaticParams() {
   return getAllDocsArticles().map((article) => ({
@@ -19,13 +20,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getDocArticleBySlug(slug);
+  const article = await getPublishedDocBySlug(slug);
   if (!article) {
     return { title: "Article Not Found" };
   }
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: article.seoTitle ?? article.title,
+    description: article.seoDescription ?? article.excerpt,
     alternates: { canonical: `/docs/${article.slug}` },
   };
 }
@@ -36,13 +37,15 @@ async function DocArticleContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getDocArticleBySlug(slug);
+  const [article, allArticles] = await Promise.all([
+    getPublishedDocBySlug(slug),
+    getPublishedDocsArticles(),
+  ]);
 
   if (!article) {
     notFound();
   }
 
-  const allArticles = getAllDocsArticles();
   const related = allArticles.filter((a) => a.slug !== article.slug).slice(0, 2);
 
   return (

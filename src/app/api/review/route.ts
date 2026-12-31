@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { executeD1, isD1Configured } from "@/lib/d1";
+import { REGION_COOKIE_NAME } from "@/lib/geo";
 import { SITE } from "@/lib/site-config";
 
 export const ALLOWED_SPEND_TIERS = [
@@ -22,6 +25,10 @@ export const ALLOWED_SPEND_TIERS = [
   "Headless Edge Commerce",
   "AI-Native Web Application",
   "Enterprise Custom Architecture",
+  "Own a Domain & Acquisition",
+  "Web Server Hosting",
+  "Private Cloud Computing",
+  "WHOIS Transfer & DNS Custody",
 ] as const;
 
 type SpendTier = (typeof ALLOWED_SPEND_TIERS)[number];
@@ -135,6 +142,13 @@ export async function POST(request: Request) {
 
   const submittedAt = new Date().toISOString();
   const webhookUrl = parseWebhookUrl(process.env.WEBHOOK_URL);
+  const d1Ready = isD1Configured();
+
+  // Extract optional visitor region without throwing
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  const cookieRegionMatch = cookieHeader.match(new RegExp(`${REGION_COOKIE_NAME}=([^;]+)`));
+  const region =
+    request.headers.get("x-vercel-ip-country") ?? cookieRegionMatch?.[1]?.trim() ?? null;
 
   // Compatible with custom webhooks, Google Sheets Apps Script, Zapier/Make, and Slack Incoming Webhooks
   const outboundPayload = {
@@ -160,45 +174,77 @@ export async function POST(request: Request) {
       .join("\n"),
   };
 
-  if (!webhookUrl) {
+  let savedToD1 = false;
+  if (d1Ready) {
+    try {
+      await executeD1(
+        `INSERT INTO review_requests
+          (id, event_type, name, email, website, spend_tier, goal, source_path, meeting_slot, meeting_timezone, region, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          randomUUID(),
+          outboundPayload.event,
+          data.name,
+          data.email,
+          data.website,
+          data.spend,
+          data.goal,
+          data.source,
+          data.meetingSlot ?? null,
+          data.meetingTimezone ?? null,
+          region,
+          submittedAt,
+        ]
+      );
+      savedToD1 = true;
+    } catch (d1Error) {
+      console.error("[api/review] Failed to insert review request into D1:", d1Error);
+    }
+  }
+
+  let sentToWebhook = false;
+  if (webhookUrl) {
+    try {
+      const upstream = await fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(outboundPayload),
+        signal: AbortSignal.timeout(8000),
+      });
+      sentToWebhook = upstream.ok;
+      if (!upstream.ok) {
+        console.error(`[api/review] Upstream webhook returned HTTP ${upstream.status}`);
+      }
+    } catch (webhookError) {
+      console.error("[api/review] Upstream webhook failed:", webhookError);
+    }
+  }
+
+  if (savedToD1 || sentToWebhook) {
+    const storage =
+      savedToD1 && sentToWebhook ? "d1+webhook" : savedToD1 ? "d1" : "webhook";
+    return NextResponse.json({ ok: true, storage });
+  }
+
+  if (!d1Ready && !webhookUrl) {
     if (process.env.NODE_ENV !== "production") {
-      console.info("[api/review] WEBHOOK_URL not set; dev-mode submission:", outboundPayload);
+      console.info("[api/review] No D1 or WEBHOOK_URL set; dev-mode submission:", outboundPayload);
       return NextResponse.json({ ok: true, mode: "dev-log" });
     }
     return NextResponse.json(
       {
-        error: `Lead webhook is not configured yet. Please email ${SITE.email} directly.`,
+        error: `Lead capture is not configured yet. Please email ${SITE.email} directly.`,
       },
       { status: 503 }
     );
   }
 
-  try {
-    const upstream = await fetch(webhookUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(outboundPayload),
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!upstream.ok) {
-      return NextResponse.json(
-        {
-          error: `Could not deliver your request right now. Please try again or email ${SITE.email}.`,
-        },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json(
-      {
-        error: `Connection timed out while submitting. Please try again or email ${SITE.email}.`,
-      },
-      { status: 504 }
-    );
-  }
+  return NextResponse.json(
+    {
+      error: `Could not deliver your request right now. Please try again or email ${SITE.email}.`,
+    },
+    { status: 502 }
+  );
 }

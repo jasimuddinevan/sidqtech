@@ -121,6 +121,8 @@ interface AuditFormProps {
   goalLabel?: string;
   goalPlaceholder?: string;
   confidentialNote?: string;
+  initialWebsite?: string;
+  initialGoal?: string;
 }
 
 export function AuditForm({
@@ -138,6 +140,8 @@ export function AuditForm({
   goalLabel = "Biggest Growth Bottleneck",
   goalPlaceholder = "Rising CPA, creative fatigue, tracking loss, or post-click conversion drop-off",
   confidentialNote = "Confidential review delivered within one business day.",
+  initialWebsite = "",
+  initialGoal = "",
 }: AuditFormProps) {
   const reducedMotion = useReducedMotion();
   const dateAndTzSnapshot = useSyncExternalStore(
@@ -150,9 +154,9 @@ export function AuditForm({
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [website, setWebsite] = useState("");
+  const [website, setWebsite] = useState(initialWebsite);
   const [spend, setSpend] = useState<string>(contextOptions[2] ?? contextOptions[0] ?? "$15k – $50k / mo");
-  const [goal, setGoal] = useState("");
+  const [goal, setGoal] = useState(initialGoal);
   const [companyFax, setCompanyFax] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
