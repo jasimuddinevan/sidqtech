@@ -27,7 +27,8 @@ export function isCrawlerUserAgent(userAgent: string | null | undefined): boolea
 
 /**
  * Returns the canonical regionalized path for a given base route.
- * Domains & WHOIS remain localized in /bd/* for Bangladesh users, while other specialty pages currently use /us/*.
+ * WHOIS stays globally canonical (/domains/whois), /domains splits by region (/bd/domains vs /us/domains),
+ * and other specialty service pages currently resolve under /us/*.
  */
 export function localizedPath(
   region: RegionCode,
@@ -41,6 +42,7 @@ export function localizedPath(
     | "/domains/whois"
 ): string {
   if (basePath === "/") return `/${region}`;
+  if (basePath === "/domains/whois") return "/domains/whois";
   if (
     (basePath === "/meta-ads" ||
       basePath === "/web-engineering" ||
@@ -58,6 +60,15 @@ export function localizedPath(
  */
 export function switchRegionPathname(pathname: string, targetRegion: RegionCode): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
+  const whoisDynamicMatch = clean.match(
+    /^(?:\/(?:us|bd))?(?:\/domains?\/whois|\/whois)\/([^/]+)$/
+  );
+  if (whoisDynamicMatch?.[1]) {
+    return `/domains/whois/${whoisDynamicMatch[1]}`;
+  }
+  if (clean === "/whois") {
+    return "/domains/whois";
+  }
   if (clean === "/" || clean === "/us" || clean === "/bd") {
     return `/${targetRegion}`;
   }
@@ -102,7 +113,7 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
     clean === "/us/domain/whois" ||
     clean === "/bd/domain/whois"
   ) {
-    return `/${targetRegion}/domains/whois`;
+    return "/domains/whois";
   }
   if (
     clean === "/domains" ||

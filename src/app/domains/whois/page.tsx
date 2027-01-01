@@ -6,12 +6,7 @@ export const metadata: Metadata = {
   description:
     "Check live domain availability and inspect authoritative ICANN RDAP / WHOIS records, registrar details, expiration dates, EPP codes, DNSSEC, and nameservers.",
   alternates: {
-    canonical: "/us/domains/whois",
-    languages: {
-      "en-US": "/us/domains/whois",
-      "en-BD": "/bd/domains/whois",
-      "x-default": "/us/domains/whois",
-    },
+    canonical: "/domains/whois",
   },
 };
 

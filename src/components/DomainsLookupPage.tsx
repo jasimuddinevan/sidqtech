@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,15 +11,17 @@ import {
   HelpCircle,
   Loader2,
   Lock,
+  RefreshCw,
   Search,
   Server,
   ShieldCheck,
 } from "lucide-react";
 import { localizedPath, type RegionCode } from "@/lib/geo";
-import type {
-  DomainAvailabilityStatus,
-  DomainWhoisRecord,
-  TldSuggestionItem,
+import {
+  normalizeDomainInput,
+  type DomainAvailabilityStatus,
+  type DomainWhoisRecord,
+  type TldSuggestionItem,
 } from "@/lib/domain-whois";
 import { AuditModal } from "@/components/AuditModal";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
@@ -28,6 +31,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 
 interface DomainsLookupPageProps {
   region: RegionCode;
+  initialDomain?: string;
+  initialPrimary?: DomainWhoisRecord | null;
+  initialSuggestions?: TldSuggestionItem[];
 }
 
 const QUICK_EXAMPLES = [
@@ -101,6 +107,27 @@ function formatIsoDate(value: string | null): string {
   });
 }
 
+function formatDomainAge(createdAt: string | null): string | null {
+  if (!createdAt) return null;
+  const created = new Date(createdAt).getTime();
+  if (Number.isNaN(created)) return null;
+  const days = Math.max(0, Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24)));
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days % 365) / 30);
+  if (years > 0) return `${years}y ${months}m old`;
+  if (months > 0) return `${months}m old`;
+  return `${days}d old`;
+}
+
+function formatDaysUntilExpiry(expiresAt: string | null): string | null {
+  if (!expiresAt) return null;
+  const exp = new Date(expiresAt).getTime();
+  if (Number.isNaN(exp)) return null;
+  const diffDays = Math.ceil((exp - Date.now()) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return `Expired ${Math.abs(diffDays)}d ago`;
+  return `${diffDays}d remaining`;
+}
+
 export function DomainStatusBadge({ status }: { status: DomainAvailabilityStatus }) {
   if (status === "available") {
     return (
@@ -133,12 +160,20 @@ export function DomainStatusBadge({ status }: { status: DomainAvailabilityStatus
   );
 }
 
-export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
-  const [query, setQuery] = useState("sidqtech.com");
+export function DomainsLookupPage({
+  region,
+  initialDomain,
+  initialPrimary = null,
+  initialSuggestions = [],
+}: DomainsLookupPageProps) {
+  const router = useRouter();
+  const [query, setQuery] = useState(
+    initialDomain ?? initialPrimary?.domain ?? "sidqtech.com"
+  );
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [primary, setPrimary] = useState<DomainWhoisRecord | null>(null);
-  const [suggestions, setSuggestions] = useState<TldSuggestionItem[]>([]);
+  const [primary, setPrimary] = useState<DomainWhoisRecord | null>(initialPrimary);
+  const [suggestions, setSuggestions] = useState<TldSuggestionItem[]>(initialSuggestions);
   const [showRawJson, setShowRawJson] = useState(false);
 
   const [auditOpen, setAuditOpen] = useState(false);
@@ -146,6 +181,7 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
   const [scopedGoal, setScopedGoal] = useState("");
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const whoisBaseHref = localizedPath(region, "/domains/whois");
 
   useEffect(() => {
     let active = true;
@@ -153,8 +189,20 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
       typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("domain")?.trim()
         : null;
-    const initialTarget = urlDomain || "sidqtech.com";
-    const params = new URLSearchParams({ domain: initialTarget, matrix: "1" });
+
+    if (urlDomain) {
+      const normalized = normalizeDomainInput(urlDomain);
+      if (!("error" in normalized)) {
+        router.replace(`${whoisBaseHref}/${encodeURIComponent(normalized.domain)}`);
+        return;
+      }
+    }
+
+    if (initialPrimary) {
+      return;
+    }
+
+    const params = new URLSearchParams({ domain: "sidqtech.com", matrix: "1" });
     fetch(`/api/domains/lookup?${params.toString()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data: { ok?: boolean; primary?: DomainWhoisRecord; suggestions?: TldSuggestionItem[] }) => {
@@ -167,13 +215,32 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialPrimary, router, whoisBaseHref]);
 
-  const runLookup = async (targetDomain: string, includeMatrix = true) => {
+  const runLookup = async (
+    targetDomain: string,
+    includeMatrix = true,
+    forceLiveRefresh = false
+  ) => {
     const trimmed = targetDomain.trim();
     if (!trimmed) {
       setErrorMsg("Enter a domain name or brand keyword (e.g. sidqtech.com).");
       inputRef.current?.focus();
+      return;
+    }
+
+    const normalized = normalizeDomainInput(trimmed);
+    if ("error" in normalized) {
+      setErrorMsg(normalized.error);
+      inputRef.current?.focus();
+      return;
+    }
+
+    const targetPath = `${whoisBaseHref}/${encodeURIComponent(normalized.domain)}`;
+    if (!forceLiveRefresh && typeof window !== "undefined" && window.location.pathname !== targetPath) {
+      setLoading(true);
+      setErrorMsg(null);
+      router.push(targetPath);
       return;
     }
 
@@ -183,7 +250,7 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
 
     try {
       const params = new URLSearchParams({
-        domain: trimmed,
+        domain: normalized.domain,
         matrix: includeMatrix ? "1" : "0",
       });
       const res = await fetch(`/api/domains/lookup?${params.toString()}`, {
@@ -225,7 +292,7 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
   };
 
   const webHref = localizedPath(region, "/web-engineering");
-  const registerHref = localizedPath(region, "/domains");
+  const registerHref = "/domains";
 
   return (
     <div className="min-h-dvh bg-[#09090b] text-[#f4f3ef]">
@@ -361,221 +428,417 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
               {/* Live Lookup Result Dossier */}
               {primary && (
                 <div className="mt-6 space-y-6 border-t border-white/10 pt-6">
-                  {/* Primary Availability Banner */}
-                  <div className="flex flex-col justify-between gap-4 rounded-xl border border-white/12 bg-[#09090b]/85 p-5 sm:flex-row sm:items-center sm:p-6">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="font-mono text-2xl font-semibold text-white sm:text-3xl">
-                          {primary.domain}
-                        </h2>
-                        <DomainStatusBadge status={primary.status} />
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-[#b5b2a8]">
-                        {primary.note ??
-                          (primary.status === "registered"
-                            ? `Active registration verified via ${primary.source.toUpperCase()} (${primary.registrar ?? "Registry record returned"}).`
-                            : "Verified against authoritative RDAP registry and Anycast DNS.")}
-                      </p>
-                    </div>
+                      {/* Primary Availability Banner */}
+                      <div className="flex flex-col justify-between gap-4 rounded-xl border border-white/12 bg-[#09090b]/85 p-5 sm:flex-row sm:items-center sm:p-6">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <h2 className="font-mono text-2xl font-semibold text-white sm:text-3xl">
+                              {primary.domain}
+                            </h2>
+                            <DomainStatusBadge status={primary.status} />
+                            {primary.price && (
+                              <span className="rounded border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#f3d587]">
+                                ${primary.price} {primary.currency ?? "USD"}/yr
+                                {primary.premium ? " · Premium" : ""}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-2 text-xs leading-relaxed text-[#b5b2a8]">
+                            {primary.note ??
+                              (primary.status === "registered"
+                                ? `Active registration verified via ${primary.source.toUpperCase()} (${primary.registrar ?? "Registry record returned"}).`
+                                : "Verified against authoritative RDAP registry and Anycast DNS.")}
+                          </p>
+                        </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openScopeModal(
-                            primary.domain,
-                            primary.status === "available"
-                              ? `Register & provision ${primary.domain} with authoritative DNS`
-                              : `Inquire about transfer / stealth acquisition or DNS setup for ${primary.domain}`
-                          )
-                        }
-                        className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-xs font-semibold text-[#050508] transition hover:bg-amber-200"
-                      >
-                        <span>
-                          {primary.status === "available" || primary.status === "likely_available"
-                            ? "Own This Domain"
-                            : "Request Transfer / Custody"}
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Authoritative WHOIS / RDAP Record Grid */}
-                  <div className="grid gap-4 lg:grid-cols-12">
-                    <div className="rounded-xl border border-white/10 bg-[#09090b]/85 p-5 lg:col-span-7">
-                      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
-                          WHOIS / RDAP Registry Record
-                        </p>
-                        {primary.rawRdap && (
+                        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                          <Link
+                            href={registerHref}
+                            className="rounded-md border border-white/14 px-4 py-2.5 text-xs font-medium text-[#dcdad2] transition hover:border-white/30 hover:text-white"
+                          >
+                            Register / Transfer
+                          </Link>
                           <button
                             type="button"
-                            onClick={() => setShowRawJson((prev) => !prev)}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#c8c5bc] transition hover:text-[#f3d587]"
+                            onClick={() =>
+                              openScopeModal(
+                                primary.domain,
+                                primary.status === "available"
+                                  ? `Register & provision ${primary.domain} with authoritative DNS`
+                                  : `Inquire about transfer / stealth acquisition or DNS setup for ${primary.domain}`
+                              )
+                            }
+                            className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-xs font-semibold text-[#050508] transition hover:bg-amber-200"
                           >
-                            <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{showRawJson ? "Hide Raw RDAP" : "Raw RDAP JSON"}</span>
+                            <span>
+                              {primary.status === "available" || primary.status === "likely_available"
+                                ? "Own This Domain"
+                                : "Request Transfer / Custody"}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
-                        )}
+                        </div>
                       </div>
 
-                      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-xs sm:grid-cols-3">
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            Registrar
-                          </dt>
-                          <dd className="mt-1 font-medium text-white">
-                            {primary.registrar ?? "Not disclosed / None"}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            Created
-                          </dt>
-                          <dd className="mt-1 font-mono text-white">
-                            {formatIsoDate(primary.createdAt)}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            Expires
-                          </dt>
-                          <dd className="mt-1 font-mono text-[#f3d587]">
-                            {formatIsoDate(primary.expiresAt)}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            Last Updated
-                          </dt>
-                          <dd className="mt-1 font-mono text-[#dcdad2]">
-                            {formatIsoDate(primary.updatedAt)}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            DNSSEC
-                          </dt>
-                          <dd className="mt-1 font-mono text-[#dcdad2]">
-                            {primary.dnssecSigned === null
-                              ? "—"
-                              : primary.dnssecSigned
-                                ? "Signed"
-                                : "Unsigned"}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            WHOIS Host
-                          </dt>
-                          <dd className="mt-1 truncate font-mono text-[#dcdad2]">
-                            {primary.whoisServer ?? "RDAP HTTPS"}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      {primary.registryStatuses.length > 0 && (
-                        <div className="mt-5 border-t border-white/10 pt-4">
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                            Registry EPP Status Codes
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {primary.registryStatuses.map((code) => (
-                              <span
-                                key={code}
-                                className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#dcdad2]"
+                      {/* Unified Left Information Card + Right Availability Column */}
+                      <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+                        {/* Left Unified Card: Full WHOIS / RDAP Record + Anycast Nameservers & Live DNS */}
+                        <div className="rounded-xl border border-white/10 bg-[#09090b]/85 p-5 lg:col-span-8">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
+                              WHOIS / RDAP Registry &amp; DNS Record
+                            </p>
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                disabled={loading}
+                                onClick={() => void runLookup(primary.domain, true, true)}
+                                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#c8c5bc] transition hover:text-[#f3d587] disabled:opacity-50"
                               >
-                                {code}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {showRawJson && primary.rawRdap && (
-                        <div className="dark-panel mt-5 max-h-72 overflow-auto rounded-lg border border-white/12 bg-[#07080b] p-4">
-                          <pre className="font-mono text-[11px] leading-relaxed text-[#dcdad2]">
-                            <code>{JSON.stringify(primary.rawRdap, null, 2)}</code>
-                          </pre>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Nameservers, DNS & Multi-TLD Matrix */}
-                    <div className="space-y-4 lg:col-span-5">
-                      <div className="rounded-xl border border-white/10 bg-[#09090b]/85 p-5">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
-                          Anycast Nameservers &amp; DNS
-                        </p>
-                        <div className="mt-3 space-y-2 text-xs">
-                          {primary.nameservers.length > 0 ? (
-                            <ul className="space-y-1.5 font-mono text-[#dcdad2]">
-                              {primary.nameservers.map((ns) => (
-                                <li
-                                  key={ns}
-                                  className="rounded border border-white/8 bg-white/[0.03] px-3 py-1.5"
+                                <RefreshCw
+                                  className={`h-3 w-3 ${loading ? "animate-spin" : ""}`}
+                                  aria-hidden="true"
+                                />
+                                <span>Refresh Live</span>
+                              </button>
+                              {(primary.rawRdap || primary.rawWhoisText) && (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowRawJson((prev) => !prev)}
+                                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#c8c5bc] transition hover:text-[#f3d587]"
                                 >
-                                  {ns}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="text-[#8c8a82]">No nameservers configured.</p>
-                          )}
-
-                          {primary.ipv4Addresses.length > 0 && (
-                            <div className="pt-2">
-                              <p className="font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
-                                Resolved IPv4 (A)
-                              </p>
-                              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                {primary.ipv4Addresses.map((ip) => (
-                                  <span
-                                    key={ip}
-                                    className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-white"
-                                  >
-                                    {ip}
+                                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>
+                                    {showRawJson
+                                      ? "Hide Raw Registry Data"
+                                      : primary.rawRdap
+                                        ? "Raw RDAP JSON"
+                                        : "Raw WHOIS Text"}
                                   </span>
-                                ))}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <dl className="mt-2 divide-y divide-white/10 text-xs">
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Domain Name
+                              </dt>
+                              <dd className="font-mono font-medium text-white sm:text-right">
+                                {primary.domain}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Registrar
+                              </dt>
+                              <dd className="font-medium text-white sm:text-right">
+                                {primary.registrar ?? "Not disclosed / None"}
+                                {primary.registrarIanaId && (
+                                  <span className="ml-1.5 font-mono text-[10px] text-[#a8a69e]">
+                                    (IANA #{primary.registrarIanaId})
+                                  </span>
+                                )}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Registered On
+                              </dt>
+                              <dd className="font-mono text-white sm:text-right">
+                                {formatIsoDate(primary.createdAt)}
+                                {formatDomainAge(primary.createdAt) && (
+                                  <span className="ml-2 text-[11px] text-[#a8a69e]">
+                                    ({formatDomainAge(primary.createdAt)})
+                                  </span>
+                                )}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Expires On
+                              </dt>
+                              <dd className="font-mono text-[#f3d587] sm:text-right">
+                                {formatIsoDate(primary.expiresAt)}
+                                {formatDaysUntilExpiry(primary.expiresAt) && (
+                                  <span className="ml-2 text-[11px] text-[#c8c5bc]">
+                                    ({formatDaysUntilExpiry(primary.expiresAt)})
+                                  </span>
+                                )}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Last Updated
+                              </dt>
+                              <dd className="font-mono text-[#dcdad2] sm:text-right">
+                                {formatIsoDate(primary.updatedAt)}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Transfer Lock
+                              </dt>
+                              <dd className="font-mono text-[#dcdad2] sm:text-right">
+                                {primary.transferLock === null
+                                  ? "—"
+                                  : primary.transferLock
+                                    ? "Locked (Protected)"
+                                    : "Unlocked"}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                DNSSEC
+                              </dt>
+                              <dd className="font-mono text-[#dcdad2] sm:text-right">
+                                {primary.dnssecSigned === null
+                                  ? "—"
+                                  : primary.dnssecSigned
+                                    ? "Signed"
+                                    : "Unsigned"}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Registrant / Custody
+                              </dt>
+                              <dd className="font-mono text-[#dcdad2] sm:text-right">
+                                {primary.registrantOrg || primary.registrantName
+                                  ? [primary.registrantOrg, primary.registrantName, primary.registrantCountry]
+                                      .filter(Boolean)
+                                      .join(" · ")
+                                  : primary.privacyRedacted
+                                    ? "Redacted for Privacy"
+                                    : primary.registrantCountry
+                                      ? `Country: ${primary.registrantCountry}`
+                                      : "—"}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                Registry Handle
+                              </dt>
+                              <dd className="truncate font-mono text-[#dcdad2] sm:text-right">
+                                {primary.registryHandle ?? "—"}
+                              </dd>
+                            </div>
+
+                            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                WHOIS / Protocol
+                              </dt>
+                              <dd className="truncate font-mono text-[#dcdad2] sm:text-right">
+                                {primary.whoisServer ?? "RDAP HTTPS"}
+                              </dd>
+                            </div>
+
+                            {(primary.abuseEmail || primary.abusePhone) && (
+                              <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                                <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                  Registrar Abuse Contact
+                                </dt>
+                                <dd className="font-mono text-[#dcdad2] sm:text-right">
+                                  {[primary.abuseEmail, primary.abusePhone].filter(Boolean).join(" · ")}
+                                </dd>
                               </div>
+                            )}
+
+                            {primary.registryStatuses.length > 0 && (
+                              <div className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                  EPP Status Codes
+                                </dt>
+                                <dd className="flex flex-wrap gap-1.5 sm:justify-end">
+                                  {primary.registryStatuses.map((code) => (
+                                    <span
+                                      key={code}
+                                      className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#dcdad2]"
+                                    >
+                                      {code}
+                                    </span>
+                                  ))}
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+
+                          {/* Unified Nameservers & Live DNS List inside the same Left Card */}
+                          <div className="mt-4 border-t border-white/10 pt-4">
+                            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
+                              Anycast Nameservers &amp; Live DNS
+                            </p>
+
+                            <dl className="mt-2 divide-y divide-white/10 text-xs">
+                              <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                  Nameservers (NS)
+                                </dt>
+                                <dd className="sm:text-right">
+                                  {primary.nameservers.length > 0 ? (
+                                    <ul className="space-y-1 font-mono text-[#dcdad2]">
+                                      {primary.nameservers.map((ns) => (
+                                        <li key={ns}>{ns}</li>
+                                      ))}
+                                    </ul>
+                                  ) : (
+                                    <span className="text-[#8c8a82]">No nameservers configured</span>
+                                  )}
+                                </dd>
+                              </div>
+
+                              {primary.ipv4Addresses.length > 0 && (
+                                <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                  <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                    IPv4 (A)
+                                  </dt>
+                                  <dd className="flex flex-wrap gap-1.5 sm:justify-end">
+                                    {primary.ipv4Addresses.map((ip) => (
+                                      <span
+                                        key={ip}
+                                        className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-white"
+                                      >
+                                        {ip}
+                                      </span>
+                                    ))}
+                                  </dd>
+                                </div>
+                              )}
+
+                              {primary.ipv6Addresses?.length > 0 && (
+                                <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                  <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                    IPv6 (AAAA)
+                                  </dt>
+                                  <dd className="space-y-1 font-mono text-[11px] text-[#dcdad2] sm:text-right">
+                                    {primary.ipv6Addresses.map((ip6) => (
+                                      <div key={ip6} className="break-all">
+                                        {ip6}
+                                      </div>
+                                    ))}
+                                  </dd>
+                                </div>
+                              )}
+
+                              {primary.mxRecords?.length > 0 && (
+                                <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                  <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                    Mail Servers (MX)
+                                  </dt>
+                                  <dd className="space-y-1 font-mono text-[11px] text-[#dcdad2] sm:text-right">
+                                    {primary.mxRecords.map((mx) => (
+                                      <div key={mx}>{mx}</div>
+                                    ))}
+                                  </dd>
+                                </div>
+                              )}
+
+                              {primary.caaRecords?.length > 0 && (
+                                <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                  <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                    CAA Records
+                                  </dt>
+                                  <dd className="space-y-1 font-mono text-[11px] text-[#dcdad2] sm:text-right">
+                                    {primary.caaRecords.map((caa) => (
+                                      <div key={caa}>{caa}</div>
+                                    ))}
+                                  </dd>
+                                </div>
+                              )}
+
+                              {primary.txtRecords?.length > 0 && (
+                                <div className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                  <dt className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8c8a82]">
+                                    TXT / SPF Records
+                                  </dt>
+                                  <dd className="max-w-lg space-y-1 font-mono text-[10px] text-[#b5b2a8] sm:text-right">
+                                    {primary.txtRecords.map((txt) => (
+                                      <div key={txt} className="break-all">
+                                        {txt}
+                                      </div>
+                                    ))}
+                                  </dd>
+                                </div>
+                              )}
+                            </dl>
+                          </div>
+
+                          {showRawJson && (primary.rawRdap || primary.rawWhoisText) && (
+                            <div className="dark-panel mt-5 max-h-72 overflow-auto rounded-lg border border-white/12 bg-[#07080b] p-4">
+                              <pre className="font-mono text-[11px] leading-relaxed text-[#dcdad2]">
+                                <code>
+                                  {primary.rawRdap
+                                    ? JSON.stringify(primary.rawRdap, null, 2)
+                                    : primary.rawWhoisText}
+                                </code>
+                              </pre>
                             </div>
                           )}
                         </div>
-                      </div>
 
-                      {suggestions.length > 0 && (
-                        <div className="rounded-xl border border-white/10 bg-[#09090b]/85 p-5">
-                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
-                            Alternative Extensions ({primary.baseName}.*)
-                          </p>
-                          <div className="mt-3 space-y-2">
-                            {suggestions.map((item) => (
-                              <button
-                                key={item.domain}
-                                type="button"
-                                onClick={() => {
-                                  setQuery(item.domain);
-                                  void runLookup(item.domain, false);
-                                }}
-                                className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-left text-xs transition hover:border-amber-300/40"
+                        {/* Right Column: Live Domain Availability Matrix */}
+                        <div className="space-y-4 lg:col-span-4">
+                          <div className="rounded-xl border border-white/10 bg-[#09090b]/85 p-5">
+                            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f3d587]">
+                              Domain Availability ({primary.baseName}.*)
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#a8a69e]">
+                              Live registry check across major TLDs. Select any extension to inspect or register.
+                            </p>
+
+                            {suggestions.length > 0 ? (
+                              <div className="mt-4 space-y-2">
+                                {suggestions.map((item) => (
+                                  <button
+                                    key={item.domain}
+                                    type="button"
+                                    onClick={() => {
+                                      setQuery(item.domain);
+                                      void runLookup(item.domain, true);
+                                    }}
+                                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-left text-xs transition hover:border-amber-300/40"
+                                  >
+                                    <div className="min-w-0">
+                                      <span className="block truncate font-mono font-medium text-white">
+                                        {item.domain}
+                                      </span>
+                                      {item.price && (
+                                        <span className="mt-0.5 block font-mono text-[10px] text-[#f3d587]">
+                                          ${item.price}/yr
+                                        </span>
+                                      )}
+                                    </div>
+                                    <DomainStatusBadge status={item.status} />
+                                  </button>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mt-3 text-xs text-[#8c8a82]">
+                                No alternative TLD availability records returned.
+                              </p>
+                            )}
+
+                            <div className="mt-4 border-t border-white/10 pt-4">
+                              <Link
+                                href={registerHref}
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/14 px-3.5 py-2 text-xs font-semibold text-[#f3d587] transition hover:border-amber-300/45 hover:text-white"
                               >
-                                <span className="font-mono font-medium text-white">
-                                  {item.domain}
-                                </span>
-                                <DomainStatusBadge status={item.status} />
-                              </button>
-                            ))}
+                                <span>Register or Transfer Domain</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Link>
+                            </div>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  </div>
+                      </div>
                 </div>
               )}
             </div>

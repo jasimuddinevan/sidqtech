@@ -42,6 +42,24 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+@font-face {
+  font-family: "Bornomala";
+  src: url("/fonts/bornomala/Bornomala-Regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Bornomala";
+  src: url("/fonts/bornomala/Bornomala-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
 h1,
 h2,
 h3,
@@ -49,6 +67,31 @@ h4 {
   font-family: var(--font-display);
   letter-spacing: -0.026em;
   text-wrap: balance;
+}
+
+/* Bornomala font exclusively scoped for Bengali Unicode text across all /bd routes */
+[data-region="bd"],
+[lang="bn"] {
+  font-family: "Bornomala", var(--font-geist), system-ui, sans-serif;
+}
+
+[data-region="bd"] h1,
+[data-region="bd"] h2,
+[data-region="bd"] h3,
+[data-region="bd"] h4,
+[data-region="bd"] .font-display,
+[lang="bn"] h1,
+[lang="bn"] h2,
+[lang="bn"] h3,
+[lang="bn"] h4,
+[lang="bn"] .font-display {
+  font-family: "Bornomala", var(--font-inter-tight), var(--font-geist), system-ui, sans-serif !important;
+  letter-spacing: -0.008em;
+}
+
+[data-region="bd"] .font-mono,
+[lang="bn"] .font-mono {
+  font-family: "Bornomala", var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* ---------- Ambient Grids, Textures & Light/Dark Surfaces ---------- */

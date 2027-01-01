@@ -1,20 +1,5 @@
-import type { Metadata } from "next";
-import { DomainsLookupPage } from "@/components/DomainsLookupPage";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Live Domain WHOIS & RDAP Lookup",
-  description:
-    "Check live domain availability and inspect authoritative ICANN RDAP / WHOIS records, registrar details, expiration dates, EPP codes, DNSSEC, and nameservers.",
-  alternates: {
-    canonical: "/us/domains/whois",
-    languages: {
-      "en-US": "/us/domains/whois",
-      "en-BD": "/bd/domains/whois",
-      "x-default": "/us/domains/whois",
-    },
-  },
-};
-
-export default function UsDomainsWhoisPage() {
-  return <DomainsLookupPage region="us" />;
+export default function UsDomainsWhoisRedirectPage() {
+  permanentRedirect("/domains/whois");
 }

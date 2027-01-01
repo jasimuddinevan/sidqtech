@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { DomainRegistrationPage } from "@/components/DomainRegistrationPage";
 
 export const metadata: Metadata = {
-  title: "Domain Registration & Sovereign Custody · Bangladesh",
+  title: "বাংলাদেশে Domain Registration, Web Hosting ও Transfer",
   description:
-    "Search live domain availability, pricing, and register or transfer your brand domain from Bangladesh under sovereign custody—paired with web server hosting, private cloud computing, and Anycast DNS.",
+    "তাৎক্ষণিক Domain Availability আর বাংলাদেশি টাকায় (BDT) দাম দেখে নিন—ফুল Ownership, WHOIS Privacy ও হাই-স্পিড Hosting-সহ Domain রেজিস্টার বা Transfer করুন।",
   alternates: {
     canonical: "/bd/domains",
     languages: {
       "en-US": "/us/domains",
-      "en-BD": "/bd/domains",
+      "bn-BD": "/bd/domains",
       "x-default": "/us/domains",
     },
   },

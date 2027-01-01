@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { parseWhoisPathSegment } from "@/lib/domain-whois";
 import {
   countryHeaderToRegion,
   isCrawlerUserAgent,
@@ -16,14 +17,18 @@ const GEO_ROUTED_PATHS = new Set<string>([
   "/post-ai-application-security",
   "/seo-in-core-software-system",
   "/domains",
-  "/domains/whois",
 ]);
 
 const LEGACY_AAS_PATHS = new Set<string>(["/aas", "/us/aas", "/bd/aas"]);
 const LEGACY_SEO_PATHS = new Set<string>(["/seo", "/us/seo", "/bd/seo"]);
 const LEGACY_WEB_PATHS = new Set<string>(["/web-design", "/us/web-design", "/bd/web-design"]);
 const LEGACY_DOMAIN_PATHS = new Set<string>(["/domain", "/us/domain", "/bd/domain"]);
-const LEGACY_DOMAIN_WHOIS_PATHS = new Set<string>([
+const GLOBAL_WHOIS_ALIAS_PATHS = new Set<string>([
+  "/whois",
+  "/us/whois",
+  "/bd/whois",
+  "/us/domains/whois",
+  "/bd/domains/whois",
   "/domain/whois",
   "/us/domain/whois",
   "/bd/domain/whois",
@@ -49,13 +54,9 @@ export function proxy(request: NextRequest) {
     targetUrl.pathname = "/us/web-engineering";
     return NextResponse.redirect(targetUrl, 308);
   }
-  if (LEGACY_DOMAIN_WHOIS_PATHS.has(cleanPath)) {
+  if (GLOBAL_WHOIS_ALIAS_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
-    const isBd =
-      cleanPath.startsWith("/bd/") ||
-      request.cookies.get(REGION_COOKIE_NAME)?.value === "bd" ||
-      countryHeaderToRegion(request.headers.get("x-vercel-ip-country")) === "bd";
-    targetUrl.pathname = isBd ? "/bd/domains/whois" : "/us/domains/whois";
+    targetUrl.pathname = "/domains/whois";
     return NextResponse.redirect(targetUrl, 308);
   }
   if (LEGACY_DOMAIN_PATHS.has(cleanPath)) {
@@ -94,6 +95,27 @@ export function proxy(request: NextRequest) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/seo-in-core-software-system";
     return NextResponse.redirect(targetUrl, 307);
+  }
+
+  // Global canonical WHOIS dynamic route: /domains/whois/[domain]
+  // Validates syntax/scanner extensions (-> 404) and 308-consolidates regional/short aliases.
+  const dynamicWhoisMatch = cleanPath.match(
+    /^(?:\/(?:us|bd))?(?:\/domains?\/whois|\/whois)\/([^/]+)$/
+  );
+  if (dynamicWhoisMatch) {
+    const parsedDomain = parseWhoisPathSegment(dynamicWhoisMatch[1]);
+    if (!parsedDomain) {
+      return new NextResponse("Not Found", { status: 404 });
+    }
+
+    const canonicalTarget = `/domains/whois/${parsedDomain.domain}`;
+    if (cleanPath !== canonicalTarget) {
+      const targetUrl = request.nextUrl.clone();
+      targetUrl.pathname = canonicalTarget;
+      return NextResponse.redirect(targetUrl, 308);
+    }
+
+    return NextResponse.next();
   }
 
   // Ignore already-prefixed regional routes quickly
@@ -145,7 +167,6 @@ export function proxy(request: NextRequest) {
       | "/post-ai-application-security"
       | "/seo-in-core-software-system"
       | "/domains"
-      | "/domains/whois"
   );
   const targetUrl = request.nextUrl.clone();
   targetUrl.pathname = targetPath;
@@ -181,13 +202,26 @@ export const config = {
     "/seo-in-core-software-system",
     "/bd/seo-in-core-software-system",
     "/domains",
-    "/domains/whois",
+    "/domains/whois/:domain",
+    "/bd/domains/whois",
+    "/bd/domains/whois/:domain",
+    "/us/domains/whois",
+    "/us/domains/whois/:domain",
+    "/whois",
+    "/whois/:domain",
+    "/bd/whois",
+    "/bd/whois/:domain",
+    "/us/whois",
+    "/us/whois/:domain",
     "/domain",
     "/us/domain",
     "/bd/domain",
     "/domain/whois",
+    "/domain/whois/:domain",
     "/us/domain/whois",
+    "/us/domain/whois/:domain",
     "/bd/domain/whois",
+    "/bd/domain/whois/:domain",
     "/aas",
     "/us/aas",
     "/bd/aas",
