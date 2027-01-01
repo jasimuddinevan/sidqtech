@@ -238,7 +238,7 @@ export function DomainsLookupPage({
 
       if (res.status === 429) {
         setErrorMsg(
-          `WHOIS rate limit reached (max 10 searches per minute). Please wait ${data.retryAfterSeconds ?? 60}s and try again.`
+          `Too many WHOIS requests right now. Please wait ${data.retryAfterSeconds ?? 60}s and try again.`
         );
         return;
       }
