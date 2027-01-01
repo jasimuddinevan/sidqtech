@@ -19,8 +19,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/us/seo-in-core-software-system", priority: 0.9 },
     { path: "/domains", priority: 0.85 },
     { path: "/us/domains", priority: 0.85 },
+    { path: "/bd/domains", priority: 0.85 },
     { path: "/domains/whois", priority: 0.8 },
     { path: "/us/domains/whois", priority: 0.8 },
+    { path: "/bd/domains/whois", priority: 0.8 },
     { path: "/docs", priority: 0.85 },
     ...articles.map((article) => ({
       path: `/docs/${article.slug}`,

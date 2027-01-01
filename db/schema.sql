@@ -43,3 +43,50 @@ CREATE TABLE IF NOT EXISTS docs_articles (
 
 CREATE INDEX IF NOT EXISTS idx_docs_articles_status_featured_updated
   ON docs_articles (status, featured DESC, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS domain_orders (
+  id TEXT PRIMARY KEY,
+  order_type TEXT NOT NULL DEFAULT 'register',
+  domain TEXT NOT NULL,
+  duration_years INTEGER NOT NULL DEFAULT 1,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  quoted_price TEXT,
+  customer_name TEXT NOT NULL DEFAULT '',
+  customer_email TEXT NOT NULL DEFAULT '',
+  user_id TEXT,
+  source TEXT NOT NULL DEFAULT 'web',
+  auth_code TEXT,
+  privacy_enabled INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'pending_approval',
+  dynadot_order_id TEXT,
+  dynadot_status TEXT,
+  dynadot_error TEXT,
+  dynadot_expiration INTEGER,
+  dynadot_response_json TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_domain_orders_status_updated
+  ON domain_orders (status, updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_domain_orders_domain_created
+  ON domain_orders (domain, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS domain_webhook_events (
+  id TEXT PRIMARY KEY,
+  request_id TEXT,
+  event_type TEXT NOT NULL,
+  domain TEXT,
+  action TEXT,
+  signature_valid INTEGER NOT NULL DEFAULT 0,
+  bearer_valid INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL,
+  received_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_domain_webhook_events_received
+  ON domain_webhook_events (received_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_domain_webhook_events_domain_received
+  ON domain_webhook_events (domain, received_at DESC);

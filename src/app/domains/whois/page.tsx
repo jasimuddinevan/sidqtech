@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     canonical: "/us/domains/whois",
     languages: {
       "en-US": "/us/domains/whois",
-      "en-BD": "/us/domains/whois",
+      "en-BD": "/bd/domains/whois",
       "x-default": "/us/domains/whois",
     },
   },

@@ -9,7 +9,7 @@ export interface DomainWhoisRecord {
   tld: string;
   baseName: string;
   status: DomainAvailabilityStatus;
-  source: "rdap+dns" | "rdap" | "dns" | "none";
+  source: "rdap+dns" | "rdap" | "dns" | "dynadot" | "none";
   registrar: string | null;
   registrarUrl: string | null;
   createdAt: string | null;
@@ -24,12 +24,18 @@ export interface DomainWhoisRecord {
   rawRdap: Record<string, unknown> | null;
   note: string | null;
   checkedAt: string;
+  price?: string | null;
+  currency?: string | null;
+  premium?: boolean;
 }
 
 export interface TldSuggestionItem {
   domain: string;
   tld: string;
   status: DomainAvailabilityStatus;
+  price?: string | null;
+  currency?: string | null;
+  premium?: boolean;
 }
 
 const HOSTNAME_RE =

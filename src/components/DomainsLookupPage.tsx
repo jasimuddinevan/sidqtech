@@ -14,7 +14,7 @@ import {
   Server,
   ShieldCheck,
 } from "lucide-react";
-import type { RegionCode } from "@/lib/geo";
+import { localizedPath, type RegionCode } from "@/lib/geo";
 import type {
   DomainAvailabilityStatus,
   DomainWhoisRecord,
@@ -224,8 +224,8 @@ export function DomainsLookupPage({ region }: DomainsLookupPageProps) {
     setAuditOpen(true);
   };
 
-  const webHref = region === "bd" ? "/us/web-engineering" : `/${region}/web-engineering`;
-  const registerHref = "/us/domains";
+  const webHref = localizedPath(region, "/web-engineering");
+  const registerHref = localizedPath(region, "/domains");
 
   return (
     <div className="min-h-dvh bg-[#09090b] text-[#f4f3ef]">

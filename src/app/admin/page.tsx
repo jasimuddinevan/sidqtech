@@ -3,6 +3,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { isAdminAuthenticated, isAdminPasswordConfigured } from "@/lib/admin-auth";
 import { listAdminDocsArticles, listAdminReviewRequests } from "@/lib/docs-repo";
+import {
+  getDynadotConfig,
+  isDynadotConfigured,
+  isDynadotWebhookConfigured,
+} from "@/lib/dynadot";
+import { listDomainOrders, listDomainWebhookEvents } from "@/lib/dynadot-repo";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
@@ -23,9 +29,12 @@ async function AdminGate() {
     return <AdminLoginForm passwordConfigured={passwordConfigured} />;
   }
 
-  const [docsState, leads] = await Promise.all([
+  const dynadotCfg = getDynadotConfig();
+  const [docsState, leads, domainOrdersState, domainEventsState] = await Promise.all([
     listAdminDocsArticles(),
     listAdminReviewRequests(40),
+    listDomainOrders(60),
+    listDomainWebhookEvents(40),
   ]);
 
   return (
@@ -35,6 +44,11 @@ async function AdminGate() {
       initialTableMissing={docsState.tableMissing}
       initialArticles={docsState.articles}
       initialLeads={leads}
+      initialDynadotConfigured={isDynadotConfigured()}
+      initialDynadotSandbox={dynadotCfg.sandbox}
+      initialWebhookConfigured={isDynadotWebhookConfigured()}
+      initialDomainOrders={domainOrdersState.orders}
+      initialDomainEvents={domainEventsState.events}
     />
   );
 }

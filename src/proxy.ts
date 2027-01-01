@@ -51,12 +51,20 @@ export function proxy(request: NextRequest) {
   }
   if (LEGACY_DOMAIN_WHOIS_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/domains/whois";
+    const isBd =
+      cleanPath.startsWith("/bd/") ||
+      request.cookies.get(REGION_COOKIE_NAME)?.value === "bd" ||
+      countryHeaderToRegion(request.headers.get("x-vercel-ip-country")) === "bd";
+    targetUrl.pathname = isBd ? "/bd/domains/whois" : "/us/domains/whois";
     return NextResponse.redirect(targetUrl, 308);
   }
   if (LEGACY_DOMAIN_PATHS.has(cleanPath)) {
     const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/domains";
+    const isBd =
+      cleanPath.startsWith("/bd/") ||
+      request.cookies.get(REGION_COOKIE_NAME)?.value === "bd" ||
+      countryHeaderToRegion(request.headers.get("x-vercel-ip-country")) === "bd";
+    targetUrl.pathname = isBd ? "/bd/domains" : "/us/domains";
     return NextResponse.redirect(targetUrl, 308);
   }
 
@@ -85,17 +93,6 @@ export function proxy(request: NextRequest) {
   ) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/us/seo-in-core-software-system";
-    return NextResponse.redirect(targetUrl, 307);
-  }
-
-  if (pathname === "/bd/domains/whois" || pathname === "/bd/domains/whois/") {
-    const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/domains/whois";
-    return NextResponse.redirect(targetUrl, 307);
-  }
-  if (pathname === "/bd/domains" || pathname === "/bd/domains/") {
-    const targetUrl = request.nextUrl.clone();
-    targetUrl.pathname = "/us/domains";
     return NextResponse.redirect(targetUrl, 307);
   }
 
@@ -184,9 +181,7 @@ export const config = {
     "/seo-in-core-software-system",
     "/bd/seo-in-core-software-system",
     "/domains",
-    "/bd/domains",
     "/domains/whois",
-    "/bd/domains/whois",
     "/domain",
     "/us/domain",
     "/bd/domain",

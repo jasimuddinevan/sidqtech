@@ -27,7 +27,7 @@ export function isCrawlerUserAgent(userAgent: string | null | undefined): boolea
 
 /**
  * Returns the canonical regionalized path for a given base route.
- * Note: BD specialty routes currently redirect to /us/* until dedicated BD pages launch.
+ * Domains & WHOIS remain localized in /bd/* for Bangladesh users, while other specialty pages currently use /us/*.
  */
 export function localizedPath(
   region: RegionCode,
@@ -45,9 +45,7 @@ export function localizedPath(
     (basePath === "/meta-ads" ||
       basePath === "/web-engineering" ||
       basePath === "/post-ai-application-security" ||
-      basePath === "/seo-in-core-software-system" ||
-      basePath === "/domains" ||
-      basePath === "/domains/whois") &&
+      basePath === "/seo-in-core-software-system") &&
     region === "bd"
   ) {
     return `/us${basePath}`;
@@ -104,7 +102,7 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
     clean === "/us/domain/whois" ||
     clean === "/bd/domain/whois"
   ) {
-    return "/us/domains/whois";
+    return `/${targetRegion}/domains/whois`;
   }
   if (
     clean === "/domains" ||
@@ -114,7 +112,7 @@ export function switchRegionPathname(pathname: string, targetRegion: RegionCode)
     clean === "/us/domain" ||
     clean === "/bd/domain"
   ) {
-    return "/us/domains";
+    return `/${targetRegion}/domains`;
   }
   return `/${targetRegion}`;
 }
