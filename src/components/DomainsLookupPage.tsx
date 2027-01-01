@@ -237,9 +237,7 @@ export function DomainsLookupPage({
       };
 
       if (res.status === 429) {
-        setErrorMsg(
-          `Too many WHOIS requests right now. Please wait ${data.retryAfterSeconds ?? 60}s and try again.`
-        );
+        setErrorMsg("Too many WHOIS requests right now. Please try again later.");
         return;
       }
 

@@ -112,8 +112,7 @@ const DOMAIN_CONTENT = {
     searchChecking: "Checking Availability...",
     searchBtn: "Search Domain",
     searchEmptyError: "Enter a domain name or brand keyword to check registration availability.",
-    searchRateLimitError: (secs: number) =>
-      `Too many requests right now. Please wait ${secs}s and try again.`,
+    searchRateLimitError: "Too many requests right now. Please try again later.",
     searchNetworkError: "Network error while checking live domain registries.",
     searchFallbackError: "Unable to check availability for that domain right now.",
     searchHelpSuffix: "Live registry check across",
@@ -238,8 +237,7 @@ const DOMAIN_CONTENT = {
     searchChecking: "Availability চেক হচ্ছে...",
     searchBtn: "Search Domain",
     searchEmptyError: "চেক করার জন্য একটি Domain নাম বা ব্র্যান্ড কীওয়ার্ড লিখুন।",
-    searchRateLimitError: (secs: number) =>
-      `একসাথে অনেকগুলো সার্চ রিকোয়েস্ট পাঠানো হয়েছে। অনুগ্রহ করে ${secs} সেকেন্ড অপেক্ষা করে আবার চেষ্টা করুন।`,
+    searchRateLimitError: "অতিরিক্ত সার্চ রিকোয়েস্ট পাঠানো হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
     searchNetworkError: "Live registry সার্ভারের সাথে কানেক্ট করা যায়নি, আবার চেষ্টা করুন।",
     searchFallbackError: "এই মুহূর্তে Domain-টির তথ্য চেক করা যাচ্ছে না।",
     searchHelpSuffix: "Live চেক হচ্ছে —",
@@ -416,7 +414,7 @@ export function DomainRegistrationPage({ region }: DomainRegistrationPageProps) 
       };
 
       if (res.status === 429) {
-        setErrorMsg(copy.searchRateLimitError(data.retryAfterSeconds ?? 60));
+        setErrorMsg(copy.searchRateLimitError);
         return;
       }
 
