@@ -168,7 +168,7 @@ export function DomainsLookupPage({
 }: DomainsLookupPageProps) {
   const router = useRouter();
   const [query, setQuery] = useState(
-    initialDomain ?? initialPrimary?.domain ?? "sidqtech.com"
+    initialDomain ?? initialPrimary?.domain ?? ""
   );
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -184,7 +184,6 @@ export function DomainsLookupPage({
   const whoisBaseHref = localizedPath(region, "/domains/whois");
 
   useEffect(() => {
-    let active = true;
     const urlDomain =
       typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("domain")?.trim()
@@ -194,37 +193,17 @@ export function DomainsLookupPage({
       const normalized = normalizeDomainInput(urlDomain);
       if (!("error" in normalized)) {
         router.replace(`${whoisBaseHref}/${encodeURIComponent(normalized.domain)}`);
-        return;
       }
     }
-
-    if (initialPrimary) {
-      return;
-    }
-
-    const params = new URLSearchParams({ domain: "sidqtech.com", matrix: "1" });
-    fetch(`/api/domains/lookup?${params.toString()}`, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data: { ok?: boolean; primary?: DomainWhoisRecord; suggestions?: TldSuggestionItem[] }) => {
-        if (!active || !data.ok || !data.primary) return;
-        setQuery(data.primary.domain);
-        setPrimary(data.primary);
-        setSuggestions(data.suggestions ?? []);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [initialPrimary, router, whoisBaseHref]);
+  }, [router, whoisBaseHref]);
 
   const runLookup = async (
     targetDomain: string,
-    includeMatrix = true,
-    forceLiveRefresh = false
+    includeMatrix = true
   ) => {
     const trimmed = targetDomain.trim();
     if (!trimmed) {
-      setErrorMsg("Enter a domain name or brand keyword (e.g. sidqtech.com).");
+      setErrorMsg("Enter a domain name or brand keyword (e.g. example.com).");
       inputRef.current?.focus();
       return;
     }
@@ -236,14 +215,6 @@ export function DomainsLookupPage({
       return;
     }
 
-    const targetPath = `${whoisBaseHref}/${encodeURIComponent(normalized.domain)}`;
-    if (!forceLiveRefresh && typeof window !== "undefined" && window.location.pathname !== targetPath) {
-      setLoading(true);
-      setErrorMsg(null);
-      router.push(targetPath);
-      return;
-    }
-
     setLoading(true);
     setErrorMsg(null);
     setShowRawJson(false);
@@ -252,6 +223,7 @@ export function DomainsLookupPage({
       const params = new URLSearchParams({
         domain: normalized.domain,
         matrix: includeMatrix ? "1" : "0",
+        scope: "whois",
       });
       const res = await fetch(`/api/domains/lookup?${params.toString()}`, {
         cache: "no-store",
@@ -259,9 +231,17 @@ export function DomainsLookupPage({
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
+        retryAfterSeconds?: number;
         primary?: DomainWhoisRecord;
         suggestions?: TldSuggestionItem[];
       };
+
+      if (res.status === 429) {
+        setErrorMsg(
+          `WHOIS rate limit reached (max 10 searches per minute). Please wait ${data.retryAfterSeconds ?? 60}s and try again.`
+        );
+        return;
+      }
 
       if (!res.ok || !data.ok || !data.primary) {
         setErrorMsg(data.error ?? "Unable to inspect that domain right now.");
@@ -272,6 +252,12 @@ export function DomainsLookupPage({
       setQuery(data.primary.domain);
       if (includeMatrix) {
         setSuggestions(data.suggestions ?? []);
+      }
+
+      const targetPath = `${whoisBaseHref}/${encodeURIComponent(data.primary.domain)}`;
+      if (typeof window !== "undefined" && window.location.pathname !== targetPath) {
+        window.history.pushState(null, "", targetPath);
+        document.title = `${data.primary.domain} WHOIS, Registrar & Live DNS Lookup | Sidq Tech`;
       }
     } catch {
       setErrorMsg("Network error while contacting authoritative RDAP/DNS registries.");
@@ -363,7 +349,7 @@ export function DomainsLookupPage({
                           setQuery(e.target.value);
                           if (errorMsg) setErrorMsg(null);
                         }}
-                        placeholder="Enter e.g. sidqtech.com or yourbrand"
+                        placeholder="Enter a domain (e.g. example.com)"
                         className="w-full rounded-lg border border-white/15 bg-white/[0.04] py-3.5 pr-4 pl-10 font-mono text-sm text-white placeholder:text-[#7c7a72] focus:border-[#f3d587]/65 focus:outline-none"
                       />
                     </div>
@@ -492,7 +478,7 @@ export function DomainsLookupPage({
                               <button
                                 type="button"
                                 disabled={loading}
-                                onClick={() => void runLookup(primary.domain, true, true)}
+                                onClick={() => void runLookup(primary.domain, true)}
                                 className="inline-flex items-center gap-1 font-mono text-[11px] text-[#c8c5bc] transition hover:text-[#f3d587] disabled:opacity-50"
                               >
                                 <RefreshCw

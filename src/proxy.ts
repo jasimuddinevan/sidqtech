@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { parseWhoisPathSegment } from "@/lib/domain-whois";
 import {
+  buildRateLimitHeaders,
+  consumeDomainRateLimit,
+  extractClientIp,
+} from "@/lib/rate-limit";
+import {
   countryHeaderToRegion,
   isCrawlerUserAgent,
   isRegionCode,
@@ -113,6 +118,32 @@ export function proxy(request: NextRequest) {
       const targetUrl = request.nextUrl.clone();
       targetUrl.pathname = canonicalTarget;
       return NextResponse.redirect(targetUrl, 308);
+    }
+
+    const isPrefetch =
+      request.headers.get("next-router-prefetch") === "1" ||
+      request.headers.get("purpose") === "prefetch";
+    if (!isPrefetch && !isCrawlerUserAgent(request.headers.get("user-agent"))) {
+      const clientIp = extractClientIp(request);
+      const rl = consumeDomainRateLimit("whois", clientIp);
+      const rlHeaders = buildRateLimitHeaders(rl);
+      if (!rl.allowed) {
+        return new NextResponse(
+          `Rate limit exceeded: maximum ${rl.limit} WHOIS searches per minute. Retry in ${rl.retryAfterSeconds}s.`,
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              ...rlHeaders,
+            },
+          }
+        );
+      }
+      const nextRes = NextResponse.next();
+      for (const [k, v] of Object.entries(rlHeaders)) {
+        nextRes.headers.set(k, v);
+      }
+      return nextRes;
     }
 
     return NextResponse.next();

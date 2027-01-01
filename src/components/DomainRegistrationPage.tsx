@@ -112,6 +112,8 @@ const DOMAIN_CONTENT = {
     searchChecking: "Checking Availability...",
     searchBtn: "Search Domain",
     searchEmptyError: "Enter a domain name or brand keyword to check registration availability.",
+    searchRateLimitError: (secs: number) =>
+      `Search rate limit reached (max 20 domain checks per minute). Wait ${secs}s and try again.`,
     searchNetworkError: "Network error while checking live domain registries.",
     searchFallbackError: "Unable to check availability for that domain right now.",
     searchHelpSuffix: "Live registry check across",
@@ -236,6 +238,8 @@ const DOMAIN_CONTENT = {
     searchChecking: "Availability চেক হচ্ছে...",
     searchBtn: "Search Domain",
     searchEmptyError: "চেক করার জন্য একটি Domain নাম বা ব্র্যান্ড কীওয়ার্ড লিখুন।",
+    searchRateLimitError: (secs: number) =>
+      `সার্চ লিমিট পূর্ণ হয়েছে (প্রতি মিনিটে সর্বোচ্চ ২০ বার Domain সার্চ)। অনুগ্রহ করে ${secs} সেকেন্ড পর আবার চেষ্টা করুন।`,
     searchNetworkError: "Live registry সার্ভারের সাথে কানেক্ট করা যায়নি, আবার চেষ্টা করুন।",
     searchFallbackError: "এই মুহূর্তে Domain-টির তথ্য চেক করা যাচ্ছে না।",
     searchHelpSuffix: "Live চেক হচ্ছে —",
@@ -397,6 +401,7 @@ export function DomainRegistrationPage({ region }: DomainRegistrationPageProps) 
       const params = new URLSearchParams({
         domain: trimmed,
         matrix: includeMatrix ? "1" : "0",
+        scope: "register",
         region,
       });
       const res = await fetch(`/api/domains/lookup?${params.toString()}`, {
@@ -405,9 +410,15 @@ export function DomainRegistrationPage({ region }: DomainRegistrationPageProps) 
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
+        retryAfterSeconds?: number;
         primary?: DomainWhoisRecord;
         suggestions?: TldSuggestionItem[];
       };
+
+      if (res.status === 429) {
+        setErrorMsg(copy.searchRateLimitError(data.retryAfterSeconds ?? 60));
+        return;
+      }
 
       if (!res.ok || !data.ok || !data.primary) {
         setErrorMsg(data.error ?? copy.searchFallbackError);
