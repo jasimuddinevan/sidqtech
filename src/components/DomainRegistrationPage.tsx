@@ -659,7 +659,7 @@ export function DomainRegistrationPage({ region }: DomainRegistrationPageProps) 
                             enterKeyHint="search"
                             value={query}
                             aria-invalid={errorMsg ? "true" : "false"}
-                            aria-describedby={errorMsg ? "register-domain-error" : "register-domain-help"}
+                            aria-describedby={errorMsg ? "register-domain-error" : undefined}
                             onChange={(e) => {
                               setQuery(e.target.value);
                               if (errorMsg) setErrorMsg(null);
@@ -689,28 +689,6 @@ export function DomainRegistrationPage({ region }: DomainRegistrationPageProps) 
                       </button>
                     </form>
                   </search>
-
-                  <p id="register-domain-help" className="mt-3 text-[11px] text-[#a8a69e]">
-                    {copy.searchHelpSuffix}{" "}
-                    {region === "bd" && (
-                      <>
-                        <span className="font-mono text-[#f3d587]">.bd</span>,{" "}
-                        <span className="font-mono text-[#f3d587]">.com.bd</span>,{" "}
-                      </>
-                    )}
-                    <span className="font-mono text-[#dcdad2]">.com</span>,{" "}
-                    <span className="font-mono text-[#dcdad2]">.ai</span>,{" "}
-                    <span className="font-mono text-[#dcdad2]">.io</span>,{" "}
-                    <span className="font-mono text-[#dcdad2]">.dev</span>,{" "}
-                    <span className="font-mono text-[#dcdad2]">.net</span>,{" "}
-                    <span className="font-mono text-[#dcdad2]">.org</span>
-                    {region !== "bd" && (
-                      <>
-                        , <span className="font-mono text-[#dcdad2]">.bd</span>
-                      </>
-                    )}
-                    .
-                  </p>
 
                   <div aria-live="polite" className="mt-3">
                     {errorMsg && (
